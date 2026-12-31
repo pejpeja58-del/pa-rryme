@@ -1,0 +1,53 @@
+# Pa Rrymë
+
+**Arkiv i hapur i ndërprerjeve të planifikuara të rrymës në Kosovë.** Kush mbeti pa rrymë, kur, sa orë dhe pse.
+
+[Faqja e KEDS-it](https://www.keds-energy.com/shq/punime-ne-rrjet/njoftime-per-punime-ne-rrjet/) i shfaq njoftimet vetëm për pesë ditë. Pa Rrymë i ruan, që secili të mund ta shohë lagjen e vet ndër muaj dhe vite.
+
+> **Gjendja:** në ndërtim, faza 3 nga 30. Këtu janë rregullat dhe struktura. Skripti, arkivi dhe faqja ende nuk janë gati.
+
+## Si do të punojë
+
+1. Një skript i lexon njoftimet e KEDS-it dy herë në ditë.
+2. Çdo ndërprerje bëhet një rekord JSON, pa të dhëna personale.
+3. Faqja i tregon ndërprerjet sipas lagjes: sa herë, sa orë dhe pse.
+
+## Rruga
+
+- [ ] **Themeli:** rregullat, modeli i të dhënave dhe shembujt e parë (jemi këtu)
+- [ ] **Skripti:** njoftimi kthehet vetë në JSON
+- [ ] **Automatizimi:** arkivi mbushet çdo ditë
+- [ ] **Faqja:** kërkim sipas lagjes
+- [ ] **Shifrat:** statistika, hartë dhe shkarkim
+- [ ] **Komuniteti:** udhëzues për kontribues dhe versioni 1.0
+
+## Çka ka në këtë repo
+
+| Vendi | Për çka është |
+| --- | --- |
+| [`data`](data) | Rekordet e pastruara, në JSON |
+| [`script`](script) | Programi që i merr dhe i pastron njoftimet |
+| [`site`](site) | Faqja publike |
+| [`RREGULLAT.md`](RREGULLAT.md) | Çka marrim, çka heqim dhe kur bëhet publik arkivi |
+
+## Çka duhet ta dish për të dhënat
+
+- **Arkivi ende nuk është publik.** Del kur KEDS-i jep pëlqimin, ose kur një jurist konfirmon se pëlqimi nuk duhet.
+- **Mbulon vetëm ndërprerjet e planifikuara.** Ndërprerjet e paplanifikuara ishin rreth 60% e orëve pa rrymë për konsumator në vitin 2025, sipas [raportit vjetor të ZRRE-së](https://www.ero-ks.org/zrre/sites/default/files/Publikimet/Raportet%20Vjetor/Raporti%20vjetor%202025.pdf) (f. 131), dhe ato nuk janë këtu.
+- **Orët janë sipas njoftimit,** jo të matura në terren.
+
+## Kontribuo
+
+Nuk duhet të dish kod. Hap një issue me pyetje, ide ose gabim që ke parë. Mos shkruaj aty shifra konsumatori, emra ose adresa, sepse issue-t i sheh kushdo.
+
+## Licenca
+
+Kodi ka licencën [MIT](LICENSE). Rekordet në `data` do të dalin me [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), kur arkivi të bëhet publik.
+
+Projekti është i pavarur dhe nuk ka lidhje me KEDS-in, KESCO-n, KOSTT-in ose ZRRE-në.
+
+## In English
+
+Pa Rrymë ("without power" in Albanian) is an open archive of planned power outages in Kosovo. It collects the notices published by KEDS, the distribution operator, removes any personal data, and will let anyone look up their neighbourhood and download the records.
+
+The project is at an early stage: the rules and the structure are here, the scraper and the website come next. Issues in Albanian, Serbian or English are welcome.

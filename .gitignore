@@ -1,0 +1,12 @@
+# Njoftimet origjinale rrinë vetëm në repon private
+keds-*.json
+origjinale/
+raw/
+
+# Sekrete
+.env
+.env.*
+
+# Sistemi dhe veglat
+.DS_Store
+node_modules/
