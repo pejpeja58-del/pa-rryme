@@ -43,6 +43,16 @@
     "ora": { "type": "string", "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$" },
     "koha": { "type": "string", "pattern": "^20\\d{2}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}" },
     "rajoni": { "enum": ["Prishtinë", "Pejë", "Prizren", "Ferizaj", "Mitrovicë", "Gjakovë", "Gjilan"] },
+    "komuna": {
+      "enum": [
+        "Deçan", "Dragash", "Drenas", "Ferizaj", "Fushë Kosovë", "Gjakovë", "Gjilan",
+        "Graçanicë", "Hani i Elezit", "Istog", "Junik", "Kaçanik", "Kamenicë", "Klinë",
+        "Kllokot", "Leposaviq", "Lipjan", "Malishevë", "Mamushë", "Mitrovicë", "Mitrovicë e Veriut",
+        "Novobërdë", "Obiliq", "Partesh", "Pejë", "Podujevë", "Prishtinë", "Prizren",
+        "Rahovec", "Ranillug", "Shtërpcë", "Shtime", "Skenderaj", "Suharekë", "Viti",
+        "Vushtrri", "Zubin Potok", "Zveçan"
+      ]
+    },
     "caku": {
       "type": ["object", "null"],
       "additionalProperties": false,
@@ -90,7 +100,7 @@
       "additionalProperties": false,
       "required": [
         "id", "rajoni", "lloji", "stacioni", "daljet", "shtrirja",
-        "trafostacionet", "oraret", "vendet", "arsyeja", "shenimet", "gjendja", "ndryshimet"
+        "trafostacionet", "oraret", "vendet", "komunat", "arsyeja", "shenimet", "gjendja", "ndryshimet"
       ],
       "properties": {
         "id": {
@@ -134,6 +144,12 @@
           "type": "array",
           "uniqueItems": true,
           "items": { "type": "string", "minLength": 2, "not": { "pattern": "^(TS|NS|TSSH|NSSH)\\b|\\d{5}|[Kk]onsumator" } }
+        },
+        "komunat": {
+          "description": "Komunat e vendeve, së pari ajo me më shumë vende. Bosh kur njoftimi nuk e tregon.",
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/komuna" }
         },
         "arsyeja": { "type": ["string", "null"], "minLength": 2 },
         "shenimet": {

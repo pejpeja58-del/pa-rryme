@@ -7,6 +7,9 @@ Tani këtu janë:
 - [`skema.json`](skema.json), që e ndal çdo skedar me fushë të gabuar
 - [`shembuj/2026-12-18.json`](shembuj/2026-12-18.json), një ditë e vërtetë për të shtatë rajonet: 22 dalje dhe 23 ndërprerje, të shkruara me dorë
 - [`ngjarjet.json`](ngjarjet.json), reduktimet e vitit 2026, me burime
+- [`vendet.json`](vendet.json), fshatrat dhe lagjet sipas komunave, me shkrimet e tjera që u takojnë
+- [`rruget.json`](rruget.json), rrugët dhe lagjet që i kanë shumë qytete
+- [`stacionet.json`](stacionet.json), komunat që i furnizon secili stacion
 
 ## Skedari i ditës
 
@@ -32,13 +35,33 @@ Tani këtu janë:
 | `shtrirja` | `dalja` | `dalja` kur ndalet krejt linja, `pjese` kur ndalen vetëm disa trafostacione |
 | `trafostacionet` | `15100007152` | Vetëm kodet me 11 shifra |
 | `oraret` | `07:30` deri `09:00` | Një ose më shumë orare |
-| `vendet` | `Te ish-thertorja`, `N. Tereza` | Fshatra, lagje, rrugë dhe pika orientuese, ashtu si i shkruan njoftimi |
+| `vendet` | `Vragoli`, `Rr. Nënë Tereza` | Fshatra, lagje, rrugë dhe pika orientuese, secila me [një emër](#vendet-dhe-komunat) |
+| `komunat` | `Fushë Kosovë` | Komunat e këtyre vendeve, së pari ajo me më shumë vende |
 | `arsyeja` | `Rregullimi i kallove në dalje të kthesës` | Arsyeja ashtu si e shkruan njoftimi |
 | `shenimet` | `pa_kod` | Çka mungon ose duket e dyshimtë |
 | `gjendja` | `planifikuar` | `hequr` kur KEDS-i e hoqi nga njoftimi para se të kalonte dita |
 | `ndryshimet` | bosh | Çka ndryshoi KEDS-i, kur u pa, vlera e vjetër dhe e reja |
 
 Fusha që mungon në njoftim mbetet `null` ose listë bosh. Asgjë nuk plotësohet me hamendje.
+
+## Vendet dhe komunat
+
+KEDS-i të njëjtin vend e shkruan në shumë mënyra: `Vragoli`, `Vragolli`, `Vragolia`, `Fsh. Vragoli`. Fjalori e zgjedh një emër për secilin. Te njoftimet e vitit 2026 kështu nga rreth 7.200 emra të ndryshëm mbetën rreth 5.000, dhe 1.292 fshatra e lagje e morën komunën.
+
+**Emri.** Mbaresat, `ç` e `q`, `-oc` e `-ovc`, `i Ulët` e `i Poshtëm` i barazon vetë rregulla. Te `vendet.json` shkruhen vetëm shkrimet që rregulla nuk i njeh, si `"Llapllasellë": ["Laplje Selo"]`.
+
+**Komuna.** I njëjti emër gjendet në disa komuna. `Drenoc` ka në gjashtë. Prandaj `komunat` gjenden me këtë radhë:
+
+1. Vlejnë vetëm komunat që i furnizon stacioni.
+2. Nga ato, ajo ku janë fshatrat e tjerë të së njëjtës ndërprerje.
+3. Kur ka vetëm rrugë, qyteti i stacionit. Kur bie krejt stacioni, të gjitha komunat e tij.
+4. Kur asgjë nuk e tregon, lista mbetet bosh. Më mirë pa komunë se me komunë të gabuar.
+
+Komuna dihet për 93% të ndërprerjeve të vitit 2026. Gjysma e të tjerave nuk kanë asnjë vend të shkruar.
+
+**Burimet.** Komunat dhe zonat kadastrale janë nga shtojca 1 e [Ligjit nr. 03/L-041 për kufijtë administrativë të komunave](https://vushtrri.rks-gov.net/wp-content/uploads/2019/02/Ligji-per-Kufijte-Administrativ.pdf) (Gazeta Zyrtare nr. 26/2008). Lagjet dhe fshatrat që ligji nuk i ka janë shtuar nga njoftimet, sipas stacionit dhe fshatrave përreth. Për disa vende komuna ende nuk është e qartë, si Shkabaj dhe Albana e Madhe, prandaj ato nuk janë te fjalori.
+
+**Stacionet.** `qyteti` është qyteti ku gjendet stacioni, `tjera` janë komunat e tjera që furnizon. Tabela vjen nga njoftimet e vitit 2026 dhe mund të jetë e mangët. Kur tri vende të një ndërprerjeje janë vetëm në një komunë tjetër, vlejnë vendet.
 
 ## Kur është një ndërprerje e kur janë dy
 
@@ -133,6 +156,7 @@ Këto nuk janë orë pa rrymë për secilin: gjatë reduktimeve rryma ndalej me 
 - `Dardania 1, 2 dhe 3` shkruhen si tri vende.
 - Emri që skripti nuk e njeh me siguri nuk hyn te `vendet` derisa ta miratojë dikush. Te `arsyeja` dhe te emri i daljes në vend të tij del `[…]`.
 - Numri para emrit të rrugës hiqet (`156. Rr. Sali Nivica` bëhet `Rr. Sali Nivica`), por datat që janë emra rrugësh mbeten: `12 Maji`, `2 Korriku`.
-- Vendi që përsëritet fjalë për fjalë shkruhet një herë. Shkrimet e ndryshme, si `Vragoli` dhe `Vragolli`, bashkohen më vonë, në fazën 18.
+- Vendi që përsëritet, edhe me shkrim tjetër, shkruhet një herë. Dy fshatra pa presje mes tyre, si `Graçanicë Preoc`, ndahen.
+- Rrugët shkruhen me `Rr.`, pa numrin që ua ka vënë komuna: `Rr.487 UÇK-së` bëhet `Rr. UÇK`.
 - Stacioni shkruhet gjithmonë njësoj: `TS TS 35/10 KV Shtime` bëhet `TS 35/10 kV Shtime`.
 - Pika në fund të arsyes hiqet, përveç kur i takon një shkurtese, si `T.M.`

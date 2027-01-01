@@ -22,6 +22,7 @@ const rekordi = () => ({
   trafostacionet: [],
   oraret: [{ nga: '09:00', deri: '12:00' }],
   vendet: ['Alfa', 'Rr. Filan Fisteku', '12 Maji', 'Dardania 2'],
+  komunat: [],
   arsyeja: 'Punime në TS 110/35/10 kV sipas PEE 1234, kodi 51112222003',
   shenimet: [],
   gjendja: 'planifikuar',

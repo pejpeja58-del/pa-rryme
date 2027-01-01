@@ -22,6 +22,7 @@ test('bllok i zakonshëm', () => {
       trafostacionet: [],
       oraret: [{ nga: '09:00', deri: '14:00' }],
       vendet: ['Alfa', 'Beta'],
+      komunat: [],
       arsyeja: 'Testimi i mbrojtjes',
       shenimet: [],
     },

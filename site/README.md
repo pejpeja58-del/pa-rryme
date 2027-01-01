@@ -23,7 +23,7 @@ npx serve ../faqja
 | --- | --- |
 | `index.html` | Shablloni i faqes |
 | `stili.css` | Pamja, për telefon dhe kompjuter, e çelët dhe e errët |
-| `faqja.js` | Renditja, kërkimi dhe tekstet. Punon te shfletuesi dhe te `ndertoj.js` |
+| `faqja.js` | Renditja, kërkimi dhe tekstet. Punon te shfletuesi dhe te `ndertoj.js`. Rregullën e shkrimeve e përdor edhe fjalori |
 | `ndertoj.js` | Komanda që e ndërton faqen nga ditët e pastruara |
 | `pa-js.css` | I fsheh butonat kur shfletuesi nuk ka JavaScript |
 | `shkronjat` | Sofia Sans, me licencën [OFL](shkronjat/OFL.txt) |
@@ -35,4 +35,4 @@ npx serve ../faqja
 - **E thotë kur është e vjetër.** Pas 30 orësh pa lexim të ri del një paralajmërim në krye.
 - **Punon edhe pa JavaScript.** Lista e të dy ditëve është në vetë HTML-në.
 
-Emrat e vendeve pastrohen vetëm pak: i njëjti vend i shkruar disa herë del një herë. Pjesa tjetër pret fjalorin (faza 18).
+Kërkimi i gjen fshatrat, lagjet, rrugët dhe komunat, edhe me shkrimin tjetër: `Prugovc` e gjen Prugocin, `Laplje Selo` e gjen Llapllasellën. Kur komuna e një ndërprerjeje nuk dihet, ajo del kur kërkohet rajoni ose stacioni i saj, që të mos fshihet.

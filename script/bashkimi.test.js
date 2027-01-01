@@ -41,6 +41,14 @@ test('e njëjta ndërprerje dy herë në njoftim është një rekord me vendet e
   assert.deepEqual(r[0].vendet, ['Alfa', 'Beta', 'Delta']);
 });
 
+test('i njëjti vend i shkruar ndryshe nuk është ndryshim, dhe komunat llogariten pas bashkimit', () => {
+  const me = (vendet) => ({ stacioni: 'Mazgiti', vendet });
+  const [r] = dita({ Pejë: versionet(html(me('Hade')), html(me('Fsh. Hade'))) });
+  assert.deepEqual([r.vendet, r.komunat, r.ndryshimet], [['Hade'], ['Obiliq'], []]);
+  const [b] = dita({ Pejë: versionet(html(me('Hade, Prugovc'), { ...me('Hade, Prugoci, Barileva'), arsyeja: 'Arsye tjetër' })) });
+  assert.deepEqual([b.vendet, b.komunat], [['Hade', 'Prugoc', 'Barilevë'], ['Prishtinë', 'Obiliq']]);
+});
+
 test('e njëjta ndërprerje nën dy rajone mbetet te rajoni i vet', () => {
   const r = dita({ Prishtinë: versionet(html({})), Pejë: versionet(html({})) });
   assert.deepEqual(r.map((x) => x.rajoni), ['Pejë']);

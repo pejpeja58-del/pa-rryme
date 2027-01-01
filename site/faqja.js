@@ -24,31 +24,78 @@ export function shtoDite(data, n) {
 
 export const meFjale = (data) => `${Number(data.slice(8))} ${MUAJT[Number(data.slice(5, 7)) - 1]}`;
 
+/** E njëjta fjalë kërkohet shumë herë, prandaj përgjigjja mbahet mend. */
+function meKujtese(f) {
+  const kujtesa = new Map();
+  return (t) => {
+    if (!kujtesa.has(t)) kujtesa.set(t, f(t));
+    return kujtesa.get(t);
+  };
+}
+
 /** Për krahasim: pa ë e ç, pa shkronja dyfishe. "Vragolli" dhe "vragoli" bëhen njësoj. */
-export const celesi = (t) =>
+export const celesi = meKujtese((t) =>
   t
     .normalize('NFKD')
     .replace(/\p{M}/gu, '')
     .toLowerCase()
     .replace(/(\p{L})\1/gu, '$1')
     .replace(/[^\p{L}\d]+/gu, ' ')
-    .trim();
+    .trim(),
+);
+
+const ROMAKE = { I: 1, II: 2, III: 3, IV: 4, V: 5, VI: 6, VII: 7, VIII: 8, IX: 9, X: 10 };
+
+/**
+ * Çelësi i një vendi, edhe për fjalorin te script/fjalori.js. Të njëjtin vend KEDS-i dhe njerëzit e shkruajnë ndryshe:
+ * "Vragoli" dhe "Vragolli", "Gramaçel" dhe "Gramaqeli", "Prugoc" dhe "Prugovc", "i Ulët" dhe "i Poshtëm".
+ */
+export const celesiIVendit = meKujtese((v) =>
+  v
+    .replace(/([\p{Ll}\s.])(IX|IV|V?I{1,3}|V|X)$/u, (e, para, numri) => `${para} ${ROMAKE[numri]}`)
+    .normalize('NFKD')
+    .replace(/\p{M}/gu, '')
+    .toLowerCase()
+    .replace(/(\p{L})\1+/gu, '$1')
+    .replace(/[^\p{L}\d]+/gu, ' ')
+    .replace(/ [ie](?= )/g, ' ')
+    .trim()
+    .replace(/q/g, 'c')
+    .replace(/xh/g, 'gj')
+    .replace(/[jy]/g, 'i')
+    .replace(/i{2,}/g, 'i')
+    .replace(/[vf](?=c[aeiu]?(?!\p{L}))/gu, '')
+    .replace(/(^| )(?:ulte?|ulete?|posht?e?me?|posh)(?= |$)/g, '$1poshtem')
+    .replace(/(^| )(?:eper[mt]?|eperme|nalte?)(?= |$)/g, '$1eperm')
+    .replace(/(\p{L}{3})(?:i?[ae]|[iu])(?!\p{L})/gu, '$1')
+    .replace(/ +/g, ' '),
+);
 
 /** Kushdo e shkruan vendin me mbaresën e vet: "Komorani", "Komoranit" dhe "Komoran" kërkojnë të njëjtën gjë. */
 const trungu = (t) => celesi(t).replace(/(\p{L}{3})(?:it|ut|es|se|[aeiu])$/u, '$1');
+const celesiIKerkimit = meKujtese((t) => celesiIVendit(trungu(t)).replace(/ [ie]$/, ''));
 
 export const kaKerkim = (t) => trungu(t).length > 1;
 
-const pershtatet = (emri, kerkimi) => ` ${celesi(emri)}`.includes(` ${trungu(kerkimi)}`);
+/** `tjera` i ka shkrimet e tjera nga fjalori: kush kërkon "Laplje Selo" e gjen Llapllasellën. */
+const pershtatet = (v, kerkimi, tjera = {}) =>
+  [v, ...(tjera[v.replace(' (një pjesë)', '')] ?? [])].some((x) => ` ${celesi(x)}`.includes(` ${trungu(kerkimi)}`) || ` ${celesiIKerkimit(x)}`.includes(` ${celesiIKerkimit(kerkimi)}`));
 
-/** Ndërprerjet e rajonit që e kanë vendin e kërkuar. Kur kërkohet vetë rajoni, dalin të gjitha të tijat. */
-export function filtro(lista, rajoni, kerkimi = '') {
-  const iRajonit = rajoni ? lista.filter((r) => r.rajoni === rajoni) : lista;
-  if (!kaKerkim(kerkimi)) return iRajonit;
-  const vetRajoni = RAJONET.find((q) => trungu(q) === trungu(kerkimi));
-  if (vetRajoni) return lista.filter((r) => r.rajoni === vetRajoni);
+const KOMUNA_TJETER = { Drenas: 'Gllogoc', Obiliq: 'Kastriot', Suharekë: 'Therandë', Podujevë: 'Besianë', Dragash: 'Sharr', Novobërdë: 'Artanë' };
+const stacioniI = (r) => r.stacioni?.replace(/^TS (?:[\d/()]+ kV )?/, '');
+
+/** Kur komuna nuk dihet, vlejnë rajoni dhe stacioni: më mirë një rresht më shumë se një ndërprerje e fshehur. */
+function eKomunes(r, kerkimi) {
+  const k = celesiIKerkimit(kerkimi);
+  const emrat = r.komunat.length ? r.komunat : [r.rajoni, stacioniI(r) ?? ''];
+  return k.length > 2 && emrat.some((q) => [q, KOMUNA_TJETER[q] ?? ''].some((x) => celesiIVendit(x).startsWith(k)));
+}
+
+/** Ndërprerjet e rajonit të zgjedhur, ose ato që e kanë vendin a komunën e kërkuar. */
+export function filtro(lista, rajoni, kerkimi = '', tjera = {}) {
+  if (!kaKerkim(kerkimi)) return rajoni ? lista.filter((r) => r.rajoni === rajoni) : lista;
   // Kush kërkon fshatin nuk duhet ta dijë nën cilin rajon e vë KEDS-i, prandaj kërkohet gjithkund.
-  return lista.filter((r) => r.vendet.some((v) => pershtatet(v, kerkimi)));
+  return lista.filter((r) => r.vendet.some((v) => pershtatet(v, kerkimi, tjera)) || eKomunes(r, kerkimi));
 }
 
 /** Si qëndron një ndërprerje në këtë orë: { grupi, fjala, koha, teksti }. */
@@ -83,12 +130,12 @@ export function grupet(lista, eshteSot, ora) {
 const vende = (n) => `dhe ${n} ${n === 1 ? 'vend tjetër' : 'vende të tjera'}`;
 
 /** Një rresht i listës. Preket për të gjitha vendet, arsyen dhe daljen. */
-export function rreshti({ r, fjala, koha, teksti }, { kerkimi = '', meRajon = false } = {}) {
+export function rreshti({ r, fjala, koha, teksti }, { kerkimi = '', meRajon = false, tjera } = {}) {
   // Vendi i kërkuar del i pari, që të shihet pse doli rreshti.
-  const gjetur = kaKerkim(kerkimi) ? r.vendet.filter((v) => pershtatet(v, kerkimi)) : [];
+  const gjetur = kaKerkim(kerkimi) ? r.vendet.filter((v) => pershtatet(v, kerkimi, tjera)) : [];
   const vendet = [...gjetur, ...r.vendet.filter((v) => !gjetur.includes(v))];
   const emriIDaljes = r.daljet.find((d) => d.emri)?.emri;
-  const stacioni = r.stacioni?.replace(/^TS (?:[\d/()]+ kV )?/, '');
+  const stacioni = stacioniI(r);
   const koka = vendet.slice(0, 3).join(', ') || (emriIDaljes && `Dalja ${emriIDaljes}`) || (stacioni && `Stacioni ${stacioni}`) || 'Vend i pashkruar';
   const shkurt = vendet.length > 3 ? `${vende(vendet.length - 3)}, ${teksti}` : teksti;
   const dalje = r.daljet.filter((d) => d.emri || d.kodi).map((d) => [d.emri, d.kodi && `kodi ${d.kodi}`].filter(Boolean).join(', '));
@@ -98,8 +145,8 @@ export function rreshti({ r, fjala, koha, teksti }, { kerkimi = '', meRajon = fa
     r.arsyeja && `<p>Arsyeja: ${esc(r.arsyeja)}</p>`,
     (dalje.length || stacioni) && `<p>${esc([...dalje.map((d) => `Dalja ${d}`), stacioni && (dalje.length ? `Stacioni ${stacioni}` : `Ndalet krejt stacioni ${stacioni}`)].filter(Boolean).join('. '))}.</p>`,
   ].filter(Boolean);
-  const iRajonit = meRajon ? ` <span>Rajoni: ${esc(r.rajoni)}</span>` : '';
-  return `<li><details><summary><span class="rreshti"><span class="koha"><span>${esc(fjala)}</span> <b>${esc(koha)}</b></span><span class="vendi"><b>${esc(koka)}</b> <span>${esc(shkurt)}</span>${iRajonit}</span></span></summary><div class="me-shume">${meShume.join('')}</div></details></li>`;
+  const ku = r.komunat.length ? `${r.komunat.length > 1 ? 'Komunat' : 'Komuna'}: ${r.komunat.join(', ')}` : meRajon && `Rajoni: ${r.rajoni}`;
+  return `<li><details><summary><span class="rreshti"><span class="koha"><span>${esc(fjala)}</span> <b>${esc(koha)}</b></span><span class="vendi"><b>${esc(koka)}</b> <span>${esc(shkurt)}</span>${ku ? ` <span>${esc(ku)}</span>` : ''}</span></span></summary><div class="me-shume">${meShume.join('')}</div></details></li>`;
 }
 
 const SHENIME = { mbaroi: `<p>Nëse rryma nuk është kthyer, thirr KEDS-in në ${KEDS}.</p>` };
@@ -119,7 +166,7 @@ export function mesazhet(dita, { rajoni = null, kerkimi = '', eshteSot, gjetur, 
   const rajonet = rajoni && !kerkuar ? [rajoni] : RAJONET;
   const me = (gjendja) => rajonet.filter((q) => (dita.rajonet[q] ?? 'gabim') === gjendja);
   if (!gjetur) {
-    if (kerkuar) m.push(`<p><b>„${esc(kerkimi.trim())}“ nuk del te ndërprerjet e njoftuara për ${kur}.</b> ${neser ? 'Por del nesër.' : 'Kërko fshatin, lagjen ose rrugën, jo komunën. Ose shiko krejt rajonin.'}</p>`);
+    if (kerkuar) m.push(`<p><b>„${esc(kerkimi.trim())}“ nuk del te ndërprerjet e njoftuara për ${kur}.</b> ${neser ? 'Por del nesër.' : 'Provo me komunën, ose shiko krejt rajonin.'}</p>`);
     else if (!eSigurt(dita, rajonet)) m.push(`<p><b>Këtu nuk del asnjë ndërprerje për ${kur}, por lista nuk është e plotë.</b></p>`);
     else {
       const pse = eshteSot ? `Nëse nuk ke rrymë, mund të jetë defekt. Thirr KEDS-in në ${KEDS}.` : 'Njoftimi mund të dalë edhe më vonë.';
@@ -179,7 +226,7 @@ function nis() {
     const { rajoni, kerkimi } = gjendja;
     const eshteSot = gjendja.dita === 0;
     const kerkuar = kaKerkim(kerkimi);
-    const gjetur = filtro(lista, rajoni, kerkimi);
+    const gjetur = filtro(lista, rajoni, kerkimi, T.tjera);
 
     for (const [i, b] of [...$('ditet').children].entries()) {
       b.textContent = `${i ? 'Nesër' : 'Sot'}, ${meFjale(ditet[i])}`;
@@ -192,9 +239,9 @@ function nis() {
       const padijtur = !dita || (!teTij.length && !eSigurt(dita, q ? [q] : RAJONET));
       b.lastElementChild.textContent = padijtur ? '?' : teTij.filter((r) => r.gjendja !== 'hequr').length;
     }
-    const neser = eshteSot ? filtro(neDite(1)?.nderprerjet ?? [], rajoni, kerkimi).length : 0;
+    const neser = eshteSot ? filtro(neDite(1)?.nderprerjet ?? [], rajoni, kerkimi, T.tjera).length : 0;
     shkruaj('mesazhet', mesazhet(dita, { rajoni, kerkimi, eshteSot, gjetur: gjetur.length, neser, tani: koha }).join(''));
-    shkruaj('lista', listaHtml(grupet(gjetur, eshteSot, ora), { kerkimi, meRajon: kerkuar || !rajoni }));
+    shkruaj('lista', listaHtml(grupet(gjetur, eshteSot, ora), { kerkimi, meRajon: kerkuar || !rajoni, tjera: T.tjera }));
     shkruaj('sa', `${gjetur.length} ndërprerje`);
     shkruaj('lexuar', kurU(T.lexuar, koha));
     $('vjeter').hidden = !!T.prova || !eVjeter(T.lexuar, koha);

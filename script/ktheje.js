@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { lexoDiten } from './arkivi.js';
 import { bashkoDyfishat, ndiqNdryshimet } from './bashkimi.js';
+import { lidhVendet } from './fjalori.js';
 import { nxirr } from './fushat.js';
 import { FAQJA, RAJONET, dataLokale, shtoDite } from './keds.js';
 import { kontrollo } from './kontrolli.js';
@@ -78,7 +79,8 @@ export function ktheDiten(data, rajonet, vendimet) {
     idte.set(r, n > 1 ? `${r.id}-${n}` : r.id);
   }
   const nderprerjet = bashkuar.map((r) => {
-    const { pare, ...rekordi } = { ...r, id: idte.get(r) };
+    // Vendet mund të jenë bashkuar nga dy njoftime, prandaj komunat llogariten në fund.
+    const { pare, ...rekordi } = { ...r, id: idte.get(r), komunat: lidhVendet(r).komunat };
     return rekordi;
   });
   const vonuar = Object.entries(rajonet).filter(([, r]) => r.lexuar && new Date(lexuar) - new Date(r.lexuar) > VONESA);

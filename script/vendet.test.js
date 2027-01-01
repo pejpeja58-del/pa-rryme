@@ -43,6 +43,11 @@ test('fshati i njohur mbetet, njeriu pas tij jo', () => {
   assert.deepEqual(pritje('Alfa Company', 'Lagjja Alfa-Gazi Pronari', 'Gazi Pronari'), ['Alfa Company', 'Lagjja Alfa-Gazi Pronari', 'Gazi Pronari']);
 });
 
+test('fshati i fjalorit nuk pret, edhe pse duket si emër e mbiemër', () => {
+  assert.deepEqual(ndajVendet(['Babaj Bokës, Guri Kuq (një pjesë), Babaj Fisteku']), { vendet: ['Babaj Bokës', 'Guri Kuq (një pjesë)'], pritje: ['Babaj Fisteku'] });
+  assert.deepEqual(vendet('Palaj.Stanovci i ulet', 'Lagj.Zeta, lagj, si', 'Prof.Filan'), ['Palaj', 'Stanovci i ulet', 'Lagj.Zeta', 'Prof.Filan']);
+});
+
 test('ndërtesat publike nuk ngatërrohen me njerëz', () => {
   for (const v of ['Fakulteti Filozofik', 'Kisha Ortodokse', 'Stacioni Hekurudhor', 'Zeta Shkolla', 'Zeta-Kulla', 'KFOR-i']) assert.deepEqual(vendet(v), [v]);
 });
@@ -61,6 +66,11 @@ test('centralet dhe konsumatorët në fund të listës nuk i humbin vendet', () 
   assert.deepEqual(vendet('Zeta, Eta dhe Gazi Solar-BRRE.'), ['Zeta', 'Eta']);
   assert.deepEqual(vendet('5 konsumatorë komercialë në rrugën Filan Fisteku'), ['rrugën Filan Fisteku']);
   assert.deepEqual(vendet('Konsumatorë pjesërisht në rrugët (Filan Fisteku, Dy Emra dhe Zeta)'), ['Filan Fisteku', 'Dy Emra', 'Zeta']);
+});
+
+test('te dalja mbulohet njeriu, jo fshati', () => {
+  assert.equal(mbuloEmrat('J07 Babaj Bokës').teksti, 'J07 Babaj Bokës');
+  assert.equal(mbuloEmrat('J08 Filan Fisteku').teksti, 'J08 […]');
 });
 
 test('tensioni te arsyeja mbetet, telefoni jo', () => {

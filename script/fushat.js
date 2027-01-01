@@ -1,5 +1,6 @@
 // Nga një bllok i ndarë te ndarja.js nxjerr ndërprerjet sipas modelit te data/skema.json.
 
+import { lidhVendet } from './fjalori.js';
 import { VEREJTJE } from './ndarja.js';
 import { mbuloEmrat, ndajVendet } from './vendet.js';
 
@@ -206,17 +207,18 @@ export function nxirr(blloku, { data, rajoni, vendimet }) {
     if (!blloku.lloji) shenimet.push('pa_lloj');
     const shtrirja = g.trafo ? 'pjese' : 'dalja';
     const ora = mire ? g.oraret[0].nga.replace(':', '') : 'paore';
+    const emriIStacionit = (!daljet.length && stacioniQeBie(siper)) || (rreshtiIStacionit ? stacioni(rreshtiIStacionit) : null);
     return {
       rekordi: {
         id: `${data}-${kodi ?? `pakod-${ID_RAJONI[rajoni]}`}-${ora}${shtrirja === 'pjese' ? '-pjese' : ''}`,
         rajoni,
         lloji: blloku.lloji,
-        stacioni: (!daljet.length && stacioniQeBie(siper)) || (rreshtiIStacionit ? stacioni(rreshtiIStacionit) : null),
+        stacioni: emriIStacionit,
         daljet,
         shtrirja,
         trafostacionet: kodet,
         oraret: mire ? g.oraret : [],
-        vendet,
+        ...lidhVendet({ stacioni: emriIStacionit, daljet, vendet }),
         arsyeja: arsye,
         shenimet: [...new Set(shenimet)],
       },

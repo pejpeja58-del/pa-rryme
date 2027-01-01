@@ -26,11 +26,11 @@
       "trafostacionet": [],
       "oraret": [{ "nga": "09:00", "deri": "09:15" }, { "nga": "13:45", "deri": "14:00" }],
       "vendet": [
-        "Vragolli", "Vragoli", "Te Ura", "Sllatinë e Madhe", "Sllatin E Madhe", "Miradi E Epërme", "Miradi E Eperm",
-        "Miradi e Ulët", "Miradi", "Henc", "Gjin Gazulli Miradi e Ulët", "Fsh. Vragoli", "F. Henc", "D. Dobrevo",
-        "Bresje Pejes", "Berasti", "Batuse", "Batus", "Albanë e Madhe", "L. HARADINAJ te betonjerka", "12 Maji",
-        "Dardania"
+        "Vragoli", "Te Ura", "Sllatinë e Madhe", "Miradi e Epërme", "Miradi e Poshtme", "Miradi", "Henc",
+        "Gjin Gazulli Miradi e Ulët", "Bresje Pejes", "Berasti", "Batushë", "Albanë e Madhe",
+        "L. HARADINAJ te betonjerka", "12 Maji", "Dardania"
       ],
+      "komunat": ["Fushë Kosovë", "Graçanicë"],
       "arsyeja": "Vendosja e ndarësit linior TM",
       "shenimet": [],
       "gjendja": "planifikuar",
@@ -48,7 +48,8 @@
         "15100007163", "15100007132", "15100007014", "15100007279"
       ],
       "oraret": [{ "nga": "09:00", "deri": "14:00" }],
-      "vendet": ["Miradi", "Dardania", "Gjin Gazulli Miradi e Ulët", "Miradi e Ulët", "Batus", "Batuse", "Henc", "F. Henc"],
+      "vendet": ["Miradi", "Dardania", "Gjin Gazulli Miradi e Ulët", "Miradi e Poshtme", "Batushë", "Henc"],
+      "komunat": ["Fushë Kosovë", "Graçanicë"],
       "arsyeja": "Vendosja e ndarësit linior TM",
       "shenimet": ["kod_nga_trafostacioni"],
       "gjendja": "planifikuar",
@@ -63,7 +64,8 @@
       "shtrirja": "dalja",
       "trafostacionet": [],
       "oraret": [{ "nga": "07:30", "deri": "09:00" }],
-      "vendet": ["Te ish-thertorja", "N. Tereza"],
+      "vendet": ["Te ish-thertorja", "Rr. Nënë Tereza"],
+      "komunat": ["Fushë Kosovë"],
       "arsyeja": "Rregullimi i kallove në dalje të kthesës",
       "shenimet": [],
       "gjendja": "planifikuar",
@@ -79,9 +81,10 @@
       "trafostacionet": [],
       "oraret": [{ "nga": "10:30", "deri": "14:00" }],
       "vendet": [
-        "Metehi", "Llaushë", "Kërpimeh", "Kërpime", "Fsh. Pakashticë e Ulët", "Dumnicë e Ultë", "Dumnicë", "Dubnicë",
+        "Metehi", "Llaushë", "Kërpimeh", "Pakashticë e Poshtme", "Dumnicë e Poshtme", "Dumnicë", "Dubnicë",
         "D. Dubnicë", "D. Llaushë"
       ],
+      "komunat": ["Podujevë"],
       "arsyeja": "Vendosja e ndarësit linior TM",
       "shenimet": [],
       "gjendja": "planifikuar",
@@ -97,9 +100,9 @@
       "trafostacionet": [],
       "oraret": [{ "nga": "10:00", "deri": "15:00" }],
       "vendet": [
-        "Zabeli i Naltë", "Zabel i Naltë", "Rr. Muhamet Rexhepi", "Koroticë e Naltë", "Komoran", "Komaran",
-        "Fsh. Komoran", "Fsh. Komaran", "Drenas", "Bushat", "2 KORRIKU"
+        "Zabel i Epërm", "Rr. Muhamet Rexhepi", "Koroticë e Epërme", "Komoran", "Drenas", "Bushat", "Rr. 2 Korriku"
       ],
+      "komunat": ["Drenas"],
       "arsyeja": "Vendosja e ndarësit linjor të TM",
       "shenimet": [],
       "gjendja": "planifikuar",
@@ -115,9 +118,10 @@
       "trafostacionet": [],
       "oraret": [{ "nga": "11:00", "deri": "15:00" }],
       "vendet": [
-        "Miradi te ndr. Apollonia", "Miradi e Epërme", "Miradi e Epërme autostrada", "Miradi", "Fsh. Miradi e Epërme",
-        "Dobreva e Epërme", "Bresje", "Bresja", "Rr. Sali Nivica te banesat e bardha"
+        "Miradi te ndr. Apollonia", "Miradi e Epërme", "Miradi e Epërme autostrada", "Miradi", "Bresje",
+        "Rr. Sali Nivica te banesat e bardha"
       ],
+      "komunat": ["Fushë Kosovë"],
       "arsyeja": "Vendosja e ndarësve linjorë",
       "shenimet": [],
       "gjendja": "planifikuar",
@@ -133,10 +137,9 @@
       "trafostacionet": [],
       "oraret": [{ "nga": "10:30", "deri": "15:30" }],
       "vendet": [
-        "Çagllavicë (afër Porsche)", "Çagllavicë", "Çagllavic", "Çaglavica", "Llapnasellë", "Llapnasella", "Llapna sello",
-        "Llapna Sellë Rruga e vjetër", "Llapna sellë", "Llapna Sell", "Laplje Selo", "L. Sellë-Çagllavic",
-        "Graqanicë Preoc", "Graçanicë Llapnasellë", "Graçanicë Llapna sellë", "Čaglavica"
+        "Çagllavicë (afër Porsche)", "Çagllavicë", "Llapllasellë", "Llapllasellë Rruga e vjetër", "Graçanicë", "Preoc"
       ],
+      "komunat": ["Graçanicë"],
       "arsyeja": "Vendosja e ndarësit linjor",
       "shenimet": [],
       "gjendja": "planifikuar",
@@ -152,10 +155,11 @@
       "trafostacionet": [],
       "oraret": [{ "nga": "09:00", "deri": "14:00" }],
       "vendet": [
-        "Vranoc", "Turjakë", "Rashiq", "Qallapek", "Prapaqan", "Papiq", "Nepole", "Llukë e Epërme", "Llugagji", "Kryshec",
-        "Kotradiq", "Kosuriq", "Kamenicë", "Isniq", "Gllogjan", "Dubovikë", "Dubovik", "Buqan", "Broliq", "Baran i Ulët",
-        "Baran i Epërm", "Baran"
+        "Vranoc", "Turjakë", "Rashiq", "Çallapek", "Prapaçan", "Papiq", "Nepole", "Llukë e Epërme", "Llugagji",
+        "Kryshec", "Kotradiq", "Kosuriq", "Kamenicë", "Isniq", "Gllogjan", "Dubovik", "Buçan", "Broliq",
+        "Baran i Poshtëm", "Baran i Epërm", "Baran"
       ],
+      "komunat": ["Pejë", "Deçan"],
       "arsyeja": "Vendosja e ndarësve linjorë",
       "shenimet": [],
       "gjendja": "planifikuar",
@@ -171,9 +175,10 @@
       "trafostacionet": [],
       "oraret": [{ "nga": "09:00", "deri": "14:00" }],
       "vendet": [
-        "Tomoc", "Muzhevinë", "Muzhevina", "Muzhevin", "Llugat", "Lluga", "Istogu i Poshtëm", "Istog i Poshtëm", "Dubravë",
-        "Dubrav", "Dubovë", "Dragolevc i Poshtëm", "Dragolevc"
+        "Tomoc", "Muzhevinë", "Llugat", "Llugë", "Istog i Poshtëm", "Dubravë", "Dubovë", "Dragolec i Poshtëm",
+        "Dragolec"
       ],
+      "komunat": ["Istog"],
       "arsyeja": "Montim i ndarësit linjor, pastrim traseje",
       "shenimet": [],
       "gjendja": "planifikuar",
@@ -188,7 +193,8 @@
       "shtrirja": "dalja",
       "trafostacionet": [],
       "oraret": [{ "nga": "10:00", "deri": "14:00" }],
-      "vendet": ["Rrenc", "Rapqë e Poshtme", "Rapqë e Epërme", "Plavë", "Kërstec", "Buçe", "Brezne"],
+      "vendet": ["Rrenc", "Rapçë e Poshtme", "Rapçë e Epërme", "Pllavë", "Kërstec", "Buçe", "Brezne"],
+      "komunat": ["Dragash"],
       "arsyeja": "Vendosja e ndarësit linjor",
       "shenimet": [],
       "gjendja": "planifikuar",
@@ -204,9 +210,10 @@
       "trafostacionet": [],
       "oraret": [{ "nga": "10:00", "deri": "14:00" }],
       "vendet": [
-        "Vërshec", "Staravuçinë", "Reçan", "Papaz", "Mohlan", "Greiçec", "Dragaqinë", "Dardhishtë e Ulët",
+        "Vërshec", "Staravuçinë", "Reqan", "Papaz", "Mohlan", "Grejçec", "Dragaçinë", "Dardhishtë e Poshtme",
         "Dardhishtë e Epërme", "Çadrak", "Budakovë", "Brigada 123"
       ],
+      "komunat": ["Suharekë"],
       "arsyeja": "Vendosja e ndarësit linjor",
       "shenimet": [],
       "gjendja": "planifikuar",
@@ -221,7 +228,8 @@
       "shtrirja": "dalja",
       "trafostacionet": [],
       "oraret": [{ "nga": "10:00", "deri": "14:00" }],
-      "vendet": ["Vërbeshticë", "Sevce", "Jazhincë", "Brezovicë"],
+      "vendet": ["Vërbeshticë", "Sevcë", "Jazhincë", "Brezovicë"],
+      "komunat": ["Shtërpcë"],
       "arsyeja": "Vendosja e ndarësit linjor",
       "shenimet": [],
       "gjendja": "planifikuar",
@@ -239,7 +247,8 @@
         "40042003277", "40042003341", "40042003359", "40042003366"
       ],
       "oraret": [{ "nga": "10:30", "deri": "11:30" }],
-      "vendet": ["Jezerci", "Nerodime e Poshtme", "Jezerc"],
+      "vendet": ["Jezerc", "Nerodime e Poshtme"],
+      "komunat": ["Ferizaj"],
       "arsyeja": "Montimi i ndarësit linjor",
       "shenimet": ["kod_nga_trafostacioni"],
       "gjendja": "planifikuar",
@@ -255,9 +264,10 @@
       "trafostacionet": [],
       "oraret": [{ "nga": "09:00", "deri": "14:30" }],
       "vendet": [
-        "Zborc", "Topillë", "Rancë", "Raçak Rrasat e Reçakut", "Raçak", "Pjetërshticë", "Llanishtë", "Karaçicë", "Greiçec",
-        "E Tiranës", "Dugë", "Devetak", "Carralevë", "Belincë", "2 Korriku"
+        "Zborc", "Topillë", "Rancë", "Reçak Rrasat e Reçakut", "Reçak", "Pjetërshticë", "Llanishtë", "Karaçicë",
+        "Grejçec", "Rr. e Tiranës", "Dugë", "Devetak", "Carralevë", "Belincë", "Rr. 2 Korriku"
       ],
+      "komunat": ["Shtime", "Suharekë"],
       "arsyeja": "Vendosja e ndaresit linjor",
       "shenimet": [],
       "gjendja": "planifikuar",
@@ -275,7 +285,8 @@
         "41046005207", "41046005224"
       ],
       "oraret": [{ "nga": "10:00", "deri": "15:00" }],
-      "vendet": ["Dramjak", "Llojza"],
+      "vendet": ["Dramjak", "Llojzë"],
+      "komunat": ["Ferizaj"],
       "arsyeja": "Vendosja e ndaresit linjor",
       "shenimet": ["kod_nga_trafostacioni"],
       "gjendja": "planifikuar",
@@ -291,6 +302,7 @@
       "trafostacionet": [],
       "oraret": [{ "nga": "09:00", "deri": "14:00" }],
       "vendet": ["Magj. Ferizaj-Kaçanik", "Komogllavë", "Gërlicë", "Fshat i Vjetër"],
+      "komunat": ["Ferizaj"],
       "arsyeja": "Përfundimi i punimeve sipas PEE të aprovuar",
       "shenimet": [],
       "gjendja": "planifikuar",
@@ -306,11 +318,12 @@
       "trafostacionet": [],
       "oraret": [{ "nga": "10:00", "deri": "15:00" }],
       "vendet": [
-        "Vojnikë", "Turiqevcë", "Te Xhamia - Burojë", "Reznik", "Rakinicë", "Ozdrim-Vojnik", "Lllaush", "Llaushë",
-        "Lagja Zyhrani - Llaushë", "Lagja Zenullahu - Llaushë", "Lagja Shala - Burojë", "Lagja Shabani - Llaushë",
-        "Lagja Sallahor - Turqevcë", "Lagja Lani - Llaushë", "Lagja Duraku - Burojë", "Kopiliq i Epërm", "Kopiliq e Ulët",
-        "Kopiliq", "Kllodernicë", "Klinë e Ulët", "Izbicë", "Broj", "Aqarevë"
+        "Vajnikë", "Turiçec", "Te Xhamia - Burojë", "Reznik", "Rakinicë", "Ozdrim", "Llaushë",
+        "Lagjja Zyhrani - Llaushë", "Lagjja Zenullahu - Llaushë", "Lagjja Shala - Burojë", "Lagjja Shabani - Llaushë",
+        "Lagjja Sallahor - Turqevcë", "Lagjja Lani - Llaushë", "Lagjja Duraku - Burojë", "Kopiliq i Epërm",
+        "Kopiliq i Poshtëm", "Kopiliq", "Klladërnicë", "Klinë e Poshtme", "Izbicë", "Burojë", "Aqarevë"
       ],
+      "komunat": ["Skenderaj", "Vushtrri"],
       "arsyeja": "Vendosja e ndarësit linjor",
       "shenimet": [],
       "gjendja": "planifikuar",
@@ -325,9 +338,8 @@
       "shtrirja": "dalja",
       "trafostacionet": [],
       "oraret": [{ "nga": "10:00", "deri": "15:00" }],
-      "vendet": [
-        "Vërnicë", "Shallcë", "Reznik (Makiqt)", "Reznik", "Novolan", "Mihaliq", "Kollë", "Druar", "Bukosh"
-      ],
+      "vendet": ["Vërnicë", "Shalc", "Reznik (Makiqt)", "Reznik", "Novolan", "Mihaliq", "Kollë", "Druar", "Bukosh"],
+      "komunat": ["Vushtrri"],
       "arsyeja": "Vendosja e ndarësit linjor",
       "shenimet": [],
       "gjendja": "planifikuar",
@@ -342,7 +354,8 @@
       "shtrirja": "pjese",
       "trafostacionet": ["74000012017", "74000012018", "74000012019", "74000012020", "74000012021"],
       "oraret": [{ "nga": "10:00", "deri": "15:00" }],
-      "vendet": ["Tërrnavcë", "Kuqicë", "Klinë e Ulët", "Klinë e Mesme", "Klina e poshtme", "Klina e Epërme"],
+      "vendet": ["Tërnavc", "Kuçicë", "Klinë e Poshtme", "Klinë e Mesme", "Klinë e Epërme"],
+      "komunat": ["Skenderaj"],
       "arsyeja": "Montimi i ndaresit linjor",
       "shenimet": ["kod_nga_trafostacioni"],
       "gjendja": "planifikuar",
@@ -358,6 +371,7 @@
       "trafostacionet": [],
       "oraret": [{ "nga": "10:00", "deri": "15:00" }],
       "vendet": ["Rilindja Kombëtare", "Hamdi Berisha", "Gurbardhë", "Gërmiz", "Burim"],
+      "komunat": ["Malishevë"],
       "arsyeja": "Vendosja e ndarësit linjor",
       "shenimet": ["emra_te_panjohur"],
       "gjendja": "planifikuar",
@@ -373,9 +387,10 @@
       "trafostacionet": [],
       "oraret": [{ "nga": "10:00", "deri": "15:00" }],
       "vendet": [
-        "Ura e Terzive", "Smaqi", "Ramamat", "Pjetërshan", "Pjetershan", "Marmull", "Marash", "Lipovec", "Kushavec",
-        "Kusar", "Gjakovë", "Gërçinë", "Dol", "Damjan", "Bistrazhin"
+        "Ura e Terzive", "Smaçë", "Ramamat", "Pjetërshan", "Marmull", "Marash", "Lipovec", "Kushavec", "Kusar",
+        "Gjakovë", "Gërçinë", "Dol", "Damjan", "Bistrazhin"
       ],
+      "komunat": ["Gjakovë"],
       "arsyeja": "Vendosja e ndaresit linjor",
       "shenimet": [],
       "gjendja": "planifikuar",
@@ -391,8 +406,9 @@
       "trafostacionet": [],
       "oraret": [{ "nga": "09:00", "deri": "17:00" }],
       "vendet": [
-        "Vrajak", "Ratkoc", "Rakovin", "Polluzhë", "Kramovik", "Guri i Kuq", "Dobidol", "Dejnë", "Çifllak", "Bratotin"
+        "Vrajak", "Ratkoc", "Rakovinë", "Polluzhë", "Kramovik", "Guri i Kuq", "Dobidol", "Dejnë", "Çifllak", "Bratotin"
       ],
+      "komunat": ["Rahovec", "Gjakovë"],
       "arsyeja": "Vendosja e shtyllave të T.M.",
       "shenimet": [],
       "gjendja": "planifikuar",
@@ -408,12 +424,13 @@
       "trafostacionet": [],
       "oraret": [{ "nga": "10:00", "deri": "15:00" }],
       "vendet": [
-        "Radivojc-Hyrje", "Kllokot", "Radivojcë", "Radivojcë-Privat", "Skifteraj-te shkolla", "Radivojc-killa",
-        "Radivojc-Ruga e Devajes", "PISHINA \"BASHKIMI\"", "Budrikë", "Budrikë - Xhamia", "Remnik-hyrje",
-        "Remnik-Shkolla", "Remnik-te Lumi", "Remnik-Mahalla e Eperme", "Skifteraj-Toplant", "Skifteraj",
+        "Radivojc - Hyrje", "Kllokot", "Radivojc", "Radivojc - Privat", "Skifteraj-te shkolla", "Radivojc - killa",
+        "Radivojc - Ruga e Devajes", "Pishina \"Bashkimi\"", "Budrikë", "Budrikë - Xhamia", "Remnik - hyrje",
+        "Remnik - Shkolla", "Remnik - te Lumi", "Remnik - Mahalla e Eperme", "Skifteraj-Toplant", "Skifteraj",
         "Skifteraj-Rustovit", "Skifteraj -Lutak", "Kllokot e Re", "Remnik te Livadhet", "Skifterj-pompa e ujit",
-        "Te Zabeli", "Budrikë te varrezat", "Remnik - te malokt", "Kllokot - te Komuna", "te Shkolla"
+        "Te Zabeli", "Budrikë te varrezat", "Remnik - te malokt", "Kllokot - te Komuna", "Te Shkolla"
       ],
+      "komunat": ["Viti", "Kllokot"],
       "arsyeja": "Vendosja e ndaresit linjor",
       "shenimet": ["emra_te_panjohur"],
       "gjendja": "planifikuar",

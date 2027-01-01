@@ -72,7 +72,8 @@ Komanda i merr njoftimet e ruajtura dhe i kthen në rekorde sipas [modelit](../d
 
 - **Oraret:** kur daljet e një blloku kanë orare të ndryshme, secili orar bëhet rekord më vete.
 - **Kodi që mungon** nxirret nga trafostacionet, me shënimin `kod_nga_trafostacioni`.
-- **Vendet:** hiqen numrat e rrugëve e të shtëpive, trafostacionet dhe bizneset. „Rr. Sali Nivica“ kalon vetë. Emri pa „Rr.“ kalon vetëm kur del diku tjetër si rrugë në të njëjtin rajon, ose kur e ka miratuar dikush.
+- **Emrat dhe komunat** vijnë nga [fjalori](../data/README.md#vendet-dhe-komunat). Shkrimi i ri i të njëjtit vend nuk llogaritet si ndryshim i njoftimit.
+- **Vendet:** hiqen numrat e rrugëve e të shtëpive, trafostacionet dhe bizneset. „Rr. Sali Nivica“ kalon vetë. Emri pa „Rr.“ kalon vetëm kur del diku tjetër si rrugë në të njëjtin rajon, ose kur e ka miratuar dikush. Fshati i fjalorit, si „Babaj Bokës“, kalon vetë.
 - **Numrat e gjatë** që nuk janë kode të rrjetit hiqen kudo, sepse mund të jenë telefona ose shifra konsumatori.
 - **Vendimet** për emrat dhe për çka u ndal ruhen te `vendimet.json` e arkivit, jo këtu. Listat e fshatrave dhe të rrugëve janë te `fjalori.json`, po ashtu te arkivi.
 
@@ -84,7 +85,7 @@ Ditët e vjetra kthehen prapë çdo herë. Kështu një emër i miratuar sot hyn
 
 Te njoftimet e vitit 2026 u ndalën 13 gjëra. Gjashtë u zgjidhën duke e ndrequr skriptin, dhe kështu u gjetën katër ndërprerje që mungonin, tri prej tyre të shkruara vetëm në anglisht. Shtatë të tjerat i shikoi dikush: një emër vendi u ndreq, dy rekorde hynë pa orar, kurse katër herë njoftimi ishte bosh, i papërfunduar ose me kod të gabuar.
 
-Viti 2026 tani ka 3.520 ndërprerje dhe asnjë rekord në kontroll. Rreth 1.700 emra vendesh presin ende fjalorin (faza 18).
+Viti 2026 tani ka 3.520 ndërprerje dhe asnjë rekord në kontroll. Rreth 1.690 emra që fjalori nuk i njeh presin ende dikë t'i shohë.
 
 Kur gabimi është te vetë njoftimi, vendimi shkruhet te `vendimet.json`, nën `shqyrtuar`. Çelësi kopjohet nga `dyshimta/`:
 
@@ -108,11 +109,12 @@ Me `prano` rekordi hyn te lista pa orar. Pa të mbetet jashtë, por nuk pret më
 | [`ndarja.js`](ndarja.js) | Nga teksti i njoftimit në blloqe |
 | [`fushat.js`](fushat.js) | Nga blloku te stacioni, daljet, oraret dhe arsyeja |
 | [`vendet.js`](vendet.js) | Ndarja e vendeve nga emrat |
+| [`fjalori.js`](fjalori.js) | Një emër për çdo vend, dhe komuna e tij |
 | [`bashkimi.js`](bashkimi.js) | Dyfishat dhe ndryshimet mes versioneve |
 | [`kontrolli.js`](kontrolli.js) | Çka ndalet para ruajtjes |
 | [`ktheje.js`](ktheje.js) | Komanda që e kthen arkivin në JSON |
 | [`skema.js`](skema.js) | Kontrolli sipas `data/skema.json` |
-| [`merr.test.js`](merr.test.js), [`ndarja.test.js`](ndarja.test.js), [`fushat.test.js`](fushat.test.js), [`vendet.test.js`](vendet.test.js), [`bashkimi.test.js`](bashkimi.test.js), [`kontrolli.test.js`](kontrolli.test.js) | Testet, me njoftime të shpikura |
+| [`merr.test.js`](merr.test.js), [`ndarja.test.js`](ndarja.test.js), [`fushat.test.js`](fushat.test.js), [`vendet.test.js`](vendet.test.js), [`fjalori.test.js`](fjalori.test.js), [`bashkimi.test.js`](bashkimi.test.js), [`kontrolli.test.js`](kontrolli.test.js) | Testet, me njoftime të shpikura |
 
 [`shembuj.test.js`](shembuj.test.js) e shkruan [shembullin me dorë](../data/shembuj/2026-12-18.json) si njoftim dhe kërkon që skripti t'i nxjerrë prapë po ato 23 ndërprerje.
 

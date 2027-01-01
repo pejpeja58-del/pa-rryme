@@ -1,5 +1,6 @@
 // I bashkon dyfishat e një dite dhe i ndjek ndryshimet nga një version i njoftimit te tjetri.
 
+import { paPerseritje } from './fjalori.js';
 import { RAJONI_I_KODIT } from './keds.js';
 import { bosh } from './kontrolli.js';
 
@@ -43,7 +44,7 @@ function bashko(a, b) {
   const pari = meHeret(tjetri, baza) ? tjetri : baza;
   const ruaj = { id: pari.id, pare: pari.pare };
   if (a.gjendja !== b.gjendja) return { ...baza, ...ruaj };
-  const vendet = [...new Set([...baza.vendet, ...tjetri.vendet])];
+  const vendet = paPerseritje([...baza.vendet, ...tjetri.vendet]);
   const lloji = baza.lloji ?? tjetri.lloji;
   return {
     ...baza,

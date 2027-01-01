@@ -1,6 +1,8 @@
 // I ndan vendet nga gjithçka tjetër te lista "Vendet:". Skripti nuk e dallon vetë emrin e një rruge nga emri
 // i një njeriu, prandaj publikohet vetëm ajo që është qartë vend ose që e ka miratuar dikush.
 
+import { eshteVend } from './fjalori.js';
+
 const MUAJT = 'janar|shkurt|mars|prill|maj|qershor|korrik|gusht|shtator|tetor|n[eë]ntor|dhjetor';
 const DATE = new RegExp(`^\\d{1,2}\\.?\\s*(?:${MUAJT})`, 'i');
 const GRUPI = /^\W*(?:(?:si )?dhe\s+)?(fshatrat?|rrug[eë]t?|lagjet?|afarist[eë]|bizneset)\s*:?\s+(?=\S)/i;
@@ -26,7 +28,7 @@ const NJESIA = new RegExp(
 // "C-12", "A3", "L-A", "1-I", "-76" në fund të emrit
 const KODI_I_NDERTESES = /[\s,(–-]+(?:[A-Z]{1,2}[.-]?\d+[A-Za-z]?|[A-Z\d]{1,2}\s*-\s*[A-Z\d]{1,2}|\d+\s*-\s*[IVX]+)(?:[\s./-]+[A-Za-z\d]{1,4})*$|\s*-\s*\d{2,3}$/;
 const MAGJISTRALE = /magj|autostr/i;
-const MBETJE = /^(?:(?:nj[eë] )?pjes[eë]\s+(?:e|t[eë])\s+(?:rr|fsh|rrug\w*|fshat\w*)|rr|fsh|rrug[aeë]\w?|fshat\w*|e re|nj[eë] pjes[eë]|dhe|nga|n[eë]|prof|dr)$/i;
+const MBETJE = /^(?:(?:nj[eë] )?pjes[eë]\s+(?:e|t[eë])\s+(?:rr|fsh|rrug\w*|fshat\w*)|rr|fsh|rrug[aeë]\w?|fshat\w*|lagj\w{0,2}|e re|nj[eë] pjes[eë]|dhe|si|nga|n[eë]|prof|dr)$/i;
 // "Filan (një pjesë)", "Filan- një pjesë" dhe "një pjesë e rr. Filan": pjesa nuk e ndërron emrin e vendit.
 const PJESE_NE_FUND = /(?:\s*[-–,]?\s*\b(?:nga|n[eë]))?\s*[-–,]?\s*\(?\s*(?:nj[eë] pjes[eë]|pjes[eë]risht)\s*\)?$/i;
 const PJESE_NE_FILLIM = /^(?:(?:nj[eë] )?pjes[eë]\s+(?:e|t[eë])|p[eë]rgjat[eë]|e(?=\s+rr))\s+(?=\S)/i;
@@ -80,7 +82,7 @@ function hyrjet(teksti) {
     .replace(/(?:\p{L}+\s*\(\s*\d+\s*\)\s+|\b\d+\s+|\bdisa\s+)?\bkonsumator\S*(?:\s+(?:komercial|buxhet|afarist)\S*)?(?:\s+pjes[eë]risht)?\s+n[eë]\s+(?=rr|fshat|\p{Lu})/giu, '')
     .replace(/\b(rrug[eë]t|fshatrat|lagjet)\s*:?\s*\(\s*([^()]*)\)/gi, '$1: $2')
     .replace(NUMERIMI, (_, emri, numrat) => numrat.match(/\d+/g).map((n) => `${emri} ${n}`).join(', '))
-    .split(/[,;](?![^(]*\))|(?<=[a-zëç]{4})(?<!magj|prof)\.\s+(?=[A-ZÇË]|\d{1,3}\.\s?rr)|\.\s*(?=fshatrat)/i)
+    .split(/[,;](?![^(]*\))|(?<=[a-zëç]{4})(?<!magj|prof|lagj|merc)\.(?:\s+(?=[A-ZÇË]|\d{1,3}\.\s?rr)|(?=(?!publik)[A-ZÇË][a-zëç]{3}))|\.\s*(?=fshatrat)/i)
     .flatMap(ndajDhe)
     .map((p) => p.replace(/^\s*dhe\s+/, ''));
   for (let p of pjeset) {
@@ -193,7 +195,8 @@ export function ndajVendet(rreshtat, { rruget = new Set(), miratuar = new Set(),
     if (v.length < 2 || JO_VEND.test(v) || MBETJE.test(v)) continue;
     rruge ||= grupi === 'rru' || RRUGA.test(v.replace(PJESE_NE_FILLIM, ''));
     if (!miratuar.has(celesi(v)) && !VEND.test(v)) v = derTeRruga(v, rruge ? njohura : rruget);
-    if (miratuar.has(celesi(v)) || (!privat && (rruget.has(celesiIRruges(v)) || iQarte(v, rruge)))) vendet.push(v);
+    // "Babaj Bokës" duket si emër e mbiemër, por fjalori e di që është fshat.
+    if (miratuar.has(celesi(v)) || (!privat && (rruget.has(celesiIRruges(v)) || eshteVend(v) || iQarte(v, rruge)))) vendet.push(v);
     else if (!privat && !rruge && derTeFshati(v, fshatrat)) vendet.push(derTeFshati(v, fshatrat));
     else pritje.push(v);
   }
@@ -231,7 +234,7 @@ export function mbuloEmrat(teksti, { rruget = new Set(), miratuar = new Set() } 
     const b = fjalet.findLastIndex((f) => !teknike(f));
     if (b <= a) return vargu;
     const emri = fjalet.slice(a, b + 1).join(' ');
-    if (rruget.has(celesiIFjalorit(emri)) || miratuar.has(celesi(emri))) return vargu;
+    if (rruget.has(celesiIFjalorit(emri)) || miratuar.has(celesi(emri)) || eshteVend(emri)) return vargu;
     pritje.push(emri);
     return [...fjalet.slice(0, a), '[…]', ...fjalet.slice(b + 1)].join(' ');
   });

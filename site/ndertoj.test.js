@@ -9,7 +9,7 @@ import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 import { RAJONET } from './faqja.js';
-import { pastroEmrat, perFaqen } from './ndertoj.js';
+import { perFaqen, shkrimetETjera } from './ndertoj.js';
 
 const KOMANDA = fileURLToPath(new URL('./ndertoj.js', import.meta.url));
 const nderprerja = (id, vendet) => ({
@@ -22,6 +22,7 @@ const nderprerja = (id, vendet) => ({
   trafostacionet: [],
   oraret: [{ nga: '09:00', deri: '12:00' }],
   vendet,
+  komunat: ['Istog'],
   arsyeja: 'Punime </script><b>në linjë',
   shenimet: ['emra_te_panjohur', 'kod_i_dyshimte'],
   gjendja: 'planifikuar',
@@ -49,17 +50,15 @@ async function nderto(t, skedaret) {
   return { ...p, dalja, lexo: (emri) => readFile(join(dalja, emri), 'utf8') };
 }
 
-test('i njëjti vend del një herë, por vendet me numër mbeten ndaras', () => {
-  assert.deepEqual(pastroEmrat(['Alfava', 'Alfavë', 'ALFAVË', 'Fsh. Alfavë', 'Alfav']), ['Alfavë']);
-  assert.deepEqual(pastroEmrat(['Zeta sellë', 'Zetasella', 'Omegi i Naltë', 'Omeg i Nalt']), ['Zeta sellë', 'Omegi i Naltë']);
-  assert.deepEqual(pastroEmrat(['Betasi', 'Betasi I', 'Betasi II', 'BetasiIII', 'Betasi 2']), ['Betasi', 'Betasi I', 'Betasi II', 'BetasiIII']);
-  assert.deepEqual(pastroEmrat(['Rruga A', 'Rruga B', 'Rruga E', 'Rruga I', 'Rruga 1']), ['Rruga A', 'Rruga B', 'Rruga E', 'Rruga I']);
-  assert.deepEqual(pastroEmrat(['KUVENDI I GAMËS', 'Rr. FILAN FISTEKU', 'EULEX', 'F. e Letrës', 'te ura']), ['Kuvendi i Gamës', 'Rr. Filan Fisteku', 'EULEX', 'F. e Letrës', 'Te ura']);
+test('shkrimet e tjera merren vetëm për vendet që janë te faqja', () => {
+  const ditet = [dita('2027-03-12', [nderprerja('a', ['Alfa (një pjesë)', 'Beta', 'Rr. Filan Fisteku'])])];
+  const vendet = { Istog: { Alfa: ['Alfakeq'], Gama: ['Gamakeq'] }, Klinë: { Beta: ['Betakeq'] } };
+  assert.deepEqual(shkrimetETjera(ditet, vendet, { 'Rr. Filan Fisteku': ['F. Fisteku'] }), { Alfa: ['Alfakeq'], 'Rr. Filan Fisteku': ['F. Fisteku'] });
 });
 
 test('te faqja shkojnë vetëm fushat që duhen', () => {
   const d = perFaqen(dita('2027-03-12', [nderprerja('a', ['Alfa'])]));
-  assert.deepEqual(Object.keys(d.nderprerjet[0]).sort(), ['arsyeja', 'daljet', 'gjendja', 'id', 'ndryshimet', 'oraret', 'rajoni', 'shenimet', 'stacioni', 'vendet']);
+  assert.deepEqual(Object.keys(d.nderprerjet[0]).sort(), ['arsyeja', 'daljet', 'gjendja', 'id', 'komunat', 'ndryshimet', 'oraret', 'rajoni', 'shenimet', 'stacioni', 'vendet']);
   assert.deepEqual(d.nderprerjet[0].shenimet, ['emra_te_panjohur']);
   const vonuar = { Gjilan: '2027-03-11T05:37:00Z' };
   assert.deepEqual(perFaqen({ ...dita('2027-03-12'), burimi: { lexuar: '2027-03-12', vonuar } }).vonuar, vonuar);

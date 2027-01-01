@@ -6,45 +6,11 @@ import { cp, mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
-import { RAJONET, celesi, esc, grupet, kurU, meFjale, mesazhet, neKosove, rreshti, shtoDite } from './faqja.js';
+import { RAJONET, esc, grupet, kurU, meFjale, mesazhet, neKosove, rreshti, shtoDite } from './faqja.js';
 
 const BURIMI = fileURLToPath(new URL('.', import.meta.url));
 const KOPJOHEN = ['stili.css', 'pa-js.css', 'faqja.js', 'ikona.svg', 'shkronjat'];
 const DITE = 5; // aq sa i jep KEDS-i përpara; kështu faqja vlen edhe kur një lexim dështon
-
-const ROMAKE = { I: 1, II: 2, III: 3, IV: 4, V: 5, VI: 6, VII: 7, VIII: 8, IX: 9, X: 10 };
-
-/**
- * Dy çelësa për të njëjtin vend: njëri për emrat e ngjitur ("Llapna sellë", "Llapnasella"), tjetri për mbaresat
- * brenda emrit ("Zabeli i Naltë", "Zabel i Naltë"). Numri mbetet, sepse "Drenasi I" dhe "Drenasi II" janë dy vende.
- */
-function celesatEShfaqjes(v) {
-  const k = celesi(v.replace(/(?<=[\p{Ll}\s.])(?:IX|IV|V?I{1,3}|V|X)$/u, (r) => ` ${ROMAKE[r]}`));
-  return [/(?<=\p{L}{3})[aeiu]$/u, /(?<=\p{L}{3})[aeiu](?!\p{L})/gu].map((mbaresa) => k.replace(mbaresa, '').replaceAll(' ', ''));
-}
-
-/** "Fsh. Lebanë" bëhet "Lebanë", "KUVENDI I ARBËRIT" bëhet "Kuvendi i Arbërit". Shkurtesat si "EULEX" mbeten. */
-function shkruajBukur(v) {
-  let e = v.replace(/^fsh\.\s*/iu, '');
-  if (/\p{Lu}{6}/u.test(e) && !/\p{Ll}{2}/u.test(e)) e = e.toLowerCase().replace(/(?<![\p{L}\d])\p{L}(?=\p{L}{2})/gu, (c) => c.toUpperCase());
-  return e.charAt(0).toUpperCase() + e.slice(1);
-}
-
-const theksat = (v) => (v.match(/[ëçËÇ]/g) ?? []).length;
-
-/** I njëjti vend i shkruar disa herë, si "Çagllavica, Çagllavicë", del një herë. Gabimet e shtypit mbeten për fjalorin. */
-export function pastroEmrat(vendet) {
-  const dalin = [];
-  const ku = new Map();
-  for (const v of vendet) {
-    const emri = shkruajBukur(v);
-    const celesat = celesatEShfaqjes(emri);
-    const i = ku.get(celesat[0]) ?? ku.get(celesat[1]) ?? dalin.length;
-    for (const k of celesat) ku.set(k, i);
-    if (!dalin[i] || theksat(emri) > theksat(dalin[i])) dalin[i] = emri;
-  }
-  return dalin;
-}
 
 /** Vetëm fushat që i duhen faqes, që ajo të hapet shpejt edhe me internet të dobët. */
 export const perFaqen = ({ data, burimi, rajonet, ne_kontroll, nderprerjet }) => ({
@@ -52,14 +18,25 @@ export const perFaqen = ({ data, burimi, rajonet, ne_kontroll, nderprerjet }) =>
   ...(burimi.vonuar && { vonuar: burimi.vonuar }),
   rajonet,
   ne_kontroll,
-  nderprerjet: nderprerjet.map(({ id, rajoni, stacioni, daljet, oraret, vendet, arsyeja, shenimet, gjendja, ndryshimet }) => ({
-    id, rajoni, stacioni, oraret, arsyeja, gjendja,
+  nderprerjet: nderprerjet.map(({ id, rajoni, stacioni, daljet, oraret, vendet, komunat, arsyeja, shenimet, gjendja, ndryshimet }) => ({
+    id, rajoni, stacioni, oraret, vendet, komunat, arsyeja, gjendja,
     daljet: daljet.map(({ emri, kodi }) => ({ emri, kodi })),
-    vendet: pastroEmrat(vendet),
     shenimet: shenimet.filter((s) => s === 'emra_te_panjohur'),
     ndryshimet: ndryshimet.filter((n) => n.fusha === 'oraret').map(({ fusha, para }) => ({ fusha, para })),
   })),
 });
+
+/** Shkrimet e tjera të vendeve që janë te këto ditë: { Llapllasellë: ["Laplje Selo", …] }. I duhen kërkimit. */
+export function shkrimetETjera(ditet, vendet, rruget) {
+  const tjera = {};
+  for (const { vendet: emrat, komunat } of ditet.flatMap((d) => d.nderprerjet)) {
+    for (const emri of emrat.map((v) => v.replace(' (një pjesë)', ''))) {
+      const shkrimet = [rruget[emri], ...komunat.map((komuna) => vendet[komuna]?.[emri])].flatMap((x) => x ?? []);
+      if (shkrimet.length) tjera[emri] = [...new Set([...(tjera[emri] ?? []), ...shkrimet])];
+    }
+  }
+  return tjera;
+}
 
 /** Faqja pa JavaScript: dy ditët njëra pas tjetrës, me orarin e plotë. */
 function listaPaJs(T, tani) {
@@ -75,7 +52,7 @@ function listaPaJs(T, tani) {
     .join('');
 }
 
-/** `T`: { lexuar, ditet, prova? }. Kthen HTML-në e plotë. */
+/** `T`: { lexuar, ditet, tjera, prova? }. Kthen HTML-në e plotë. */
 export function faqja(shablloni, T, tani) {
   const { data: sot } = neKosove(tani);
   const vendos = {
@@ -126,7 +103,8 @@ async function main() {
     process.exit(1);
   }
 
-  const T = { lexuar: await leximiIFundit(o.dosja, ditet), ...(o.prova && { prova: tani.toISOString() }), ditet: ditet.map(perFaqen) };
+  const [vendet, rruget] = await Promise.all(['vendet', 'rruget'].map((emri) => lexoJson(join(BURIMI, `../data/${emri}.json`))));
+  const T = { lexuar: await leximiIFundit(o.dosja, ditet), ...(o.prova && { prova: tani.toISOString() }), ditet: ditet.map(perFaqen), tjera: shkrimetETjera(ditet, vendet, rruget) };
   await mkdir(o.dalja, { recursive: true });
   for (const emri of KOPJOHEN) await cp(join(BURIMI, emri), join(o.dalja, emri), { recursive: true });
   let shablloni = await readFile(join(BURIMI, 'index.html'), 'utf8');
