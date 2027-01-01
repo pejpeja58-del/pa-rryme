@@ -37,7 +37,20 @@ Te dosja dalin një skedar për çdo ditë, si `2027/2027-01-31.json`, dhe `kali
 - **Dalja pa stacion** e merr stacionin e bllokut para saj.
 - **Përsëritja në anglisht** kapërcehet.
 
-Fushat e çdo blloku, si kodi, orari dhe vendet, nxirren në fazën 8.
+## Ktheje në JSON
+
+```sh
+node script/ktheje.js --dosja ../pa-rryme-arkiv --data 2027-01-31
+```
+
+Komanda i merr njoftimet e ruajtura të një dite dhe i kthen në rekorde sipas [modelit](../data/README.md). Rezultati mbetet te arkivi: `pastruar` ka rekordet, `pritje` ka emrat që duhet t'i shohë dikush.
+
+- **Oraret:** kur daljet e një blloku kanë orare të ndryshme, secili orar bëhet rekord më vete.
+- **Kodi që mungon** nxirret nga trafostacionet, me shënimin `kod_nga_trafostacioni`.
+- **Vendet:** hiqen numrat e rrugëve e të shtëpive, trafostacionet dhe bizneset. „Rr. Sali Nivica“ kalon vetë. Emri pa „Rr.“ kalon vetëm kur del diku tjetër si rrugë në të njëjtin rajon, ose kur e ka miratuar dikush.
+- **Numrat e gjatë** që nuk janë kode të rrjetit hiqen kudo, sepse mund të jenë telefona ose shifra konsumatori.
+- **Vendimet** për emrat ruhen te `vendimet.json` e arkivit, jo këtu.
+
 
 ## Skedarët
 
@@ -48,10 +61,13 @@ Fushat e çdo blloku, si kodi, orari dhe vendet, nxirren në fazën 8.
 | [`keds.js`](keds.js) | Një kërkesë te KEDS-i dhe kontrolli i përgjigjes |
 | [`arkivi.js`](arkivi.js) | Ruajtja dhe versionet |
 | [`ndarja.js`](ndarja.js) | Nga teksti i njoftimit në blloqe |
-| [`merr.test.js`](merr.test.js), [`ndarja.test.js`](ndarja.test.js) | Testet, me njoftime të shpikura |
+| [`fushat.js`](fushat.js) | Nga blloku te stacioni, daljet, oraret dhe arsyeja |
+| [`vendet.js`](vendet.js) | Ndarja e vendeve nga emrat |
+| [`ktheje.js`](ktheje.js) | Komanda që e kthen një ditë në JSON |
+| [`merr.test.js`](merr.test.js), [`ndarja.test.js`](ndarja.test.js), [`fushat.test.js`](fushat.test.js) | Testet, me njoftime të shpikura |
 
 Testet nisen me `npm test` dhe nuk e prekin faqen e KEDS-it.
 
 ## Çka vjen
 
-Nxjerrja e fushave nga çdo bllok (faza 8) dhe nisja automatike (faza 11).
+Testet që nisen vetë (faza 9), dyfishat dhe ndryshimet (faza 10) dhe nisja automatike (faza 11).

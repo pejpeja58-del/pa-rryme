@@ -39,12 +39,12 @@ Fusha që mungon në njoftim mbetet `null` ose listë bosh. Asgjë nuk plotësoh
 ## Kur është një ndërprerje e kur janë dy
 
 - **Orar i njëjtë, disa dalje:** një rekord, me disa `daljet`.
-- **Orare të ndryshme për dalje të ndryshme:** një rekord për secilin orar.
+- **Orare të ndryshme për dalje të ndryshme:** një rekord për secilin orar. E njëjta vlen për trafostacionet e një liste.
 - **E njëjta dalje ndalet dy herë në ditë:** një rekord, me dy `oraret`.
 - **Krejt dalja për pak kohë, pastaj vetëm një pjesë:** dy rekorde, i dyti me `"shtrirja": "pjese"`.
 - **I njëjti njoftim në shqip dhe në anglisht:** një rekord, nga teksti shqip.
 
-Sa herë që `shtrirja` është `pjese`, ID-ja mbaron me `-pjese`.
+Sa herë që `shtrirja` është `pjese`, ID-ja mbaron me `-pjese`. Kur nuk ka kod, ID-ja e ka rajonin, si `2026-12-18-pakod-peje-0900`, dhe kur dy rekorde do ta kishin ID-në njësoj, i dyti merr `-2`.
 
 ## Kodi që mungon
 
@@ -68,6 +68,7 @@ Orari i dyshimtë nuk korrigjohet vetë. Lista `oraret` mbetet bosh dhe rekordi 
 
 - Emrat e trafostacioneve, të dhënat personale dhe numrat e shtëpive nuk kalojnë këtu.
 - Te `vendet` hyjnë vetëm vende. Shënimet si `TS e KEDS-it` hiqen.
+- Emri që skripti nuk e njeh me siguri nuk hyn te `vendet` derisa ta miratojë dikush. Te `arsyeja` dhe te emri i daljes në vend të tij del `[…]`.
 - Numri para emrit të rrugës hiqet (`156. Rr. Sali Nivica` bëhet `Rr. Sali Nivica`), por datat që janë emra rrugësh mbeten: `12 Maji`, `2 Korriku`.
 - Vendi që përsëritet fjalë për fjalë shkruhet një herë. Shkrimet e ndryshme, si `Vragoli` dhe `Vragolli`, bashkohen më vonë, në fazën 18.
 - Stacioni shkruhet gjithmonë njësoj: `TS TS 35/10 KV Shtime` bëhet `TS 35/10 kV Shtime`.
