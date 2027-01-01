@@ -14,7 +14,7 @@ const dy = (n) => String(n).padStart(2, '0');
 
 /** Të gjitha oraret e një teksti, si [{ nga: "09:00", deri: "09:15" }]. */
 export function oraret(teksti) {
-  return [...teksti.matchAll(ORARI)].map(([, a, b, c, d]) => ({ nga: `${dy(a)}:${b}`, deri: `${dy(c)}:${d}` }));
+  return [...teksti.matchAll(ORARI)].map(([, a, b, c, d]) => ({ nga: `${dy(a)}:${b}`, deri: `${dy(c)}:${b}` }));
 }
 
 const iMundshem = ({ nga, deri }) => nga < deri && deri < '24:00' && nga.slice(3) < '60' && deri.slice(3) < '60';
