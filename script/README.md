@@ -63,9 +63,10 @@ Komanda i merr njoftimet e ruajtura të një dite dhe i kthen në rekorde sipas 
 | [`ndarja.js`](ndarja.js) | Nga teksti i njoftimit në blloqe |
 | [`fushat.js`](fushat.js) | Nga blloku te stacioni, daljet, oraret dhe arsyeja |
 | [`vendet.js`](vendet.js) | Ndarja e vendeve nga emrat |
+| [`bashkimi.js`](bashkimi.js) | Dyfishat dhe ndryshimet mes versioneve |
 | [`ktheje.js`](ktheje.js) | Komanda që e kthen një ditë në JSON |
 | [`skema.js`](skema.js) | Kontrolli sipas `data/skema.json` |
-| [`merr.test.js`](merr.test.js), [`ndarja.test.js`](ndarja.test.js), [`fushat.test.js`](fushat.test.js) | Testet, me njoftime të shpikura |
+| [`merr.test.js`](merr.test.js), [`ndarja.test.js`](ndarja.test.js), [`fushat.test.js`](fushat.test.js), [`bashkimi.test.js`](bashkimi.test.js) | Testet, me njoftime të shpikura |
 
 [`shembuj.test.js`](shembuj.test.js) e shkruan [shembullin me dorë](../data/shembuj/2026-12-18.json) si njoftim dhe kërkon që skripti t'i nxjerrë prapë po ato 23 ndërprerje.
 
@@ -73,4 +74,4 @@ Testet nisen me `npm test` dhe nuk e prekin faqen e KEDS-it. GitHub i nis vetë 
 
 ## Çka vjen
 
-Dyfishat dhe ndryshimet (faza 10) dhe nisja automatike (faza 11).
+Nisja automatike (faza 11) dhe kontrolli para ruajtjes (faza 12).

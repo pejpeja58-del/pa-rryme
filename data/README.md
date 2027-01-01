@@ -25,7 +25,7 @@ Tani këtu janë:
 | `id` | `2026-12-18-15100010-0730` | Data, kodi i daljes dhe ora e fillimit |
 | `rajoni` | `Prishtinë` | Një nga shtatë rajonet e KEDS-it |
 | `lloji` | `siguria` | `siguria`, `investimi`, `pala_e_trete` ose `kostt` |
-| `stacioni` | `TS 110/35/10(20) kV Fushë Kosova` | Stacioni që e furnizon daljen |
+| `stacioni` | `TS 110/35/10(20) kV Fushë Kosova` | Stacioni që e furnizon daljen. Kur bie krejt një stacion, `daljet` mbeten bosh dhe këtu është stacioni që bie |
 | `daljet` | `J07 Thertorja`, `15100010`, `10 kV` | Linjat që ndalen: emri, kodi me 8 shifra, tensioni |
 | `shtrirja` | `dalja` | `dalja` kur ndalet krejt linja, `pjese` kur ndalen vetëm disa trafostacione |
 | `trafostacionet` | `15100007152` | Vetëm kodet me 11 shifra |
@@ -33,6 +33,8 @@ Tani këtu janë:
 | `vendet` | `Te ish-thertorja`, `N. Tereza` | Fshatra, lagje, rrugë dhe pika orientuese, ashtu si i shkruan njoftimi |
 | `arsyeja` | `Rregullimi i kallove në dalje të kthesës` | Arsyeja ashtu si e shkruan njoftimi |
 | `shenimet` | `pa_kod` | Çka mungon ose duket e dyshimtë |
+| `gjendja` | `planifikuar` | `hequr` kur KEDS-i e hoqi nga njoftimi para se të kalonte dita |
+| `ndryshimet` | bosh | Çka ndryshoi KEDS-i, kur u pa, vlera e vjetër dhe e reja |
 
 Fusha që mungon në njoftim mbetet `null` ose listë bosh. Asgjë nuk plotësohet me hamendje.
 
@@ -43,8 +45,30 @@ Fusha që mungon në njoftim mbetet `null` ose listë bosh. Asgjë nuk plotësoh
 - **E njëjta dalje ndalet dy herë në ditë:** një rekord, me dy `oraret`.
 - **Krejt dalja për pak kohë, pastaj vetëm një pjesë:** dy rekorde, i dyti me `"shtrirja": "pjese"`.
 - **I njëjti njoftim në shqip dhe në anglisht:** një rekord, nga teksti shqip.
+- **E njëjta ndërprerje e shkruar dy herë**, edhe nën dy rajone ose me arsye tjetër: një rekord, me vendet e të dyjave.
 
 Sa herë që `shtrirja` është `pjese`, ID-ja mbaron me `-pjese`. Kur nuk ka kod, ID-ja e ka rajonin, si `2026-12-18-pakod-peje-0900`, dhe kur dy rekorde do ta kishin ID-në njësoj, i dyti merr `-2`.
+
+## Ndryshimet
+
+KEDS-i mund ta ndryshojë njoftimin pasi e publikon. Rekordi e mban ID-në e parë, edhe kur ndryshon ora:
+
+```json
+"id": "2027-01-31-11112222-0900",
+"oraret": [{ "nga": "10:00", "deri": "12:00" }],
+"ndryshimet": [
+  {
+    "lexuar": "2027-01-30T09:17:00Z",
+    "fusha": "oraret",
+    "para": [{ "nga": "09:00", "deri": "12:00" }],
+    "pas": [{ "nga": "10:00", "deri": "12:00" }]
+  }
+]
+```
+
+Kur ndërprerja zhduket nga njoftimi, rekordi mbetet me `"gjendja": "hequr"`. Nëse kthehet, gjendja bëhet prapë `planifikuar`.
+
+Orët nuk mblidhen rekord për rekord: e njëjta dalje mund të ketë një ndalje të shkurtër për krejt linjën dhe një të gjatë për një pjesë të saj, në të njëjtën kohë.
 
 ## Kodi që mungon
 

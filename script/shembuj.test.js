@@ -39,7 +39,7 @@ test('18 dhjetori: 22 dalje dhe 23 ndërprerje dalin njësoj si me dorë', () =>
         .filter((r) => r.rajoni === rajoni)
         .flatMap((r, i) => [...(r.lloji === lloji ? [] : [TITUJT[(lloji = r.lloji)]]), ...siNjoftim(r, i)]);
       const html = rreshtat.map((r) => `<p>${r.replace(/&/g, '&amp;').replace(/ë/g, '&euml;')}</p>`).join('\r\n\r\n');
-      return [rajoni, { gjendja: 'njoftim', lexuar: '2026-12-30T17:48:12.098Z', html }];
+      return [rajoni, { gjendja: 'njoftim', lexuar: '2026-12-30T17:48:12.098Z', versionet: [{ lexuar: '2026-12-30T17:48:12.098Z', html }] }];
     }),
   );
   const { dita, pritje } = ktheDiten('2026-12-18', rajonet, { miratuar: shembulli.nderprerjet.flatMap((r) => r.vendet) });

@@ -35,7 +35,7 @@
       "additionalProperties": false,
       "required": [
         "id", "rajoni", "lloji", "stacioni", "daljet", "shtrirja",
-        "trafostacionet", "oraret", "vendet", "arsyeja", "shenimet"
+        "trafostacionet", "oraret", "vendet", "arsyeja", "shenimet", "gjendja", "ndryshimet"
       ],
       "properties": {
         "id": {
@@ -89,6 +89,29 @@
               "kod_nga_trafostacioni", "pa_kod", "kod_i_dyshimte", "pa_vende", "pa_orar",
               "orar_i_dyshimte", "pa_lloj"
             ]
+          }
+        },
+        "gjendja": {
+          "description": "hequr: KEDS-i e hoqi nga njoftimi para se të kalonte dita.",
+          "enum": ["planifikuar", "hequr"]
+        },
+        "ndryshimet": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["lexuar", "fusha", "para", "pas"],
+            "properties": {
+              "lexuar": { "type": "string", "pattern": "^20\\d{2}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}" },
+              "fusha": {
+                "enum": [
+                  "gjendja", "rajoni", "lloji", "stacioni", "daljet", "trafostacionet", "oraret", "vendet", "arsyeja",
+                  "shenimet"
+                ]
+              },
+              "para": {},
+              "pas": {}
+            }
           }
         }
       },

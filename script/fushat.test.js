@@ -118,9 +118,9 @@ test('shifrat e konsumatorit dhe telefonat hiqen, kodet e rrjetit mbeten', () =>
 
 test('dita e plotë: gjendjet, ID-të unike dhe skema', async () => {
   const html = ['Punime nga pala e tretë', 'Nga TS 35/10 kV Gama do të ndërpritet:', 'Dalja 10 kV Lugu (kodi: 11112222) nga ora 09:00 deri 10:00', ...FUNDI].map((r) => `<p>${r}</p>`).join('');
-  const { dita } = ktheDiten('2027-03-10', { Gjilan: { gjendja: 'njoftim', lexuar: '2027-03-09T10:00:00Z', html: html + html }, Pejë: { gjendja: 'pa_njoftim', lexuar: '2027-03-09T10:00:05Z', html: null } });
+  const { dita } = ktheDiten('2027-03-10', { Gjilan: { gjendja: 'njoftim', lexuar: '2027-03-09T10:00:00Z', versionet: [{ lexuar: '2027-03-09T10:00:00Z', html: html + html }] }, Pejë: { gjendja: 'pa_njoftim', lexuar: '2027-03-09T10:00:05Z', versionet: [] } });
   assert.deepEqual(dita.rajonet, { Pejë: 'pa_njoftim', Gjilan: 'njoftim' });
-  assert.deepEqual(dita.nderprerjet.map((x) => x.id), ['2027-03-10-11112222-0900', '2027-03-10-11112222-0900-2']);
+  assert.deepEqual(dita.nderprerjet.map((x) => x.id), ['2027-03-10-11112222-0900']);
   const skema = JSON.parse(await readFile(new URL('../data/skema.json', import.meta.url), 'utf8')).$defs.nderprerja;
   for (const r of dita.nderprerjet) {
     assert.deepEqual(Object.keys(r).sort(), [...skema.required].sort());

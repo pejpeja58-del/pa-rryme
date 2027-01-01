@@ -20,7 +20,7 @@ export function oraret(teksti) {
 const iMundshem = ({ nga, deri }) => nga < deri && deri < '24:00' && nga.slice(3) < '60' && deri.slice(3) < '60';
 
 const VOLTAZHI = /(?:220|110|35|10)(?:(?:[\s/()[\]]|kV)*(?:110|35|20|10|6)(?!\d|[:.]\d))*/i;
-const FUNDI_I_STACIONIT = /\s*(?:[,;:]|\.(?=\s|$)|\(\s*(?:[HJ]\d|(?:me )?kod)|\bH\d\d\b|\bTS\b|\s\d{2,3}\/|\b(?:me )?kod(?:i|in)?\b|(?:\bdo )?\bt[eë] nd[eë]r|\bdo t[eë]|\s[–-]\s|\b(?:dhe )?pa tension|\b(?:nga|prej|p[eë]rmes)\s|\bn[eë] (?:stabil|dalj)|\bdalja\b|\bNS\b)/i;
+const FUNDI_I_STACIONIT = /\s*(?:[,;:]|\.(?=\s|$)|\(\s*(?:[HJ]\d|(?:me )?kod)|\bH\d\d\b|\bTS\b|\s\d{2,3}\/|\b(?:me )?kod(?:i|in)?\b|(?:\bdo )?\bt[eë] nd[eë]r|\bdo t[eë]|\s[–-]\s|\b(?:dhe )?pa tension|\b(?:nga|prej|p[eë]rmes)\s|\bn[eë] (?:stabil|dalj)|\bdalja\b|\bNS\b|\bme \d+ dalje|me dat[eë])/i;
 
 /** "Nga TS TS 35/10 KV Shtime do të ndërpritet:" dhe "NS Shtime 35/10[kV]" bëhen "TS 35/10 kV Shtime". */
 export function stacioni(rreshti) {
@@ -35,6 +35,14 @@ export function stacioni(rreshti) {
   }
   const emri = t.trim().split(FUNDI_I_STACIONIT)[0].replace(/^(?:TS|DS)\s+/, '').replace(/(\d)do$/, '$1').replace(/[\s\]–-]+$/, '').replace(/\s+/g, ' ');
   return ['TS', tensioni && `${tensioni} kV`, emri].filter(Boolean).join(' ');
+}
+
+/** "Nga TS A do të ndërpritet: NS 35/10 kV B, pa tension mbesin të gjitha daljet": stacioni që bie është B, jo A. */
+function stacioniQeBie(rreshtat) {
+  const teksti = rreshtat.join(' ');
+  const pas = teksti.slice(/\bdo t[eë] nd[eë]r\w*/i.exec(teksti)?.index ?? 0);
+  const emrat = [...pas.matchAll(/\b(?:TS|NS|LP)\s*(?=(?:110|35|10)\s*(?:\/|\[?kV)\s*\/?\s*(?:35|20|10)(?!\s*\[?kV\]?\s*\/?\s*0))/g)].map((m) => stacioni(pas.slice(m.index).replace(/^LP/, 'TS')));
+  return new Set(emrat).size === 1 ? emrat[0] : null;
 }
 
 /** Emri, kodi dhe tensioni i një daljeje, nga teksti që nis me "Dalja" ose "LP". */
@@ -80,8 +88,8 @@ function pjesaESiperme(rreshtat) {
     const koke = /^(?:N ?ga|N[eë])\s+(?:dalj|LP|l\.p)/i.test(r) && DALJA.test(r);
     if (TRAFO.test(r) || (kodet.length && !DALJA.test(r))) {
       njesite.push({ trafo: true, kodet, shifrat: KODI.exec(r)?.[1] ?? null, oraret: o });
-    } else if (DALJA.test(r)) {
-      const d = dalja(r.slice(DALJA.exec(r).index));
+    } else if (DALJA.test(r) || /^\p{Lu}[^:\n]{2,40}\bme kod\s*:?\s*\d{8}(?!\d)/u.test(r)) {
+      const d = dalja(r.slice(DALJA.exec(r)?.index ?? 0));
       if (koke) {
         koka.daljet.push(d);
         koka.oraret.push(...o);
@@ -191,7 +199,7 @@ export function nxirr(blloku, { data, rajoni, vendimet }) {
         id: `${data}-${kodi ?? `pakod-${ID_RAJONI[rajoni]}`}-${ora}${shtrirja === 'pjese' ? '-pjese' : ''}`,
         rajoni,
         lloji: blloku.lloji,
-        stacioni: rreshtiIStacionit ? stacioni(rreshtiIStacionit) : null,
+        stacioni: (!daljet.length && stacioniQeBie(siper)) || (rreshtiIStacionit ? stacioni(rreshtiIStacionit) : null),
         daljet,
         shtrirja,
         trafostacionet: kodet,

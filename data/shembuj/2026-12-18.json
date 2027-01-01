@@ -31,7 +31,9 @@
         "Dardania"
       ],
       "arsyeja": "Vendosja e ndarësit linior TM",
-      "shenimet": []
+      "shenimet": [],
+      "gjendja": "planifikuar",
+      "ndryshimet": []
     },
     {
       "id": "2026-12-18-15100007-0900-pjese",
@@ -47,7 +49,9 @@
       "oraret": [{ "nga": "09:00", "deri": "14:00" }],
       "vendet": ["Miradi", "Dardania", "Gjin Gazulli Miradi e Ulët", "Miradi e Ulët", "Batus", "Batuse", "Henc", "F. Henc"],
       "arsyeja": "Vendosja e ndarësit linior TM",
-      "shenimet": ["kod_nga_trafostacioni"]
+      "shenimet": ["kod_nga_trafostacioni"],
+      "gjendja": "planifikuar",
+      "ndryshimet": []
     },
     {
       "id": "2026-12-18-15100010-0730",
@@ -60,7 +64,9 @@
       "oraret": [{ "nga": "07:30", "deri": "09:00" }],
       "vendet": ["Te ish-thertorja", "N. Tereza"],
       "arsyeja": "Rregullimi i kallove në dalje të kthesës",
-      "shenimet": []
+      "shenimet": [],
+      "gjendja": "planifikuar",
+      "ndryshimet": []
     },
     {
       "id": "2026-12-18-14000013-1030",
@@ -76,7 +82,9 @@
         "D. Dubnicë", "D. Llaushë"
       ],
       "arsyeja": "Vendosja e ndarësit linior TM",
-      "shenimet": []
+      "shenimet": [],
+      "gjendja": "planifikuar",
+      "ndryshimet": []
     },
     {
       "id": "2026-12-18-16100031-1000",
@@ -92,7 +100,9 @@
         "Fsh. Komoran", "Fsh. Komaran", "Drenas", "Bushat", "2 KORRIKU"
       ],
       "arsyeja": "Vendosja e ndarësit linjor të TM",
-      "shenimet": []
+      "shenimet": [],
+      "gjendja": "planifikuar",
+      "ndryshimet": []
     },
     {
       "id": "2026-12-18-15100019-1100",
@@ -108,7 +118,9 @@
         "Dobreva e Epërme", "Bresje", "Bresja", "Rr. Sali Nivica te banesat e bardha"
       ],
       "arsyeja": "Vendosja e ndarësve linjorë",
-      "shenimet": []
+      "shenimet": [],
+      "gjendja": "planifikuar",
+      "ndryshimet": []
     },
     {
       "id": "2026-12-18-19000086-1030",
@@ -125,7 +137,9 @@
         "Graqanicë Preoc", "Graçanicë Llapnasellë", "Graçanicë Llapna sellë", "Čaglavica"
       ],
       "arsyeja": "Vendosja e ndarësit linjor",
-      "shenimet": []
+      "shenimet": [],
+      "gjendja": "planifikuar",
+      "ndryshimet": []
     },
     {
       "id": "2026-12-18-53000002-0900",
@@ -142,7 +156,9 @@
         "Baran i Epërm", "Baran"
       ],
       "arsyeja": "Vendosja e ndarësve linjorë",
-      "shenimet": []
+      "shenimet": [],
+      "gjendja": "planifikuar",
+      "ndryshimet": []
     },
     {
       "id": "2026-12-18-54000008-0900",
@@ -158,7 +174,9 @@
         "Dubrav", "Dubovë", "Dragolevc i Poshtëm", "Dragolevc"
       ],
       "arsyeja": "Montim i ndarësit linjor, pastrim traseje",
-      "shenimet": []
+      "shenimet": [],
+      "gjendja": "planifikuar",
+      "ndryshimet": []
     },
     {
       "id": "2026-12-18-30036009-1000",
@@ -171,7 +189,9 @@
       "oraret": [{ "nga": "10:00", "deri": "14:00" }],
       "vendet": ["Rrenc", "Rapqë e Poshtme", "Rapqë e Epërme", "Plavë", "Kërstec", "Buçe", "Brezne"],
       "arsyeja": "Vendosja e ndarësit linjor",
-      "shenimet": []
+      "shenimet": [],
+      "gjendja": "planifikuar",
+      "ndryshimet": []
     },
     {
       "id": "2026-12-18-32000008-1000",
@@ -187,7 +207,9 @@
         "Dardhishtë e Epërme", "Çadrak", "Budakovë", "Brigada 123"
       ],
       "arsyeja": "Vendosja e ndarësit linjor",
-      "shenimet": []
+      "shenimet": [],
+      "gjendja": "planifikuar",
+      "ndryshimet": []
     },
     {
       "id": "2026-12-18-40044006-1000",
@@ -200,7 +222,9 @@
       "oraret": [{ "nga": "10:00", "deri": "14:00" }],
       "vendet": ["Vërbeshticë", "Sevce", "Jazhincë", "Brezovicë"],
       "arsyeja": "Vendosja e ndarësit linjor",
-      "shenimet": []
+      "shenimet": [],
+      "gjendja": "planifikuar",
+      "ndryshimet": []
     },
     {
       "id": "2026-12-18-40042003-1030-pjese",
@@ -216,7 +240,9 @@
       "oraret": [{ "nga": "10:30", "deri": "11:30" }],
       "vendet": ["Jezerci", "Nerodime e Poshtme", "Jezerc"],
       "arsyeja": "Montimi i ndarësit linjor",
-      "shenimet": ["kod_nga_trafostacioni"]
+      "shenimet": ["kod_nga_trafostacioni"],
+      "gjendja": "planifikuar",
+      "ndryshimet": []
     },
     {
       "id": "2026-12-18-41046004-0900",
@@ -232,7 +258,9 @@
         "E Tiranës", "Dugë", "Devetak", "Carralevë", "Belincë", "2 Korriku"
       ],
       "arsyeja": "Vendosja e ndaresit linjor",
-      "shenimet": []
+      "shenimet": [],
+      "gjendja": "planifikuar",
+      "ndryshimet": []
     },
     {
       "id": "2026-12-18-41046005-1000-pjese",
@@ -248,7 +276,9 @@
       "oraret": [{ "nga": "10:00", "deri": "15:00" }],
       "vendet": ["Dramjak", "Llojza"],
       "arsyeja": "Vendosja e ndaresit linjor",
-      "shenimet": ["kod_nga_trafostacioni"]
+      "shenimet": ["kod_nga_trafostacioni"],
+      "gjendja": "planifikuar",
+      "ndryshimet": []
     },
     {
       "id": "2026-12-18-40000009-0900",
@@ -261,7 +291,9 @@
       "oraret": [{ "nga": "09:00", "deri": "14:00" }],
       "vendet": ["Magj. Ferizaj-Kaçanik", "Komogllavë", "Gërlicë", "Fshat i Vjetër"],
       "arsyeja": "Përfundimi i punimeve sipas PEE të aprovuar",
-      "shenimet": []
+      "shenimet": [],
+      "gjendja": "planifikuar",
+      "ndryshimet": []
     },
     {
       "id": "2026-12-18-74000006-1000",
@@ -279,7 +311,9 @@
         "Kopiliq", "Kllodernicë", "Klinë e Ulët", "Izbicë", "Broj", "Aqarevë"
       ],
       "arsyeja": "Vendosja e ndarësit linjor",
-      "shenimet": []
+      "shenimet": [],
+      "gjendja": "planifikuar",
+      "ndryshimet": []
     },
     {
       "id": "2026-12-18-73000005-1000",
@@ -294,7 +328,9 @@
         "Vërnicë", "Shallcë", "Reznik (Makiqt)", "Reznik", "Novolan", "Mihaliq", "Kollë", "Druar", "Bukosh"
       ],
       "arsyeja": "Vendosja e ndarësit linjor",
-      "shenimet": []
+      "shenimet": [],
+      "gjendja": "planifikuar",
+      "ndryshimet": []
     },
     {
       "id": "2026-12-18-74000012-1000-pjese",
@@ -307,7 +343,9 @@
       "oraret": [{ "nga": "10:00", "deri": "15:00" }],
       "vendet": ["Tërrnavcë", "Kuqicë", "Klinë e Ulët", "Klinë e Mesme", "Klina e poshtme", "Klina e Epërme"],
       "arsyeja": "Montimi i ndaresit linjor",
-      "shenimet": ["kod_nga_trafostacioni"]
+      "shenimet": ["kod_nga_trafostacioni"],
+      "gjendja": "planifikuar",
+      "ndryshimet": []
     },
     {
       "id": "2026-12-18-82082054-1000",
@@ -320,7 +358,9 @@
       "oraret": [{ "nga": "10:00", "deri": "15:00" }],
       "vendet": ["Rilindja Kombëtare", "Hamdi Berisha", "Gurbardhë", "Gërmiz", "Burim"],
       "arsyeja": "Vendosja e ndarësit linjor",
-      "shenimet": []
+      "shenimet": [],
+      "gjendja": "planifikuar",
+      "ndryshimet": []
     },
     {
       "id": "2026-12-18-81000051-1000",
@@ -336,7 +376,9 @@
         "Kusar", "Gjakovë", "Gërçinë", "Dol", "Damjan", "Bistrazhin"
       ],
       "arsyeja": "Vendosja e ndaresit linjor",
-      "shenimet": []
+      "shenimet": [],
+      "gjendja": "planifikuar",
+      "ndryshimet": []
     },
     {
       "id": "2026-12-18-82081007-0900",
@@ -351,7 +393,9 @@
         "Vrajak", "Ratkoc", "Rakovin", "Polluzhë", "Kramovik", "Guri i Kuq", "Dobidol", "Dejnë", "Çifllak", "Bratotin"
       ],
       "arsyeja": "Vendosja e shtyllave të T.M.",
-      "shenimet": []
+      "shenimet": [],
+      "gjendja": "planifikuar",
+      "ndryshimet": []
     },
     {
       "id": "2026-12-18-61065004-1000",
@@ -370,7 +414,9 @@
         "Te Zabeli", "Budrikë te varrezat", "Remnik - te malokt", "Kllokot - te Komuna", "te Shkolla"
       ],
       "arsyeja": "Vendosja e ndaresit linjor",
-      "shenimet": []
+      "shenimet": [],
+      "gjendja": "planifikuar",
+      "ndryshimet": []
     }
   ]
 }

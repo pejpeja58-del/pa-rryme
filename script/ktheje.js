@@ -6,9 +6,10 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { lexoDiten } from './arkivi.js';
+import { bashkoDyfishat, ndiqNdryshimet } from './bashkimi.js';
 import { nxirr } from './fushat.js';
-import { FAQJA, RAJONET, shtoDite } from './keds.js';
-import { ndaj } from './ndarja.js';
+import { FAQJA, RAJONET, dataLokale, shtoDite } from './keds.js';
+import { ndaj, rreshtat } from './ndarja.js';
 import { celesi } from './vendet.js';
 
 /** Vendimet për emrat ruhen te `vendimet.json` e arkivit, sepse përmbajnë edhe emra që nuk publikohen. */
@@ -21,33 +22,50 @@ export function vendimetPer(rajoni, { rruget = {}, miratuar = [], ndreqje = {} }
 }
 
 /**
- * `rajonet`: { Prishtinë: { gjendja, lexuar, html } }.
- * Kthen { dita, pritje }: dita është gati për skemën, `pritje` janë emrat që duhet t'i shohë dikush.
+ * `rajonet`: { Prishtinë: { gjendja, lexuar, versionet: [{ lexuar, html }] } }, ku `html: null` do të thotë që njoftimi u hoq.
+ * Kthen { dita, pritje }: dita është gati për skemën, `pritje` janë emrat që duhet t'i shohë dikush: [{ rajoni, emri }].
  */
 export function ktheDiten(data, rajonet, vendimet) {
-  const nderprerjet = [];
-  const pritje = [];
+  const rekordet = [];
+  const pritje = new Map();
   const gjendjet = {};
-  const numrat = new Map();
   let lexuar = null;
   for (const rajoni of Object.keys(RAJONET)) {
     const r = rajonet[rajoni];
     if (!r) continue;
     gjendjet[rajoni] = r.gjendja;
     if (r.lexuar && (!lexuar || r.lexuar > lexuar)) lexuar = r.lexuar;
-    if (!r.html) continue;
-    for (const blloku of ndaj(r.html)) {
-      for (const { rekordi, pritje: p } of nxirr(blloku, { data, rajoni, vendimet: vendimetPer(rajoni, vendimet) })) {
-        const n = (numrat.get(rekordi.id) ?? 0) + 1;
-        numrat.set(rekordi.id, n);
-        if (n > 1) rekordi.id += `-${n}`;
-        nderprerjet.push(rekordi);
-        if (p.length) pritje.push({ id: rekordi.id, emrat: p });
-      }
-    }
+    rekordet.push(
+      ...ndiqNdryshimet(
+        (r.versionet ?? []).map(({ lexuar, html }) => ({
+          lexuar,
+          kaloiDita: dataLokale(new Date(lexuar)) > data,
+          teksti: html ? rreshtat(html).join('\n').trim() : '',
+          rekordet: (html ? ndaj(html) : []).flatMap((blloku) =>
+            nxirr(blloku, { data, rajoni, vendimet: vendimetPer(rajoni, vendimet) }).map(({ rekordi, pritje: emrat }) => {
+              for (const emri of emrat) pritje.set(`${rajoni} ${emri}`, { rajoni, emri });
+              return rekordi;
+            }),
+          ),
+        })),
+      ),
+    );
   }
+  // ID-ja e njëjtë merr `-2` sipas radhës kur u pa, që një rekord i ri të mos ia ndërrojë ID-në të vjetrit.
+  const bashkuar = bashkoDyfishat(rekordet);
+  const numrat = new Map();
+  const idte = new Map();
+  for (const r of [...bashkuar].sort((a, b) => (a.pare < b.pare ? -1 : a.pare > b.pare ? 1 : 0))) {
+    const n = (numrat.get(r.id) ?? 0) + 1;
+    numrat.set(r.id, n);
+    idte.set(r, n > 1 ? `${r.id}-${n}` : r.id);
+  }
+  const nderprerjet = bashkuar.map((r) => {
+    const { pare, ...rekordi } = { ...r, id: idte.get(r) };
+    return rekordi;
+  });
   const burimi = { emri: 'KEDS', faqja: `${FAQJA}/shq/punime-ne-rrjet/njoftime-per-punime-ne-rrjet/`, lexuar: lexuar?.slice(0, 10) ?? null };
-  return { dita: { data, burimi, rajonet: gjendjet, nderprerjet }, pritje };
+  return { dita: { data, burimi, rajonet: gjendjet, nderprerjet }, pritje: [...pritje.values()] };
 }
 
 async function main() {
@@ -62,7 +80,7 @@ async function main() {
     process.exit(1);
   }
   const rajonet = Object.fromEntries(
-    Object.entries(ruajtur.rajonet).map(([rajoni, r]) => [rajoni, { ...r, html: r.gjendja === 'njoftim' ? r.versionet.at(-1).pergjigjja.Description.Description : null }]),
+    Object.entries(ruajtur.rajonet).map(([rajoni, r]) => [rajoni, { ...r, versionet: r.versionet.map((v) => ({ lexuar: v.lexuar, html: v.pergjigjja?.Description.Description ?? null })) }]),
   );
   const vendimet = JSON.parse(await readFile(join(o.dosja, 'vendimet.json'), 'utf8').catch((e) => (e.code === 'ENOENT' ? '{}' : Promise.reject(e))));
   const { dita, pritje } = ktheDiten(o.data, rajonet, vendimet);
@@ -73,7 +91,7 @@ async function main() {
     await mkdir(dirname(vendi), { recursive: true });
     await writeFile(vendi, JSON.stringify(permbajtja, null, 2) + '\n');
   }
-  console.log(`${o.data}: ${dita.nderprerjet.length} ndërprerje. ${new Set(pritje.flatMap((p) => p.emrat)).size} emra presin miratim.`);
+  console.log(`${o.data}: ${dita.nderprerjet.length} ndërprerje. ${new Set(pritje.map((p) => p.emri)).size} emra presin miratim.`);
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) await main();
