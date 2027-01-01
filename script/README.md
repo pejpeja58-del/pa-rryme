@@ -34,6 +34,18 @@ GitHub Actions e nis komandën dy herë në ditë, rreth orës 06:37 dhe 18:23 s
 
 Ajo përdor një version të caktuar të kodit, jo atë më të riun. Kështu asnjë ndryshim i bërë këtu nuk i prek të dhënat private para se ta shikojë dikush.
 
+## Alarmi
+
+Pas çdo kalimi, një punë më vete shikon a shkoi mirë. Kur jo, hap një issue te arkivi privat dhe ia cakton mbajtësit të projektit. Alarmi bie kur:
+
+- asnjë njoftim nuk u lexua, ose kalimi u ndal para se të mbaronte
+- disa kërkesa dështuan në dy kalime rresht
+- një ditë nuk u kthye dot në rekorde
+- [kontrolli](#kontrolli) ndali diçka
+- faqja përgjigjet, por për katër ditë nuk jep asnjë njoftim (përveç rreth Vitit të Ri)
+
+Më së shumti një alarm është i hapur. Ai mbyllet vetë kur rregullohet puna.
+
 ## Ndarja në ndërprerje
 
 [`ndarja.js`](ndarja.js) e merr tekstin e një njoftimi dhe e ndan në blloqe. Një bllok është një ndërprerje, nga stacioni te arsyeja, me llojin e punimeve nga titulli mbi të.
@@ -95,4 +107,4 @@ Testet nisen me `npm test` dhe nuk e prekin faqen e KEDS-it. GitHub i nis vetë 
 
 ## Çka vjen
 
-Alarmi kur skripti dështon ose formati ndryshon (faza 13).
+Viti 2026 hyn i tëri në arkiv (faza 14).
