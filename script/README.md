@@ -30,7 +30,7 @@ Te dosja dalin një skedar për çdo ditë, si `2027/2027-01-31.json`, dhe `kali
 
 ## Nisja automatike
 
-GitHub Actions e nis komandën dy herë në ditë, rreth orës 06:37 dhe 18:23 sipas orës së Kosovës. Nisja është te arkivi privat, sepse aty ruhen origjinalet.
+GitHub Actions e nis komandën dy herë në ditë, rreth orës 06:37 dhe 18:23 sipas orës së Kosovës. Nisja është te arkivi privat, sepse aty ruhen origjinalet. GitHub-i mund të vonohet, ndonjëherë me orë. Njoftimet nuk humbin nga kjo, sepse çdo kalim lexon pesë ditë përpara.
 
 Ajo përdor një version të caktuar të kodit, jo atë më të riun. Kështu asnjë ndryshim i bërë këtu nuk i prek të dhënat private para se ta shikojë dikush.
 

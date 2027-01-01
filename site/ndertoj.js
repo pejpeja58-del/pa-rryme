@@ -9,7 +9,7 @@ import { parseArgs } from 'node:util';
 import { RAJONET, esc, grupet, kurU, meFjale, mesazhet, neKosove, rreshti, shtoDite } from './faqja.js';
 
 const BURIMI = fileURLToPath(new URL('.', import.meta.url));
-const KOPJOHEN = ['stili.css', 'pa-js.css', 'faqja.js', 'ikona.svg', 'shkronjat'];
+const KOPJOHEN = ['stili.css', 'pa-js.css', 'kerkimi.js', 'faqja.js', 'ikona.svg', 'shkronjat'];
 const DITE = 5; // aq sa i jep KEDS-i përpara; kështu faqja vlen edhe kur një lexim dështon
 
 /** Vetëm fushat që i duhen faqes, që ajo të hapet shpejt edhe me internet të dobët. */
@@ -26,18 +26,6 @@ export const perFaqen = ({ data, burimi, rajonet, ne_kontroll, nderprerjet }) =>
   })),
 });
 
-/** Shkrimet e tjera të vendeve që janë te këto ditë: { Llapllasellë: ["Laplje Selo", …] }. I duhen kërkimit. */
-export function shkrimetETjera(ditet, vendet, rruget) {
-  const tjera = {};
-  for (const { vendet: emrat, komunat } of ditet.flatMap((d) => d.nderprerjet)) {
-    for (const emri of emrat.map((v) => v.replace(' (një pjesë)', ''))) {
-      const shkrimet = [rruget[emri], ...komunat.map((komuna) => vendet[komuna]?.[emri])].flatMap((x) => x ?? []);
-      if (shkrimet.length) tjera[emri] = [...new Set([...(tjera[emri] ?? []), ...shkrimet])];
-    }
-  }
-  return tjera;
-}
-
 /** Faqja pa JavaScript: dy ditët njëra pas tjetrës, me orarin e plotë. */
 function listaPaJs(T, tani) {
   const { data: sot } = neKosove(tani);
@@ -52,7 +40,7 @@ function listaPaJs(T, tani) {
     .join('');
 }
 
-/** `T`: { lexuar, ditet, tjera, prova? }. Kthen HTML-në e plotë. */
+/** `T`: { lexuar, ditet, prova? }. Kthen HTML-në e plotë. */
 export function faqja(shablloni, T, tani) {
   const { data: sot } = neKosove(tani);
   const vendos = {
@@ -103,17 +91,21 @@ async function main() {
     process.exit(1);
   }
 
-  const [vendet, rruget] = await Promise.all(['vendet', 'rruget'].map((emri) => lexoJson(join(BURIMI, `../data/${emri}.json`))));
-  const T = { lexuar: await leximiIFundit(o.dosja, ditet), ...(o.prova && { prova: tani.toISOString() }), ditet: ditet.map(perFaqen), tjera: shkrimetETjera(ditet, vendet, rruget) };
+  const T = { lexuar: await leximiIFundit(o.dosja, ditet), ...(o.prova && { prova: tani.toISOString() }), ditet: ditet.map(perFaqen) };
   await mkdir(o.dalja, { recursive: true });
   for (const emri of KOPJOHEN) await cp(join(BURIMI, emri), join(o.dalja, emri), { recursive: true });
+  // Me versionin te adresa, shfletuesi nuk i përzien skedarët e vjetër me të rinjtë. faqja.js e merr vetë kerkimi.js.
+  const meVersion = async (teksti, emri) => {
+    const v = createHash('sha256').update(await readFile(join(o.dalja, emri))).digest('hex').slice(0, 8);
+    return teksti.replace(new RegExp(`(?<=["'](?:\\./)?)${emri}(?=["'])`), `${emri}?v=${v}`);
+  };
+  await writeFile(join(o.dalja, 'faqja.js'), await meVersion(await readFile(join(BURIMI, 'faqja.js'), 'utf8'), 'kerkimi.js'));
   let shablloni = await readFile(join(BURIMI, 'index.html'), 'utf8');
-  for (const emri of ['stili.css', 'faqja.js']) {
-    const v = createHash('sha256').update(await readFile(join(BURIMI, emri))).digest('hex').slice(0, 8);
-    shablloni = shablloni.replace(`"${emri}"`, `"${emri}?v=${v}"`);
-  }
+  for (const emri of ['stili.css', 'kerkimi.js', 'faqja.js']) shablloni = await meVersion(shablloni, emri);
   await writeFile(join(o.dalja, 'index.html'), faqja(shablloni, T, tani));
   await writeFile(join(o.dalja, 'te-dhenat.json'), JSON.stringify(T) + '\n');
+  const fjalori = await Promise.all(['komunat', 'vendet', 'lagjet'].map(async (emri) => [emri, await lexoJson(join(BURIMI, `../data/${emri}.json`))]));
+  await writeFile(join(o.dalja, 'kerkimi.json'), JSON.stringify(Object.fromEntries(fjalori)) + '\n');
   console.log(`Faqja u ndërtua për ${sot}: ${T.ditet.length} ditë, ${T.ditet.reduce((n, d) => n + d.nderprerjet.length, 0)} ndërprerje.`);
 }
 

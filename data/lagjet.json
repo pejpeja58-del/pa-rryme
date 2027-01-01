@@ -1,0 +1,136 @@
+{
+  "Ferizaj": {
+    "Dardania": [],
+    "Halit Ibishi": [],
+    "Lagjja e Qiraxhinjve": ["Lagjja e Qiraxhive"],
+    "Lagjja e Re": [],
+    "Qendra": [],
+    "Sallahane": []
+  },
+  "Fushë Kosovë": {
+    "Dardania": []
+  },
+  "Gjakovë": {
+    "Blloku i Ri": [],
+    "Çabrat": [],
+    "Dardania": ["Piskotë"],
+    "Kolonia": [],
+    "Qendra": [],
+    "Zona Industriale": []
+  },
+  "Gjilan": {
+    "Arbëria": [],
+    "Dardania": [],
+    "Dheu i Bardhë": [],
+    "Iliria": [],
+    "Kodra e Dëshmorëve": [],
+    "Qendra": [],
+    "Zabeli i Sahit Agës": ["Zabeli"]
+  },
+  "Hani i Elezit": {
+    "Lagjja e Re": []
+  },
+  "Kaçanik": {
+    "Lagjja e Re": []
+  },
+  "Kamenicë": {
+    "Iliria": [],
+    "Lagjja e Malësisë": [],
+    "Qendra": []
+  },
+  "Klinë": {
+    "Arbëria": []
+  },
+  "Lipjan": {
+    "Jeta e Re": [],
+    "Lagjja e Burimit": []
+  },
+  "Malishevë": {
+    "Dardania": [],
+    "Fshati i Ri": []
+  },
+  "Mitrovicë": {
+    "Bair": [],
+    "Fidanishtja": ["Fidanishte"],
+    "Ilirida": [],
+    "Qendra": [],
+    "Tavnik": [],
+    "Tuneli i Parë": []
+  },
+  "Mitrovicë e Veriut": {
+    "Kroi i Vitakut": [],
+    "Lagjja e Boshnjakëve": []
+  },
+  "Pejë": {
+    "7 Shtatori": [],
+    "Asllan Çeshma": [],
+    "Dardania": [],
+    "Fidanishtja": ["Fidanishte"],
+    "Haxhi Zeka": [],
+    "Jarina": [],
+    "Kapeshnicë": [],
+    "Kristali": [],
+    "Puhovc": [],
+    "Qendra": [],
+    "Tefik Çanga": [],
+    "Zatra": []
+  },
+  "Podujevë": {
+    "Lagjja e Kuvajtit": []
+  },
+  "Prishtinë": {
+    "Aktash": [],
+    "Arbëria": ["Dragodan"],
+    "Dardania": [],
+    "Dodona": [],
+    "Emshir": [],
+    "Gërmia": [],
+    "Lagjja e Muhaxherëve": ["Muhaxherët", "Muhaxhirët"],
+    "Mati": [],
+    "Medrese": [],
+    "Pejton": ["Qyteza Pejton"],
+    "Prishtina e Re": [],
+    "Qendra": [],
+    "Qëndresa": [],
+    "Taslixhe": [],
+    "Taukbahçe": [],
+    "Ulpiana": [],
+    "Vellushë": [],
+    "Vreshtat": ["Vneshtat"],
+    "Zona Industriale": []
+  },
+  "Prizren": {
+    "Bajram Curri": [],
+    "Bazhdarhane": [],
+    "Dardania": [],
+    "Jeta e Re": [],
+    "Kurila": [],
+    "Lagjja e Trimave": [],
+    "Lakuriq": [],
+    "Nënkalaja": [],
+    "Ortakoll": ["Ortokoll"],
+    "Qendra": [],
+    "Tabakhane": [],
+    "Terzimahalla": [],
+    "Tranziti": [],
+    "Tusus": ["Tusuz"],
+    "Zona Industriale": []
+  },
+  "Shtime": {
+    "Lagjja e Pajtimit": []
+  },
+  "Skenderaj": {
+    "Dardania": [],
+    "Lagjja e Re": []
+  },
+  "Suharekë": {
+    "Zona Industriale": []
+  },
+  "Viti": {
+    "Fshati i Ri": []
+  },
+  "Vushtrri": {
+    "Dardania": [],
+    "Kalaja": []
+  }
+}

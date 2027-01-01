@@ -121,6 +121,51 @@ h1 {
   color: #5b606b;
   opacity: 1;
 }
+/* Propozimet rrinë mbi ditët dhe rajonet, ngjitur me fushën */
+#forma {
+  position: relative;
+  scroll-margin-top: 0.5rem;
+}
+#propozimet {
+  position: absolute;
+  z-index: 1;
+  top: calc(100% - 2px);
+  right: 0;
+  left: 0;
+  max-height: 24.5rem;
+  overflow-y: auto;
+  border: 2px solid var(--tabela);
+  border-radius: 0 0 4px 4px;
+  background: #fff;
+}
+#propozimet li {
+  padding: 0.45rem 0.75rem 0.55rem;
+  border-top: 1px solid #d9dce1;
+  line-height: 1.25;
+  cursor: pointer;
+}
+#propozimet li:first-child {
+  border-top: 0;
+}
+#propozimet [aria-selected='true'] {
+  background: var(--verdhe);
+}
+#propozimet b,
+#propozimet span {
+  display: block;
+  overflow-wrap: break-word;
+}
+#propozimet b {
+  font-size: 1.125rem;
+}
+@media (hover: hover) {
+  #propozimet li:hover {
+    background: #fff3b0;
+  }
+  #propozimet [aria-selected='true']:hover {
+    background: var(--verdhe);
+  }
+}
 .prova {
   margin: 0;
   padding: 0.6rem 1.25rem;
@@ -182,6 +227,9 @@ button {
 main {
   padding: 0 1.25rem;
 }
+main:focus {
+  outline: 0; /* merr fokusin vetëm që leximi të vazhdojë te lista */
+}
 #mesazhet:not(:empty),
 #vjeter {
   margin: 1.25rem 0 0;
@@ -194,6 +242,19 @@ main {
 }
 #mesazhet p + p {
   margin-top: 0.6rem;
+}
+#mesazhet button {
+  display: block;
+  width: 100%;
+  min-height: 3.25rem;
+  margin-top: 0.6rem;
+  padding: 0.4rem 0.75rem;
+  border: 2px solid var(--boja);
+  border-radius: 4px;
+  background: none;
+  font: inherit;
+  font-weight: 700;
+  text-align: left;
 }
 #vjeter {
   border-color: var(--tabela);

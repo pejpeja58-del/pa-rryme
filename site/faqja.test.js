@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
 import { RAJONET as RAJONET_E_KEDSIT } from '../script/keds.js';
-import { RAJONET, celesi, celesiIVendit, esc, filtro, grupet, kaKerkim, kurU, listaHtml, meFjale, mesazhet, neKosove, pershkruaj, rreshti, shtoDite } from './faqja.js';
+import { RAJONET, eRadhes, esc, etiketa, grupet, kurU, listaHtml, meFjale, mesazhet, neKosove, pershkruaj, propozimi, rreshti, shtoDite } from './faqja.js';
 
 const nderprerja = (ndryshe = {}) => ({
   id: '2027-03-12-51112222-0900',
@@ -72,44 +72,10 @@ test('grupet dalin sipas asaj që duhet më shumë', () => {
   assert.deepEqual(grupet([], true, '12:00'), []);
 });
 
-test('kërkimi e gjen vendin pa theks, me mbaresë tjetër dhe në cilindo rajon', () => {
-  const lista = [nderprerja(), nderprerja({ id: 'b', rajoni: 'Gjilan', vendet: ['Gama'] })];
-  const gjen = (q, rajoni = null) => filtro(lista, rajoni, q).map((r) => r.rajoni).join();
-  for (const q of ['çelta', 'CELTA', 'Celtë', ' beta ', 'filan fisteku', 'fisteku', 'dardania 2']) assert.equal(gjen(q), 'Pejë', q);
-  assert.equal(gjen('gama', 'Pejë'), 'Gjilan'); // rajoni i zgjedhur nuk e fsheh vendin e kërkuar
-  assert.equal(gjen('elta'), ''); // kërkohet nga fillimi i fjalës
-  assert.equal(gjen('dardania 3'), '');
-  assert.equal(gjen('b'), 'Pejë,Gjilan'); // një shkronjë nuk është kërkim
-  assert.equal(kaKerkim(' b '), false);
-  assert.equal(celesi('Vragolli – Çarshia'), 'vragoli carshia');
-});
-
-test('kërkimi e gjen vendin edhe me shkrimin tjetër', () => {
-  const lista = [nderprerja({ vendet: ['Prugoc', 'Llapllasellë (një pjesë)', 'Çagllavicë', 'Lupç i Poshtëm', 'Kodra e Trimave', 'Vërbicë e Zhegovcit'] })];
-  const gjen = (q) => filtro(lista, null, q, { Llapllasellë: ['Laplje Selo'] }).length;
-  for (const q of ['Prugovc', 'Prugovcit', 'Qagllavica', 'Lupqi i ulët', 'Lupç i', 'kodra e tri', 'Laplje Selo', 'laplje', 'Vërbica e Zhegocit']) assert.equal(gjen(q), 1, q);
-  for (const q of ['Prugova', 'Selo i Ri', 'i poshtëm Lupç']) assert.equal(gjen(q), 0, q);
-  assert.equal(celesiIVendit('Hallaqi i Ulët II'), celesiIVendit('Hallaç i Poshtëm 2'));
-});
-
-test('kërkimi sipas komunës', () => {
-  const me = (id, komunat, t) => nderprerja({ id, komunat, vendet: ['Alfa'], rajoni: 'Prishtinë', ...t });
-  const lista = [me('a', ['Podujevë']), me('b', ['Obiliq', 'Prishtinë']), me('c', ['Drenas']), me('pa', [], { stacioni: 'TS 220/35/10 kV Podujeva' }), me('fshati', ['Klinë'], { vendet: ['Obiliq i Ri'] })];
-  const gjen = (q) => filtro(lista, null, q).map((r) => r.id).join();
-  assert.equal(gjen('Obiliq'), 'b,fshati');
-  assert.equal(gjen('kastrioti'), 'b'); // komuna me dy emra
-  assert.equal(gjen('gllogoc'), 'c');
-  // Kur komuna nuk dihet, ndërprerja del te rajoni dhe te stacioni i vet, që të mos fshihet.
-  assert.equal(gjen('podujeva'), 'a,pa');
-  assert.equal(gjen('Prishtina'), 'b,pa');
-  assert.equal(gjen('Podu'), 'a,pa');
-  assert.equal(gjen('Istog'), '');
-});
-
 test('rreshti e vë vendin e kërkuar të parin dhe i jep të tjerat kur hapet', () => {
   const x = { r: nderprerja(), ...pershkruaj(nderprerja(), true, '10:00') };
   assert.match(rreshti(x), /<b>Alfa, Beta e Epërme, Rr\. Filan Fisteku<\/b> <span>dhe 2 vende të tjera, pa rrymë që nga 09:00<\/span>/);
-  assert.match(rreshti(x, { kerkimi: 'dardani', meRajon: true }), /<b>Dardania 2, Alfa, Beta e Epërme<\/b>.*<span>Komuna: Istog<\/span>/);
+  assert.match(rreshti(x, { kerkuar: (v) => v.startsWith('Dardania'), meRajon: true }), /<b>Dardania 2, Alfa, Beta e Epërme<\/b>.*<span>Komuna: Istog<\/span>/);
   assert.match(rreshti({ ...x, r: nderprerja({ komunat: ['Istog', 'Klinë'] }) }), /Komunat: Istog, Klinë/);
   assert.match(rreshti({ ...x, r: nderprerja({ komunat: [] }) }, { meRajon: true }), /Rajoni: Pejë/);
   assert.doesNotMatch(rreshti({ ...x, r: nderprerja({ komunat: [] }) }), /Rajoni|Komuna/);
@@ -130,7 +96,7 @@ test('teksti i huaj nuk bëhet kod i faqes', () => {
   const keq = '<img src=x onerror=alert(1)>"\'&';
   assert.doesNotMatch(esc(keq), /[<>"']/);
   const r = nderprerja({ vendet: [keq], arsyeja: keq, stacioni: keq, daljet: [{ emri: keq, kodi: keq }], oraret: [{ nga: keq, deri: 'z' }] });
-  for (const html of [listaHtml(grupet([r], false, ''), { meRajon: true, kerkimi: keq }), ...mesazhet(krejtLexuar(), { kerkimi: keq, eshteSot: true, gjetur: 0 })]) assert.doesNotMatch(html, /<img/);
+  for (const html of [listaHtml(grupet([r], false, ''), { meRajon: true, kerkuar: () => true }), propozimi({ emri: keq, komunat: [keq], shkrimi: keq }, 0, true, keq), ...mesazhet(krejtLexuar(), { kerkimi: keq, eshteSot: true, gjetur: 0 }), ...mesazhet(krejtLexuar(), { vendi: { emri: keq, komunat: [keq] }, eshteSot: true, gjetur: 0, pastaj: keq, neKomune: 1 })]) assert.doesNotMatch(html, /<img/);
 });
 
 test('kur lista është bosh, faqja nuk thotë që rryma ka', () => {
@@ -139,9 +105,48 @@ test('kur lista është bosh, faqja nuk thotë që rryma ka', () => {
   assert.match(m(krejtLexuar(), { rajoni: 'Gjilan' }), /për sot në rajonin Gjilan/);
   assert.match(m(krejtLexuar(), { eshteSot: false }), /për nesër\.<\/b> Njoftimi mund të dalë edhe më vonë/);
   assert.match(m(undefined), /Për sot nuk kemi të dhëna/);
-  assert.match(m(krejtLexuar(), { kerkimi: 'Omega' }), /„Omega“ nuk del te ndërprerjet e njoftuara për sot.*Provo me komunën/);
-  assert.match(m(krejtLexuar(), { kerkimi: 'Omega', neser: 1 }), /Por del nesër/);
+  assert.match(m(krejtLexuar(), { kerkimi: 'Omega' }), /„Omega“ nuk del te ndërprerjet e njoftuara për sot.*Provo me lagjen, me fshatin ose me komunën/);
+  assert.match(m(krejtLexuar(), { kerkimi: 'Omega', pastaj: 'nesër' }), /Por del nesër\./);
   assert.equal(m(krejtLexuar(), { gjetur: 3 }), '');
+});
+
+test('për vendin e zgjedhur thuhet kur del, ose ku shikohet më tej', () => {
+  const vendi = { emri: 'Alfa', komunat: ['Istog'] };
+  const m = (si) => mesazhet(krejtLexuar(), { vendi, kerkimi: 'Alfa, Istog', eshteSot: true, gjetur: 0, ...si }).join('\n');
+  assert.match(m(), /„Alfa, Istog“ nuk del te ndërprerjet e njoftuara për sot\.<\/b> Nëse nuk ke rrymë, mund të jetë defekt/);
+  assert.match(m({ eshteSot: false }), /për nesër\.<\/b> Njoftimi mund të dalë edhe më vonë/);
+  assert.match(m({ pastaj: 'nesër nga 09:00 deri në 12:00' }), /Por del nesër nga 09:00 deri në 12:00\./);
+  assert.match(m({ neKomune: 3 }), /<button type="button" data-komuna="Istog">Shiko krejt komunën Istog \(3\)<\/button>/);
+  assert.doesNotMatch(m(), /<button/);
+  assert.match(m({ vendi: { emri: 'Istog', komunat: ['Istog'], krejt: true } }), /<b>Komuna Istog nuk del/);
+  assert.equal(m({ gjetur: 1 }), '');
+  // Kur njoftimi i rajonit të vet nuk u lexua, nuk guxon të thuhet që është defekt.
+  const paLexuar = (rajoni) => mesazhet(krejtLexuar({ Pejë: 'gabim' }), { vendi: { ...vendi, rajoni }, eshteSot: true, gjetur: 0 }).join('\n');
+  assert.match(paLexuar('Pejë'), /„Alfa, Istog“ nuk del te ndërprerjet e njoftuara për sot, por lista nuk është e plotë/);
+  assert.doesNotMatch(paLexuar('Pejë'), /defekt/);
+  assert.match(paLexuar('Gjilan'), /defekt/);
+});
+
+test('propozimi e thotë komunën, shkrimin që u gjet dhe ndërprerjen e radhës', () => {
+  const ditet = [
+    { data: '2027-03-11', nderprerjet: [nderprerja({ oraret: [{ nga: '06:00', deri: '07:00' }] })] },
+    { data: '2027-03-12', nderprerjet: [nderprerja({ gjendja: 'hequr' }), nderprerja({ oraret: [{ nga: '13:00', deri: '14:00' }] }), nderprerja()] },
+    { data: '2027-03-13', nderprerjet: [nderprerja()] },
+    { data: '2027-03-15', nderprerjet: [nderprerja({ vendet: ['Omega'], oraret: [] })] },
+  ];
+  const alfa = { emri: 'Alfa', tjera: [], komunat: ['Istog'] };
+  const radha = (ora, h = alfa) => eRadhes(ditet, h, '2027-03-12', ora)?.teksti;
+  assert.equal(radha('08:00'), 'sot nga 09:00 deri në 12:00');
+  assert.equal(radha('10:00'), 'pa rrymë deri në 12:00');
+  assert.equal(radha('12:00'), 'sot nga 13:00 deri në 14:00');
+  assert.equal(radha('15:00'), 'nesër nga 09:00 deri në 12:00');
+  assert.equal(radha('15:00', { ...alfa, emri: 'Omega' }), 'më 15 mars, pa orar të qartë');
+  assert.equal(radha('15:00', { ...alfa, emri: 'Gama' }), undefined);
+  assert.match(propozimi({ ...alfa, shkrimi: 'Alfakeq' }, 2, false, 'nesër'), /^<li role="option" id="p2" aria-selected="false"><b>Alfa<\/b> <span>Istog, edhe „Alfakeq“, nesër<\/span><\/li>$/);
+  assert.match(propozimi({ emri: 'Istog', komunat: ['Istog'], krejt: true }, 0, true), /<b>Istog<\/b> <span>krejt komuna<\/span>/);
+  assert.match(propozimi({ emri: 'Te Ura', komunat: [], rajoni: 'Pejë' }, 0, true), /<span>rajoni Pejë<\/span>/);
+  assert.equal(etiketa(alfa), 'Alfa, Istog');
+  assert.equal(etiketa({ emri: 'Te Ura', komunat: [], rajoni: 'Pejë' }), 'Te Ura, Pejë');
 });
 
 test('leximi i paplotë tregohet, edhe kur ka ndërprerje të tjera', () => {
@@ -179,6 +184,8 @@ test('koha e leximit thuhet si e thonë njerëzit', () => {
 });
 
 test('skripti hapet edhe në telefona të vjetër', async () => {
-  const kodi = (await readFile(new URL('./faqja.js', import.meta.url), 'utf8')).replace(/^\s*\/\/.*$/gm, '');
-  assert.doesNotMatch(kodi, /\(\?<[=!]|\.at\(|findLast|toSorted|structuredClone|Object\.groupBy/);
+  for (const emri of ['faqja.js', 'kerkimi.js']) {
+    const kodi = (await readFile(new URL(emri, import.meta.url), 'utf8')).replace(/^\s*\/\/.*$/gm, '');
+    assert.doesNotMatch(kodi, /\(\?<[=!]|\.at\(|findLast|toSorted|structuredClone|Object\.groupBy/, emri);
+  }
 });

@@ -7,7 +7,9 @@ Tani këtu janë:
 - [`skema.json`](skema.json), që e ndal çdo skedar me fushë të gabuar
 - [`shembuj/2026-12-18.json`](shembuj/2026-12-18.json), një ditë e vërtetë për të shtatë rajonet: 22 dalje dhe 23 ndërprerje, të shkruara me dorë
 - [`ngjarjet.json`](ngjarjet.json), reduktimet e vitit 2026, me burime
+- [`komunat.json`](komunat.json), 38 komunat me rajonin e KEDS-it, përafërsisht nga më e madhja te më e vogla
 - [`vendet.json`](vendet.json), fshatrat dhe lagjet sipas komunave, me shkrimet e tjera që u takojnë
+- [`lagjet.json`](lagjet.json), lagje të tjera të qyteteve, vetëm për kërkimin
 - [`rruget.json`](rruget.json), rrugët dhe lagjet që i kanë shumë qytete
 - [`stacionet.json`](stacionet.json), komunat që i furnizon secili stacion
 
@@ -59,7 +61,9 @@ KEDS-i të njëjtin vend e shkruan në shumë mënyra: `Vragoli`, `Vragolli`, `V
 
 Komuna dihet për 93% të ndërprerjeve të vitit 2026. Gjysma e të tjerave nuk kanë asnjë vend të shkruar.
 
-**Burimet.** Komunat dhe zonat kadastrale janë nga shtojca 1 e [Ligjit nr. 03/L-041 për kufijtë administrativë të komunave](https://vushtrri.rks-gov.net/wp-content/uploads/2019/02/Ligji-per-Kufijte-Administrativ.pdf) (Gazeta Zyrtare nr. 26/2008). Lagjet dhe fshatrat që ligji nuk i ka janë shtuar nga njoftimet, sipas stacionit dhe fshatrave përreth. Për disa vende komuna ende nuk është e qartë, si Shkabaj dhe Albana e Madhe, prandaj ato nuk janë te fjalori.
+**Burimet.** Komunat dhe zonat kadastrale janë nga shtojca 1 e [Ligjit nr. 03/L-041 për kufijtë administrativë të komunave](https://vushtrri.rks-gov.net/wp-content/uploads/2019/02/Ligji-per-Kufijte-Administrativ.pdf) (Gazeta Zyrtare nr. 26/2008). Lagjet dhe fshatrat që ligji nuk i ka janë shtuar nga njoftimet, sipas stacionit dhe fshatrave përreth. Shkabaj është Orlloviqi i ligjit, dhe [Prishtina e ka ndër lagjet e veta](https://prishtinaonline.com/uploads/draft_rregullorja_per_bashkesi_lokale.pdf). Për disa vende komuna ende nuk është e qartë, si Albana e Madhe, prandaj ato nuk janë te fjalori.
+
+**Lagjet e qyteteve.** `Dardania` është në dhjetë komuna, prandaj emri i saj nuk e tregon komunën e një ndërprerjeje; atë e thotë stacioni. Por kush kërkon lagjen e vet duhet ta gjejë, edhe kur KEDS-i nuk e përmend. Për këtë është `lagjet.json`. Emrat janë nga njoftimet dhe nga dokumentet e komunave: [Prishtina](https://prishtinaonline.com/uploads/draft_rregullorja_per_bashkesi_lokale.pdf), [Gjakova](https://gjakova.rks-gov.net/wp-content/uploads/2025/01/Investimet-Kapitale-2026.pdf), [Ferizaji](https://ferizaj.rks-gov.net/wp-content/uploads/2024/08/Procesverbali-i-pergjithshem-per-mbajtjen-e-9-degjimeve-buxhetore-per-buxhetin-e-vitit-2025.docx), [Mitrovica](https://mitroviceejugut.rks-gov.net/wp-content/uploads/2024/11/NJOFTIM-PER-VOTUESIT-E-LAGJES-BAIR.pdf), [Vushtrria](https://vushtrri.rks-gov.net/wp-content/uploads/2022/03/Draft-RREGULLORE-PER-ORGANIZIMIN-FUNKSIONIMIN-DHE-BASHKEPUNIMIN-E-KOMUNES-ME-FSHATRAT-VENDBANIMET-DHE-LAGJET-URBANE.pdf). Për [Prizrenin](https://ecmandryshe.org/repository/docs/170209170458_08_12_2016_RBASHA_Analiza_5_Planifikimi_Urban_per_Qytetare_Final.pdf) dhe [Pejën](https://www.ecmandryshe.org/repository/docs/a4_hapesirat_publike_gjelberuese_ne_peje.pdf) edhe nga analizat e EC Ma Ndryshe. Lista nuk është e plotë: kush nuk e gjen lagjen e vet, le ta shtojë.
 
 **Stacionet.** `qyteti` është qyteti ku gjendet stacioni, `tjera` janë komunat e tjera që furnizon. Tabela vjen nga njoftimet e vitit 2026 dhe mund të jetë e mangët. Kur tri vende të një ndërprerjeje janë vetëm në një komunë tjetër, vlejnë vendet.
 

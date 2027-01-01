@@ -2,7 +2,7 @@
 // kanë shumë qytete te data/rruget.json. Cilat komuna i furnizon secili stacion, e thotë data/stacionet.json.
 
 import { readFileSync } from 'node:fs';
-import { celesi, celesiIVendit } from '../site/faqja.js';
+import { celesi, celesiIVendit } from '../site/kerkimi.js';
 
 const PJESE_PARA = /^(?:nj[eë]\s+)?pjes[eë]\s+(?:e|t[eë])\s+/i;
 const PJESE_PAS = /\s*[-–,]?\s*\(?\s*(?:nj[eë]\s+pjes[eë]|pjes[eë]risht)\s*\)?$/i;

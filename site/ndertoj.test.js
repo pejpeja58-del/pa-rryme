@@ -9,7 +9,7 @@ import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 import { RAJONET } from './faqja.js';
-import { perFaqen, shkrimetETjera } from './ndertoj.js';
+import { perFaqen } from './ndertoj.js';
 
 const KOMANDA = fileURLToPath(new URL('./ndertoj.js', import.meta.url));
 const nderprerja = (id, vendet) => ({
@@ -50,12 +50,6 @@ async function nderto(t, skedaret) {
   return { ...p, dalja, lexo: (emri) => readFile(join(dalja, emri), 'utf8') };
 }
 
-test('shkrimet e tjera merren vetëm për vendet që janë te faqja', () => {
-  const ditet = [dita('2027-03-12', [nderprerja('a', ['Alfa (një pjesë)', 'Beta', 'Rr. Filan Fisteku'])])];
-  const vendet = { Istog: { Alfa: ['Alfakeq'], Gama: ['Gamakeq'] }, Klinë: { Beta: ['Betakeq'] } };
-  assert.deepEqual(shkrimetETjera(ditet, vendet, { 'Rr. Filan Fisteku': ['F. Fisteku'] }), { Alfa: ['Alfakeq'], 'Rr. Filan Fisteku': ['F. Fisteku'] });
-});
-
 test('te faqja shkojnë vetëm fushat që duhen', () => {
   const d = perFaqen(dita('2027-03-12', [nderprerja('a', ['Alfa'])]));
   assert.deepEqual(Object.keys(d.nderprerjet[0]).sort(), ['arsyeja', 'daljet', 'gjendja', 'id', 'komunat', 'ndryshimet', 'oraret', 'rajoni', 'shenimet', 'stacioni', 'vendet']);
@@ -87,8 +81,15 @@ test('faqja ndërtohet me të gjitha pjesët dhe me listën e gatshme', async (t
   // Çdo skedar që e kërkon faqja është aty, dhe asgjë nuk merret nga një faqe tjetër.
   const stili = await f.lexo('stili.css');
   const kerkohen = [...html.matchAll(/<(?:link|script)[^>]* (?:href|src)="([^"]+)"/g), ...stili.matchAll(/url\(([^)]+)\)/g)].map((m) => m[1]);
-  assert.ok(kerkohen.length >= 8, kerkohen.join());
+  assert.ok(kerkohen.length >= 9, kerkohen.join());
   for (const k of kerkohen) await access(join(f.dalja, k.replace(/\?.*/, '')));
+
+  // faqja.js e merr kerkimi.js me të njëjtin version si faqja, që shfletuesi të mos e marrë dy herë.
+  const [, kerkimi] = (await f.lexo('faqja.js')).match(/from '\.\/(kerkimi\.js\?v=[0-9a-f]{8})'/);
+  assert.ok(kerkohen.includes(kerkimi), kerkimi);
+  const fjalori = JSON.parse(await f.lexo('kerkimi.json'));
+  assert.deepEqual(Object.keys(fjalori), ['komunat', 'vendet', 'lagjet']);
+  assert.ok(fjalori.vendet.Istog);
 });
 
 test('pa ditën e sotme faqja nuk ndërtohet', async (t) => {
