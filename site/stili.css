@@ -56,6 +56,9 @@ a {
   color: inherit;
   text-underline-offset: 0.18em;
 }
+a[href^='tel:'] {
+  white-space: nowrap;
+}
 :focus-visible {
   outline: 3px solid #0b57d0;
   outline-offset: 2px;
@@ -92,6 +95,9 @@ a {
 .emri {
   margin: 0;
   font: 800 1.7rem/1.2 var(--ngushte);
+}
+.emri a {
+  text-decoration: none;
 }
 h1 {
   margin: 0.5rem 0 0.75rem;
@@ -166,6 +172,68 @@ h1 {
     background: var(--verdhe);
   }
 }
+
+/* Tabela e një vendi: emri, a ka rrymë tani dhe kur kthehet */
+#vendi-emri {
+  margin-bottom: 0;
+  overflow-wrap: anywhere;
+}
+#vendi-emri:focus {
+  outline: 0; /* merr fokusin vetëm që leximi të fillojë te emri i vendit */
+}
+#vendi p {
+  margin: 0.5rem 0 0;
+}
+/* Më shumë vend për gishtin, pa i larguar rreshtat */
+#vendi a {
+  display: inline-block;
+  margin: -0.4rem 0;
+  padding: 0.4rem 0;
+}
+#vendi .gjendja {
+  margin: 0.75rem 0 0.25rem;
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+progress {
+  display: block;
+  width: 100%;
+  height: 1.875rem;
+  margin-top: 0.75rem;
+  border: 3px solid var(--tabela);
+  border-radius: 0;
+  background: #fff;
+  -webkit-appearance: none;
+  appearance: none;
+}
+progress::-webkit-progress-bar {
+  background: #fff;
+}
+progress::-webkit-progress-value {
+  background: var(--tabela);
+}
+progress::-moz-progress-bar {
+  background: var(--tabela);
+}
+#vendi .skajet {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 0.25rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+#tjeter {
+  margin: 0;
+  padding: 0.5rem 1.25rem 0;
+}
+#tjeter a {
+  display: inline-block;
+  padding: 0.75rem 0;
+  font-weight: 700;
+}
+
 .prova {
   margin: 0;
   padding: 0.6rem 1.25rem;
@@ -340,6 +408,93 @@ summary::-webkit-details-marker {
 .me-shume p {
   margin: 0 0 0.5rem;
 }
+
+/* Historia e një vendi */
+.viti h2 {
+  margin: 2rem 0 0;
+  font: 800 2.25rem/1 var(--ngushte);
+  text-wrap: balance;
+}
+.viti h2 + p {
+  color: inherit;
+}
+.viti p,
+#vitet > p {
+  margin: 0.625rem 0 0;
+}
+figure {
+  margin: 1.25rem 0 0;
+}
+figcaption {
+  color: var(--hiri);
+}
+.muajt {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  align-items: end;
+  margin-top: 0.5rem;
+  text-align: center;
+}
+.muajt b,
+.muajt i,
+.muajt svg {
+  display: block;
+}
+.muajt b {
+  font-size: 0.9375rem;
+  line-height: 1.3;
+}
+.muajt svg {
+  width: calc(100% - 5px);
+  max-width: 2rem;
+  margin: 0 auto;
+  background: var(--boja);
+}
+.muajt i {
+  padding-top: 0.25rem;
+  border-top: 2px solid var(--boja);
+  color: var(--hiri);
+  font-size: 0.875rem;
+  font-style: normal;
+}
+.viti ul {
+  margin-top: 1rem;
+  border-bottom: 2px solid var(--vija);
+}
+.viti li + li {
+  border-top: 1px solid var(--zbehte);
+}
+.dita {
+  justify-content: space-between;
+  gap: 0 0.75rem;
+}
+.dita > span {
+  flex: 0 0 100%;
+  overflow-wrap: break-word;
+}
+.viti .me-shume {
+  padding-left: 0;
+}
+.si summary {
+  display: inline-block;
+  padding: 0.875rem 0;
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+.si p {
+  margin: 0 0 0.6rem;
+}
+#prape {
+  min-height: 3.25rem;
+  margin-top: 0.6rem;
+  padding: 0.4rem 0.75rem;
+  border: 2px solid var(--boja);
+  border-radius: 4px;
+  background: none;
+  font: inherit;
+  font-weight: 700;
+}
+
 .mbaroi summary,
 .hequr summary {
   color: var(--hiri);
@@ -395,8 +550,12 @@ footer p {
   }
   #vjeter,
   #vjeter[hidden] + #mesazhet,
-  #mesazhet:empty ~ #lista > :first-child h2 {
+  #mesazhet:empty ~ #lista > :first-child h2,
+  #mesazhet:empty ~ #lista:empty ~ #historia .viti:first-child h2 {
     margin-top: 0;
+  }
+  #tjeter {
+    padding-left: 0;
   }
   footer {
     grid-area: 3 / 2;

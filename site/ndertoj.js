@@ -1,5 +1,5 @@
 // Komanda: node site/ndertoj.js --dosja ../pa-rryme-arkiv --dalja ../faqja
-// E ndërton faqen "Sot dhe nesër" nga ditët e pastruara. Origjinalet nuk i lexon.
+// E ndërton faqen nga ditët e pastruara: sot, katër ditët në vijim dhe historinë. Origjinalet nuk i lexon.
 
 import { createHash } from 'node:crypto';
 import { cp, mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
@@ -7,24 +7,62 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { RAJONET, esc, grupet, kurU, meFjale, mesazhet, neKosove, rreshti, shtoDite } from './faqja.js';
+import { celesiIVendit, paPjese, perLink } from './kerkimi.js';
 
 const BURIMI = fileURLToPath(new URL('.', import.meta.url));
-const KOPJOHEN = ['stili.css', 'pa-js.css', 'kerkimi.js', 'faqja.js', 'ikona.svg', 'shkronjat'];
+const MODULET = ['kerkimi.js', 'faqja.js', 'lagjja.js', 'butonat.js']; // secili i merr vetëm ata para tij
+const KOPJOHEN = ['stili.css', 'pa-js.css', 'ikona.svg', 'shkronjat', ...MODULET];
 const DITE = 5; // aq sa i jep KEDS-i përpara; kështu faqja vlen edhe kur një lexim dështon
 
 /** Vetëm fushat që i duhen faqes, që ajo të hapet shpejt edhe me internet të dobët. */
+const shkurto = ({ id, rajoni, lloji, stacioni, daljet, shtrirja, oraret, vendet, komunat, arsyeja, shenimet }) => ({
+  id, rajoni, lloji, stacioni, shtrirja, oraret, vendet, komunat, arsyeja,
+  daljet: daljet.map(({ emri, kodi }) => ({ emri, kodi })),
+  shenimet: shenimet.filter((s) => s === 'emra_te_panjohur'),
+});
+
 export const perFaqen = ({ data, burimi, rajonet, ne_kontroll, nderprerjet }) => ({
   data,
   ...(burimi.vonuar && { vonuar: burimi.vonuar }),
   rajonet,
   ne_kontroll,
-  nderprerjet: nderprerjet.map(({ id, rajoni, stacioni, daljet, oraret, vendet, komunat, arsyeja, shenimet, gjendja, ndryshimet }) => ({
-    id, rajoni, stacioni, oraret, vendet, komunat, arsyeja, gjendja,
-    daljet: daljet.map(({ emri, kodi }) => ({ emri, kodi })),
-    shenimet: shenimet.filter((s) => s === 'emra_te_panjohur'),
-    ndryshimet: ndryshimet.filter((n) => n.fusha === 'oraret').map(({ fusha, para }) => ({ fusha, para })),
+  nderprerjet: nderprerjet.map((r) => ({
+    ...shkurto(r),
+    gjendja: r.gjendja,
+    ndryshimet: r.ndryshimet.filter((n) => n.fusha === 'oraret').map(({ fusha, para }) => ({ fusha, para })),
   })),
 });
+
+/**
+ * Historia e një viti deri dje, sipas komunave: { Pejë: { mungojne, nderprerjet } }. `mungojne` janë ditët kur nuk e dimë
+ * çka ka njoftuar KEDS-i për rajonin e komunës: dita nuk është te arkivi, nuk u lexua, ose njoftimi doli bosh.
+ */
+export function historiaEVitit(viti, ditet, komunat, sot) {
+  const teKaluarat = new Map(ditet.filter((d) => d.data < sot).map((d) => [d.data, d]));
+  const krejt = [];
+  for (let d = `${viti}-01-01`; d < sot && d.startsWith(viti); d = shtoDite(d, 1)) krejt.push(d);
+  const nderprerjet = [...teKaluarat.values()].flatMap((d) => d.nderprerjet.filter((r) => r.gjendja !== 'hequr').map((r) => ({ data: d.data, ...shkurto(r) })));
+  const paDitur = (gjendja) => !gjendja || gjendja === 'gabim' || gjendja === 'njoftim_bosh';
+  return Object.fromEntries(
+    Object.entries(komunat).map(([k, { rajoni }]) => [
+      k,
+      { mungojne: krejt.filter((d) => paDitur(teKaluarat.get(d)?.rajonet[rajoni])).length, nderprerjet: nderprerjet.filter((r) => r.komunat.includes(k)) },
+    ]),
+  );
+}
+
+/**
+ * Rrugët që i përmend historia, për kërkimin: { Pejë: ["Rr. …"] }. Emri pa "Rr." nuk merret, sepse mund të jetë njeri.
+ * "Rr. Alfa te shkolla" gjendet te "Rr. Alfa", prandaj mbetet vetëm emri më i shkurtër.
+ */
+export function rrugetNga(nderprerjet) {
+  const rruget = {};
+  for (const r of nderprerjet) {
+    for (const v of r.vendet.map(paPjese)) if (r.komunat.length && /^(?:Rr\.|Rruga|Bulevardi|Sheshi)\s/.test(v)) (rruget[r.komunat[0]] ??= new Map()).set(celesiIVendit(v), v);
+  }
+  const shkurto = (emrat) => [...emrat].filter(([k]) => ![...emrat.keys()].some((x) => k.startsWith(`${x} `))).map(([, v]) => v);
+  return Object.fromEntries(Object.entries(rruget).map(([k, emrat]) => [k, shkurto(emrat).sort((a, b) => a.localeCompare(b, 'sq'))]));
+}
 
 /** Faqja pa JavaScript: dy ditët njëra pas tjetrës, me orarin e plotë. */
 function listaPaJs(T, tani) {
@@ -54,6 +92,7 @@ export function faqja(shablloni, T, tani) {
   return shablloni.replace(/<!-- ([\w-]+) -->/g, (e, emri) => vendos[emri] ?? e);
 }
 
+const versioni = (teksti) => createHash('sha256').update(teksti).digest('hex').slice(0, 8);
 const lexoJson = async (rruga) => JSON.parse(await readFile(rruga, 'utf8'));
 
 /** Koha e leximit të fundit që dha diçka, nga ditari i kalimeve. Ditët para tij e kanë vetëm datën. */
@@ -91,22 +130,38 @@ async function main() {
     process.exit(1);
   }
 
-  const T = { lexuar: await leximiIFundit(o.dosja, ditet), ...(o.prova && { prova: tani.toISOString() }), ditet: ditet.map(perFaqen) };
-  await mkdir(o.dalja, { recursive: true });
+  const lexoFjalorin = async (emri) => [emri, await lexoJson(join(BURIMI, `../data/${emri}.json`))];
+  const fjalori = Object.fromEntries(await Promise.all(['komunat', 'vendet', 'lagjet'].map(lexoFjalorin)));
+
+  // Historia ndahet sipas viteve dhe komunave, që kush e kërkon lagjen e vet të marrë vetëm pak KB.
+  const vitet = {};
+  const neHistori = [];
+  for (const viti of (await readdir(join(o.dosja, 'pastruar'))).filter((v) => /^\d{4}$/.test(v) && v <= sot.slice(0, 4)).sort()) {
+    const emrat = (await readdir(join(o.dosja, 'pastruar', viti))).filter((s) => s.endsWith('.json')).sort();
+    const ditetEVitit = await Promise.all(emrat.map((s) => lexoJson(join(o.dosja, 'pastruar', viti, s))));
+    if (sot <= `${viti}-01-01`) continue;
+    const historia = historiaEVitit(viti, ditetEVitit, fjalori.komunat, sot);
+    vitet[viti] = versioni(JSON.stringify(historia));
+    neHistori.push(...ditetEVitit.filter((d) => d.data < sot).flatMap((d) => d.nderprerjet));
+    await mkdir(join(o.dalja, 'historia', viti), { recursive: true });
+    for (const [k, x] of Object.entries(historia)) await writeFile(join(o.dalja, 'historia', viti, `${perLink(k)}.json`), JSON.stringify(x) + '\n');
+  }
+
+  await writeFile(join(o.dalja, 'kerkimi.json'), JSON.stringify({ ...fjalori, rruget: rrugetNga(neHistori) }) + '\n');
+
+  const T = { lexuar: await leximiIFundit(o.dosja, ditet), ...(o.prova && { prova: tani.toISOString() }), vitet, ditet: ditet.map(perFaqen) };
   for (const emri of KOPJOHEN) await cp(join(BURIMI, emri), join(o.dalja, emri), { recursive: true });
-  // Me versionin te adresa, shfletuesi nuk i përzien skedarët e vjetër me të rinjtë. faqja.js e merr vetë kerkimi.js.
-  const meVersion = async (teksti, emri) => {
-    const v = createHash('sha256').update(await readFile(join(o.dalja, emri))).digest('hex').slice(0, 8);
-    return teksti.replace(new RegExp(`(?<=["'](?:\\./)?)${emri}(?=["'])`), `${emri}?v=${v}`);
+  // Me versionin te adresa, shfletuesi nuk i përzien skedarët e vjetër me të rinjtë. Modulet e marrin njëri-tjetrin vetë.
+  const meVersion = async (teksti, emri) => teksti.replace(new RegExp(`(?<=["'](?:\\./)?)${emri}(?=["'])`), `${emri}?v=${versioni(await readFile(join(o.dalja, emri)))}`);
+  const meVersione = async (teksti, emrat) => {
+    for (const emri of emrat) teksti = await meVersion(teksti, emri);
+    return teksti;
   };
-  await writeFile(join(o.dalja, 'faqja.js'), await meVersion(await readFile(join(BURIMI, 'faqja.js'), 'utf8'), 'kerkimi.js'));
-  let shablloni = await readFile(join(BURIMI, 'index.html'), 'utf8');
-  for (const emri of ['stili.css', 'kerkimi.js', 'faqja.js']) shablloni = await meVersion(shablloni, emri);
+  for (const [i, emri] of MODULET.entries()) await writeFile(join(o.dalja, emri), await meVersione(await readFile(join(BURIMI, emri), 'utf8'), MODULET.slice(0, i)));
+  const shablloni = await meVersione(await readFile(join(BURIMI, 'index.html'), 'utf8'), ['stili.css', ...MODULET]);
   await writeFile(join(o.dalja, 'index.html'), faqja(shablloni, T, tani));
   await writeFile(join(o.dalja, 'te-dhenat.json'), JSON.stringify(T) + '\n');
-  const fjalori = await Promise.all(['komunat', 'vendet', 'lagjet'].map(async (emri) => [emri, await lexoJson(join(BURIMI, `../data/${emri}.json`))]));
-  await writeFile(join(o.dalja, 'kerkimi.json'), JSON.stringify(Object.fromEntries(fjalori)) + '\n');
-  console.log(`Faqja u ndërtua për ${sot}: ${T.ditet.length} ditë, ${T.ditet.reduce((n, d) => n + d.nderprerjet.length, 0)} ndërprerje.`);
+  console.log(`Faqja u ndërtua për ${sot}: ${T.ditet.length} ditë me ${T.ditet.reduce((n, d) => n + d.nderprerjet.length, 0)} ndërprerje, dhe ${neHistori.length} te historia.`);
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) await main();

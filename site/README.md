@@ -1,8 +1,8 @@
 # site
 
-Faqja "Sot dhe nesër": ku nuk ka rrymë tani, kur kthehet dhe ku ndalet më vonë. Punon, por ende nuk është publike. Kur del, e thotë [`RREGULLAT.md`](../RREGULLAT.md).
+Faqja e projektit: ku nuk ka rrymë tani, kur kthehet, dhe sa herë, sa orë e pse ka mbetur pa rrymë secili vend. Punon, por ende nuk është publike. Kur del, e thotë [`RREGULLAT.md`](../RREGULLAT.md).
 
-Është faqe statike: nuk ka server, nuk merr asgjë nga faqe të tjera dhe nuk mbledh asgjë për ata që e hapin. Rajoni i zgjedhur ruhet vetëm në shfletuesin e vizitorit. Krejt bashkë peshon rreth 80 KB, që të hapet edhe me internet të dobët.
+Është faqe statike: nuk ka server, nuk merr asgjë nga faqe të tjera dhe nuk mbledh asgjë për ata që e hapin. Rajoni i zgjedhur ruhet vetëm në shfletuesin e vizitorit. Krejt bashkë peshon rreth 95 KB, që të hapet edhe me internet të dobët. Historia e një vendi merret vetëm kur hapet ai: më së shumti 40 KB, sipas komunës.
 
 ## Si ndërtohet
 
@@ -15,7 +15,7 @@ node site/ndertoj.js --dosja ../prova --dalja ../faqja --prova 2026-12-18T12:20
 npx serve ../faqja
 ```
 
-`--prova` e ndal orën te një ditë e kaluar, dhe faqja e thotë këtë në krye. Pa të, faqja ndërtohet për sot dhe për katër ditët e ardhshme. Kur te arkivi mungon dita e sotme, komanda ndalet dhe nuk shkruan asgjë.
+`--prova` e ndal orën te një ditë e kaluar, dhe faqja e thotë këtë në krye. Pa të, faqja ndërtohet për sot dhe për katër ditët e ardhshme, me krejt historinë që ka arkivi deri dje. Kur te arkivi mungon dita e sotme, komanda ndalet dhe nuk shkruan asgjë.
 
 ## Çka ka këtu
 
@@ -23,9 +23,11 @@ npx serve ../faqja
 | --- | --- |
 | `index.html` | Shablloni i faqes |
 | `stili.css` | Pamja, për telefon dhe kompjuter, e çelët dhe e errët |
-| `faqja.js` | Renditja, tekstet dhe butonat. Punon te shfletuesi dhe te `ndertoj.js` |
-| `kerkimi.js` | Cilat shkrime janë i njëjti vend dhe cili vend del i pari. Rregullën e shkrimeve e përdor edhe fjalori i skriptit |
-| `ndertoj.js` | Komanda që e ndërton faqen nga ditët e pastruara |
+| `kerkimi.js` | Cilat shkrime janë i njëjti vend, cili vend del i pari dhe cilat ndërprerje i takojnë. Rregullën e shkrimeve e përdor edhe fjalori i skriptit |
+| `faqja.js` | Renditja dhe tekstet e listës "Sot dhe nesër" |
+| `lagjja.js` | Faqja e një vendi: gjendja tani, ditët dhe orët, muajt dhe arsyet |
+| `butonat.js` | Butonat, fusha e kërkimit dhe linket. Vetëm ky prek shfletuesin |
+| `ndertoj.js` | Komanda që e ndërton faqen dhe skedarët e historisë nga ditët e pastruara |
 | `pa-js.css` | I fsheh butonat kur shfletuesi nuk ka JavaScript |
 | `shkronjat` | Sofia Sans, me licencën [OFL](shkronjat/OFL.txt) |
 
@@ -43,8 +45,25 @@ Te fusha shkruhet fshati, lagjja, rruga ose komuna, dhe nën të dalin vendet, i
 - **Shkrimi nuk ka rëndësi.** Pa `ë` e `ç`, me mbaresë ose me emrin tjetër: `peje`, `Pejës`, `qagllavice`, `Laplje Selo`, `Dragodan`. Kur ka një gabim, del emri i përafërt, por merret vetëm kur njeriu e pranon.
 - **Emri që është në disa komuna** del për secilën. I pari është ai i rajonit të zgjedhur, pastaj ku ndalet rryma sot, pastaj komuna më e madhe. `dardania peje` e gjen drejt.
 - **Më mirë një rresht më shumë.** Kur njoftimi shkruan vetëm `Stanoc`, ndërprerja del edhe te Stanoci i Poshtëm. Kur komuna e saj nuk dihet, mjafton emri.
-- **Linku ndahet.** `#prizren/ortakoll` e hap faqen te ajo lagje, `#komuna/prizren` te krejt komuna.
+- **Edhe rrugët gjenden,** kur i ka përmendur së paku një njoftim. Në qytete KEDS-i shpesh i shkruan vetëm ato.
+- **Linku ndahet.** `#prizren/ortakoll` e hap faqen e asaj lagjeje, `#komuna/prizren` listën e krejt komunës.
 
-Fjalori (`kerkimi.json`, rreth 10 KB) merret pasi faqja të jetë hapur. Kur nuk arrin, kërkohet vetëm te ndërprerjet e këtyre ditëve.
+Fjalori (`kerkimi.json`, rreth 16 KB) merret pasi faqja të jetë hapur. Kur nuk arrin, kërkohet vetëm te ndërprerjet e këtyre ditëve.
 
-Te viti 2026, 28.882 emra nga 3.520 ndërprerje u kërkuan pa `ë` e `ç`: te 99,9% ndërprerja u gjet përmes propozimeve, te 94% me të parin.
+Te viti 2026, rreth 28.900 emra nga 3.520 ndërprerje u kërkuan pa `ë` e `ç` dhe pa komunë: te 99,9% ndërprerja u gjet përmes propozimeve, te 90% me të parin. Pjesa tjetër janë zakonisht emra që i kanë disa qytete, si `Rr. Adem Jashari`.
+
+## Faqja e vendit
+
+Kush e zgjedh vendin e vet, e sheh a ka rrymë tani dhe kur kthehet, ndërprerjen e radhës, dhe për çdo vit sa ditë, sa orë e pse. Çdo ditë hapet, që të shihet prej nga vjen numri.
+
+Numrat dalin me këto rregulla:
+
+- **Numërohet njoftimi që e përmend vendin** ose një pjesë të tij, si `Barilevë te xhamia`, te komuna e vet. Njoftimi pa komunë të njohur nuk numërohet.
+- **Ngjashmëria nuk mjafton.** `Rruga e Talinocit` është rrugë e Ferizajt, jo fshati, dhe `Qendra Tregtare` nuk është qendra e qytetit.
+- **E njëjta orë numërohet një herë.** Kur dy dalje ndalen në të njëjtën kohë, orët nuk mblidhen dyfish.
+- **Shuma është e vendit, jo e një shtëpie.** Ajo tregon sa kohë rryma ishte ndalur diku aty. Një shtëpi zakonisht e merr rrymën nga një dalje e vetme, prandaj krahas shumës del edhe dalja që u ndal më gjatë.
+- **Dita e sotme hyn kur mbaron orari i saj.** Dita pa orar të qartë numërohet si ditë, por pa orë.
+- **Nuk numërohen** defektet, [reduktimet](../data/README.md#ngjarjet), dhe ndërprerjet që KEDS-i i hoqi para se të kalonte dita.
+- **E thotë çka nuk di.** Te lagjet e qyteteve shkruan se KEDS-i shpesh i përmend vetëm rrugët, dhe për çdo vit tregon sa njoftime të rajonit nuk u lexuan ose dolën bosh.
+
+Rregullat u provuan duke i numëruar me dorë katër vende nga njoftimet e vitit 2026: një në Prishtinë, një në Prizren, një në Pejë dhe një në Drenas. Prova gjeti disa gabime të fjalorit, dhe pasi u ndreqën, çdo ditë dhe çdo orë doli njësoj.

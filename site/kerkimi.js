@@ -76,12 +76,12 @@ function format(emri, tjera, komunat, krejt) {
 }
 
 /**
- * Lista ku kërkohet. `fjalori`: { komunat, vendet, lagjet } nga data/. `ditet`: ditët e faqes, prej nga vijnë rrugët dhe
- * vendet që fjalori nuk i ka. Një hyrje: { emri, komunat, tjera, krejt?, lagje?, vetem? }. `krejt` është komuna vetë, kurse
- * `vetem` është fshati që emrin e ka vetëm një komunë.
+ * Lista ku kërkohet. `fjalori`: { komunat, vendet, lagjet } nga data/, dhe { rruget: { komuna: [emrat] } } nga historia.
+ * `ditet`: ditët e faqes, prej nga vijnë vendet që fjalori nuk i ka. Një hyrje: { emri, komunat, tjera, krejt?, lagje?,
+ * vetem? }. `krejt` është komuna vetë, kurse `vetem` është fshati që emrin e ka vetëm një komunë.
  */
 export function ndertoIndeksin(fjalori, ditet = []) {
-  const { komunat = {}, vendet = {}, lagjet = {} } = fjalori ?? {};
+  const { komunat = {}, vendet = {}, lagjet = {}, rruget = {} } = fjalori ?? {};
   const radhaEKomunes = Object.keys(komunat);
   const hyrjet = [];
   const shkrimet = new Map();
@@ -122,6 +122,12 @@ export function ndertoIndeksin(fjalori, ditet = []) {
     }
   }
   for (const h of hyrjet) h.vetem = !h.krejt && !h.lagje && ku.get(celesiIVendit(h.emri))?.size === 1;
+  for (const [k, emrat] of Object.entries(rruget)) {
+    for (const emri of emrat) {
+      for (const x of [emri, emri.replace(RRUGA_E, '')]) njihen.add(`${k} ${celesi(x)}`);
+      shto(emri, [], [k]);
+    }
+  }
 
   // Emrat e ditëve dalin me komunën e ndërprerjes. "Barilevë te xhamia" gjendet te Barileva, prandaj del vetëm kur
   // shkruhet e plotë.
@@ -227,6 +233,7 @@ export function kerko(indeksi, pyetja, { rajoni = null, peshaE = () => 0, sa = 1
   return gjetur.sort(radhit).slice(0, sa).map(({ h, n, shkrimi, afer = false }) => ({ ...h, n, afer, shkrimi: shkrimi === h.emri ? null : shkrimi }));
 }
 
+const RRUGA_E = /^(?:rr(?:ug\p{L}{1,2})?|magj\p{L}*|bulevard\p{L}*)(?:\.\s*|\s+)(?:(?:[ei]|p[eë]r)\s+)?(?!\s*lagj)/iu;
 const MBIEMRI = /^(?:poshtem|eperm|madh|vogel|ri|re|vieter|mesm|mesem|that|\d+)$/;
 
 /**
@@ -237,8 +244,12 @@ export function eKerkuar(v, h) {
   if (h.krejt) return false;
   const emri = paPjese(v);
   const celesat = [celesiIKerkimit(emri), celesiIKerkimit(emri.replace(LLOJI, ''))];
-  const [pak] = celesat.filter((k) => !h.komunat.some((q) => celesiIKerkimit(q) === k));
-  return [h.emri, ...h.tjera].some((x) => {
+  // Fjala "Lagjja" vetë nuk mund të jetë Lagjja e Re.
+  const [pak] = celesat.filter((k) => k !== celesiIVendit('Lagjja') && !h.komunat.some((q) => celesiIKerkimit(q) === k));
+  const shkrimet = [h.emri, ...h.tjera];
+  // KEDS-i e shkruan "Rr. Agim Ramadani" ndonjëherë edhe pa "Rr.".
+  if (RRUGA_E.test(h.emri)) shkrimet.push(h.emri.replace(RRUGA_E, ''));
+  return shkrimet.some((x) => {
     const k = celesiIKerkimit(x);
     return celesat.includes(k) || ` ${celesi(v)} `.includes(` ${celesi(x)} `) || (!!pak && k.startsWith(`${pak} `) && MBIEMRI.test(k.slice(pak.length + 1)));
   });
@@ -252,6 +263,28 @@ export function iTakon(r, h) {
   if (h.krejt) return r.komunat.length ? r.komunat.includes(h.emri) : [r.rajoni, stacioniI(r) ?? ''].some((q) => celesiIVendit(q).startsWith(celesiIVendit(h.emri)));
   if (h.vetem && r.vendet.some((v) => paPjese(v) === h.emri)) return true;
   return (!r.komunat.length || !h.komunat.length || r.komunat.some((k) => h.komunat.includes(k))) && r.vendet.some((v) => eKerkuar(v, h));
+}
+
+/**
+ * A është `v` me siguri vendi ose një pjesë e tij? Nga kjo dalin ditët dhe orët e historisë, prandaj ngjashmëria nuk
+ * mjafton: "Rruga e Talinocit" është rrugë e Ferizajt, jo fshati, dhe "Qendra Tregtare" nuk është qendra e qytetit.
+ */
+export function eVendit(v, h) {
+  if (!eKerkuar(v, h)) return false;
+  const shkrimet = [h.emri, ...h.tjera].map(celesiIKerkimit);
+  if (h.emri === 'Qendra') return shkrimet.includes(celesiIKerkimit(paPjese(v).replace(LLOJI, '')));
+  const rruga = v.replace(RRUGA_E, '');
+  if (rruga === v || h.lagje || RRUGA_E.test(h.emri)) return true;
+  return !shkrimet.some((k) => `${celesiIKerkimit(rruga)} `.startsWith(`${k} `));
+}
+
+/** A numërohet ndërprerja te historia e vendit? Kur njoftimi nuk e tregon komunën, nuk numërohet. */
+export const iNumerohet = (r, h) => r.komunat.some((k) => h.komunat.includes(k)) && r.vendet.some((v) => eVendit(v, h));
+
+/** Emri i plotë i vendit ka vetëm një pjesë të tij: "Barilevë te xhamia", "Dardania 2", "Arbëria (një pjesë)". */
+export function ePjesshem(v, h) {
+  const celesat = [celesiIKerkimit(v), celesiIKerkimit(v.replace(LLOJI, ''))];
+  return v !== paPjese(v) || ![h.emri, ...h.tjera].some((x) => celesat.some((k) => `${celesiIKerkimit(x)} `.startsWith(`${k} `)));
 }
 
 /** Teksti i lirë kërkohet nga fillimi i çdo fjale. Me shkrimet e tjera, kush kërkon "Laplje Selo" e gjen Llapllasellën. */
@@ -272,7 +305,7 @@ export function filtro(lista, rajoni, kerkimi = '', indeksi = null) {
   return lista.filter((r) => r.vendet.some((v) => pershtatet(v, kerkimi, indeksi)) || eKomunes(r, kerkimi, indeksi));
 }
 
-const perLink = (t) => t.normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^\p{L}\d]+/gu, '-').replace(/^-|-$/g, '');
+export const perLink = (t) => t.normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^\p{L}\d]+/gu, '-').replace(/^-|-$/g, '');
 
 /** Pjesa e linkut pas #: "peje/dardania" për një vend, "komuna/peje" për krejt komunën. */
 export const adresa = (h) => `${h.krejt ? 'komuna' : perLink(h.komunat[0] ?? '')}/${perLink(h.emri)}`;

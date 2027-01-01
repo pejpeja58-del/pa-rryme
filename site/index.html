@@ -13,20 +13,29 @@
 <link rel="stylesheet" href="stili.css">
 <noscript><link rel="stylesheet" href="pa-js.css"></noscript>
 <link rel="modulepreload" href="kerkimi.js">
-<script type="module" src="faqja.js"></script>
+<link rel="modulepreload" href="faqja.js">
+<link rel="modulepreload" href="lagjja.js">
+<script type="module" src="butonat.js"></script>
 </head>
 <body>
 <!-- prova -->
 <div class="majtas">
 <header class="tabela"><div>
-<p class="emri">Pa Rrymë</p>
+<p id="emri" class="emri"><a href="#">Pa Rrymë</a></p>
+<div id="kryefaqja">
 <h1>Kur kthehet rryma?</h1>
 <form id="forma" class="me-js" role="search">
 <label for="kerko">Fshati, lagjja, rruga ose komuna</label>
 <input id="kerko" type="search" placeholder="p.sh. Komoran" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false" enterkeyhint="search" role="combobox" aria-expanded="false" aria-controls="propozimet" aria-autocomplete="list">
 <ul id="propozimet" role="listbox" aria-label="Vendet" hidden></ul>
 </form>
+</div>
+<div id="vendi" hidden>
+<h1 id="vendi-emri" tabindex="-1"></h1>
+<div id="vendi-tani"></div>
+</div>
 </div></header>
+<p id="tjeter" hidden><a href="#">Kërko vend tjetër</a></p>
 <div id="ditet" class="me-js" role="group" aria-label="Dita"><!-- ditet --></div>
 <div id="rajonet" class="me-js" role="group" aria-label="Rajoni"><!-- rajonet --></div>
 </div>
@@ -35,6 +44,14 @@
 <div id="mesazhet" aria-live="polite"></div>
 <p id="sa" class="fshehur" role="status"></p>
 <div id="lista"><!-- lista --></div>
+<div id="historia" hidden>
+<div id="vitet"></div>
+<details class="si"><summary>Si numërohen ditët dhe orët?</summary>
+<p>Numërohen njoftimet e KEDS-it që e përmendin vendin ose një pjesë të tij. Kur dy ndërprerje bien në të njëjtën kohë, ajo orë numërohet një herë.</p>
+<p>Një shtëpi zakonisht e merr rrymën nga një dalje e vetme, prandaj te secila mund të ketë qenë më pak.</p>
+<p>Nuk numërohen defektet, reduktimet, dhe njoftimet që shkruajnë vetëm rrugë ose nuk e tregojnë komunën.</p>
+</details>
+</div>
 </main>
 <footer>
 <p>Orët janë sipas <a href="https://www.keds-energy.com/shq/punime-ne-rrjet/njoftime-per-punime-ne-rrjet/">njoftimeve të KEDS-it</a>, të lexuara <span id="lexuar"><!-- lexuar --></span>. Puna mund të zgjasë më shumë.</p>

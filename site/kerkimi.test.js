@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
-import { adresa, celesi, celesiIVendit, eKerkuar, filtro, iTakon, kaKerkim, kerko, ndertoIndeksin, ngaAdresa } from './kerkimi.js';
+import { adresa, celesi, celesiIVendit, eKerkuar, ePjesshem, filtro, iNumerohet, iTakon, kaKerkim, kerko, ndertoIndeksin, ngaAdresa } from './kerkimi.js';
 
 const lexo = async (emri) => JSON.parse(await readFile(new URL(`../data/${emri}.json`, import.meta.url), 'utf8'));
 const [komunat, vendet, lagjet, skema] = await Promise.all(['komunat', 'vendet', 'lagjet', 'skema'].map(lexo));
@@ -108,6 +108,44 @@ test('vendi i zgjedhur i merr ndërprerjet e veta dhe jo ato të fshatit me të 
   assert.ok(po('Padalishtë', 'padalishte', ['Skenderaj']));
   assert.ok(eKerkuar('Dardania 2', vendi('dardania peje')));
   assert.ok(!eKerkuar('Besa Koliqi', vendi('besi prishtine')));
+});
+
+test('te historia numërohet vetëm ajo që është me siguri e vendit', () => {
+  const po = (v, q, teKomunat) => iNumerohet(nderprerja({ vendet: ['Alfa', v], komunat: teKomunat }), kerko(FJALORI, q)[0]);
+  assert.ok(po('Barilevë te xhamia (një pjesë)', 'barileve', ['Prishtinë']));
+  assert.ok(po('Stanoc', 'stanoc i poshtem', ['Vushtrri']));
+  // Lista e sotme i shfaq edhe këto, por nga to nuk dalin ditë e orë.
+  assert.ok(!po('Dubravë', 'dubrave istog', []));
+  assert.ok(!po('Padalishtë', 'padalishte', ['Skenderaj']));
+  // Rruga me emrin e fshatit është rrugë e qytetit. Te lagjja, dhe kur vendi shkruhet pas rrugës, numërohet.
+  assert.ok(!po('Rruga e Talinocit', 'talinoc ferizaj', ['Ferizaj']));
+  assert.ok(!po('Rr. Për Hade', 'hade obiliq', ['Obiliq']));
+  assert.ok(po('Rr. Filan Fisteku-Vranjevc', 'vranjevc', ['Prishtinë']));
+  assert.ok(po('Rr. Lagjja e Spitalit te ura', 'lagjja e spitalit', ['Prishtinë']));
+  assert.ok(po('Rr. Bajram Curri', 'bajram curri prizren', ['Prizren']));
+  assert.ok(po('Qendra (një pjesë)', 'qendra prishtine', ['Prishtinë']));
+  assert.ok(!po('Qendra Tregtare', 'qendra prishtine', ['Prishtinë']));
+  assert.ok(!po('Lagjja II', 'lagjja e re skenderaj', ['Skenderaj']));
+});
+
+test('pjesa e vendit dallohet nga vendi i tërë', () => {
+  const pjese = (v, q) => ePjesshem(v, kerko(FJALORI, q)[0]);
+  for (const v of ['Dardania 2', 'Dardania (një pjesë)', 'Dardania te ura']) assert.ok(pjese(v, 'dardania peje'), v);
+  for (const v of ['Dardania', 'Lagjja Dardania']) assert.ok(!pjese(v, 'dardania peje'), v);
+  assert.ok(!pjese('Stanoc', 'stanoc i poshtem'));
+});
+
+test('rrugët e historisë kërkohen edhe kur sot nuk kanë ndërprerje', () => {
+  const dita = { data: '2027-03-12', nderprerjet: [nderprerja({ vendet: ['Filan Fisteku', 'Rr. Filan Fisteku'] })] };
+  const indeksi = ndertoIndeksin({ komunat, vendet, lagjet, rruget: { Istog: ['Rr. Filan Fisteku'], Prizren: ['Rr. Filan Fisteku', 'Rr. Dardania'] } }, [dita]);
+  const gjej = (q) => kerko(indeksi, q).map(emri);
+  for (const q of ['filan fisteku', 'rr filan fisteku', 'rruga filan fisteku']) assert.deepEqual(gjej(q), ['Rr. Filan Fisteku, Prizren', 'Rr. Filan Fisteku, Istog'], q);
+  assert.equal(emri(kerko(indeksi, 'dardania prizren')[0]), 'Dardania, Prizren'); // lagjja para rrugës
+  const rruga = kerko(indeksi, 'filan fisteku istog')[0];
+  const po = (v) => iNumerohet(nderprerja({ vendet: [v] }), rruga);
+  for (const v of ['Rr. Filan Fisteku', 'Filan Fisteku', 'Rr. Filan Fisteku te shkolla', 'Rr. Filan Fisteku (një pjesë)']) assert.ok(po(v), v);
+  for (const v of ['Rr. Filani', 'Alfa']) assert.ok(!po(v), v);
+  assert.equal(adresa(ngaAdresa(indeksi, 'istog/rr-filan-fisteku')), adresa(rruga));
 });
 
 test('krejt komuna i merr edhe ndërprerjet pa komunë të stacionit dhe rajonit të vet', () => {

@@ -9,7 +9,7 @@ import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 import { RAJONET } from './faqja.js';
-import { perFaqen } from './ndertoj.js';
+import { historiaEVitit, perFaqen, rrugetNga } from './ndertoj.js';
 
 const KOMANDA = fileURLToPath(new URL('./ndertoj.js', import.meta.url));
 const nderprerja = (id, vendet) => ({
@@ -52,20 +52,45 @@ async function nderto(t, skedaret) {
 
 test('te faqja shkojnë vetëm fushat që duhen', () => {
   const d = perFaqen(dita('2027-03-12', [nderprerja('a', ['Alfa'])]));
-  assert.deepEqual(Object.keys(d.nderprerjet[0]).sort(), ['arsyeja', 'daljet', 'gjendja', 'id', 'komunat', 'ndryshimet', 'oraret', 'rajoni', 'shenimet', 'stacioni', 'vendet']);
+  assert.deepEqual(Object.keys(d.nderprerjet[0]).sort(), ['arsyeja', 'daljet', 'gjendja', 'id', 'komunat', 'lloji', 'ndryshimet', 'oraret', 'rajoni', 'shenimet', 'shtrirja', 'stacioni', 'vendet']);
   assert.deepEqual(d.nderprerjet[0].shenimet, ['emra_te_panjohur']);
   const vonuar = { Gjilan: '2027-03-11T05:37:00Z' };
   assert.deepEqual(perFaqen({ ...dita('2027-03-12'), burimi: { lexuar: '2027-03-12', vonuar } }).vonuar, vonuar);
   assert.deepEqual(d.nderprerjet[0].ndryshimet, [{ fusha: 'oraret', para: [{ nga: '08:00', deri: '11:00' }] }]);
 });
 
+test('historia ndalet dje, ndahet sipas komunave dhe e thotë sa ditë mungojnë', () => {
+  const ditet = [
+    { ...dita('2027-01-01', [nderprerja('a', ['Alfa']), { ...nderprerja('b', ['Beta']), komunat: ['Istog', 'Klinë'] }]) },
+    { ...dita('2027-01-02', [{ ...nderprerja('c', ['Alfa']), gjendja: 'hequr' }, { ...nderprerja('d', ['Gama']), komunat: [] }]) },
+    { ...dita('2027-01-03'), rajonet: { ...dita('2027-01-03').rajonet, Pejë: 'gabim' } },
+    dita('2027-01-05', [nderprerja('e', ['Alfa'])]),
+  ];
+  const H = historiaEVitit('2027', ditet, { Istog: { rajoni: 'Pejë' }, Klinë: { rajoni: 'Pejë' }, Gjilan: { rajoni: 'Gjilan' } }, '2027-01-05');
+  const shkurt = Object.fromEntries(Object.entries(H).map(([k, x]) => [k, [x.mungojne, ...x.nderprerjet.map((r) => `${r.data} ${r.id}`)]]));
+  // 3 janari nuk u lexua për Pejën, dhe 4 janari nuk është te arkivi.
+  assert.deepEqual(shkurt, { Istog: [2, '2027-01-01 a', '2027-01-01 b'], Klinë: [2, '2027-01-01 b'], Gjilan: [1] });
+  assert.equal(H.Istog.nderprerjet[0].gjendja, undefined);
+  assert.equal(historiaEVitit('2026', [], { Istog: { rajoni: 'Pejë' } }, '2027-01-05').Istog.mungojne, 365);
+});
+
+test('për kërkimin merren vetëm rrugët, jo emrat që mund të jenë njerëz', () => {
+  const r = (vendet, komunat = ['Istog']) => ({ ...nderprerja('a', vendet), komunat });
+  assert.deepEqual(rrugetNga([r(['Alfa', 'Filan Fisteku', 'Rr. Filan Fisteku', 'Rr. Filan Fisteku te shkolla', 'Bulevardi i Alfës (një pjesë)']), r(['Rr. Zeta'], ['Klinë', 'Istog']), r(['Rr. Eta'], [])]), {
+    Istog: ['Bulevardi i Alfës', 'Rr. Filan Fisteku'],
+    Klinë: ['Rr. Zeta'],
+  });
+});
+
 test('faqja ndërtohet me të gjitha pjesët dhe me listën e gatshme', async (t) => {
   const f = await nderto(t, {
+    'pastruar/2026/2026-12-31.json': dita('2026-12-31', [nderprerja('v', ['Alfa'])]),
+    'pastruar/2027/2027-03-11.json': dita('2027-03-11', [nderprerja('d', ['Alfa', 'Rr. Filan Fisteku'])]),
     'pastruar/2027/2027-03-12.json': dita('2027-03-12', [nderprerja('a', ['Alfa', 'Beta'])]),
     'pastruar/2027/2027-03-13.json': dita('2027-03-13'),
     'kalimet/2027.jsonl': [kalimi('2027-03-11T17:23:00Z', '2027-03-11'), kalimi('2027-03-12T05:37:00Z', '2027-03-12'), kalimi('2027-03-12T08:00:00Z', '2027-03-12', 35)].join('\n') + '\n',
   });
-  assert.match(f.stdout, /2027-03-12: 2 ditë, 1 ndërprerje/);
+  assert.match(f.stdout, /2027-03-12: 2 ditë me 1 ndërprerje, dhe 2 te historia/);
   const html = await f.lexo('index.html');
   assert.doesNotMatch(html, /<!-- /); // çdo vend i shabllonit u mbush
   assert.match(html, /Sot, 12 mars<\/h2><ul><li>.*ndalet<\/span> <b>09:00.*Alfa, Beta/);
@@ -81,15 +106,26 @@ test('faqja ndërtohet me të gjitha pjesët dhe me listën e gatshme', async (t
   // Çdo skedar që e kërkon faqja është aty, dhe asgjë nuk merret nga një faqe tjetër.
   const stili = await f.lexo('stili.css');
   const kerkohen = [...html.matchAll(/<(?:link|script)[^>]* (?:href|src)="([^"]+)"/g), ...stili.matchAll(/url\(([^)]+)\)/g)].map((m) => m[1]);
-  assert.ok(kerkohen.length >= 9, kerkohen.join());
+  assert.ok(kerkohen.length >= 11, kerkohen.join());
   for (const k of kerkohen) await access(join(f.dalja, k.replace(/\?.*/, '')));
 
-  // faqja.js e merr kerkimi.js me të njëjtin version si faqja, që shfletuesi të mos e marrë dy herë.
-  const [, kerkimi] = (await f.lexo('faqja.js')).match(/from '\.\/(kerkimi\.js\?v=[0-9a-f]{8})'/);
-  assert.ok(kerkohen.includes(kerkimi), kerkimi);
+  // Modulet e marrin njëri-tjetrin me të njëjtin version si faqja, që shfletuesi të mos i marrë dy herë.
+  for (const [emri, sa] of [['faqja.js', 1], ['lagjja.js', 2], ['butonat.js', 3]]) {
+    const importet = [...(await f.lexo(emri)).matchAll(/from '\.\/([^']+)'/g)].map((m) => m[1]);
+    assert.equal(importet.length, sa, emri);
+    for (const i of importet) assert.ok(/\?v=[0-9a-f]{8}$/.test(i) && kerkohen.includes(i), `${emri}: ${i}`);
+  }
   const fjalori = JSON.parse(await f.lexo('kerkimi.json'));
-  assert.deepEqual(Object.keys(fjalori), ['komunat', 'vendet', 'lagjet']);
+  assert.deepEqual(Object.keys(fjalori), ['komunat', 'vendet', 'lagjet', 'rruget']);
   assert.ok(fjalori.vendet.Istog);
+  assert.deepEqual(fjalori.rruget, { Istog: ['Rr. Filan Fisteku'] });
+
+  // Historia: një skedar për çdo komunë dhe vit, pa ditën e sotme.
+  assert.deepEqual(Object.keys(T.vitet), ['2026', '2027']);
+  const historia = async (viti) => JSON.parse(await f.lexo(`historia/${viti}/istog.json`));
+  assert.deepEqual((await historia(2026)).nderprerjet.map((r) => r.id), ['v']);
+  assert.deepEqual((await historia(2027)).nderprerjet.map((r) => r.id), ['d']);
+  assert.deepEqual(JSON.parse(await f.lexo('historia/2027/mitrovice-e-veriut.json')).nderprerjet, []);
 });
 
 test('pa ditën e sotme faqja nuk ndërtohet', async (t) => {
