@@ -11,6 +11,7 @@ import { celesiIVendit, paPjese, perLink } from './kerkimi.js';
 
 const BURIMI = fileURLToPath(new URL('.', import.meta.url));
 const MODULET = ['kerkimi.js', 'faqja.js', 'lagjja.js', 'butonat.js']; // secili i merr vetëm ata para tij
+const FAQET = ['si-numerohet.html'];
 const KOPJOHEN = ['stili.css', 'pa-js.css', 'ikona.svg', 'shkronjat', ...MODULET];
 const DITE = 5; // aq sa i jep KEDS-i përpara; kështu faqja vlen edhe kur një lexim dështon
 
@@ -62,6 +63,13 @@ export function rrugetNga(nderprerjet) {
   }
   const shkurto = (emrat) => [...emrat].filter(([k]) => ![...emrat.keys()].some((x) => k.startsWith(`${x} `))).map(([, v]) => v);
   return Object.fromEntries(Object.entries(rruget).map(([k, emrat]) => [k, shkurto(emrat).sort((a, b) => a.localeCompare(b, 'sq'))]));
+}
+
+/** Sa ndërprerje nuk hyjnë te asnjë vend, sepse nuk e kanë vendin ose komunën: "Rreth 7% e ndërprerjeve". */
+export function paVend(nderprerjet) {
+  const krejt = nderprerjet.filter((r) => r.gjendja !== 'hequr');
+  const perqindja = Math.round((100 * krejt.filter((r) => !r.vendet.length || !r.komunat.length).length) / krejt.length);
+  return perqindja ? `Rreth ${perqindja}% e ndërprerjeve` : 'Disa ndërprerje';
 }
 
 /** Faqja pa JavaScript: dy ditët njëra pas tjetrës, me orarin e plotë. */
@@ -160,6 +168,7 @@ async function main() {
   for (const [i, emri] of MODULET.entries()) await writeFile(join(o.dalja, emri), await meVersione(await readFile(join(BURIMI, emri), 'utf8'), MODULET.slice(0, i)));
   const shablloni = await meVersione(await readFile(join(BURIMI, 'index.html'), 'utf8'), ['stili.css', ...MODULET]);
   await writeFile(join(o.dalja, 'index.html'), faqja(shablloni, T, tani));
+  for (const emri of FAQET) await writeFile(join(o.dalja, emri), (await meVersione(await readFile(join(BURIMI, emri), 'utf8'), ['stili.css'])).replace('<!-- pa-vend -->', paVend(neHistori)));
   await writeFile(join(o.dalja, 'te-dhenat.json'), JSON.stringify(T) + '\n');
   console.log(`Faqja u ndërtua për ${sot}: ${T.ditet.length} ditë me ${T.ditet.reduce((n, d) => n + d.nderprerjet.length, 0)} ndërprerje, dhe ${neHistori.length} te historia.`);
 }

@@ -22,6 +22,7 @@ npx serve ../faqja
 | Skedari | Për çka është |
 | --- | --- |
 | `index.html` | Shablloni i faqes |
+| `si-numerohet.html` | Si bëhet një njoftim numër, me një ditë të vërtetë si shembull. Testet e krahasojnë me [shembullin e 18 dhjetorit](../data/shembuj/2026-12-18.json) |
 | `stili.css` | Pamja, për telefon dhe kompjuter, e çelët dhe e errët |
 | `kerkimi.js` | Cilat shkrime janë i njëjti vend, cili vend del i pari dhe cilat ndërprerje i takojnë. Rregullën e shkrimeve e përdor edhe fjalori i skriptit |
 | `faqja.js` | Renditja dhe tekstet e listës "Sot dhe nesër" |
@@ -56,7 +57,7 @@ Te viti 2026, rreth 28.900 emra nga 3.520 ndërprerje u kërkuan pa `ë` e `ç` 
 
 Kush e zgjedh vendin e vet, e sheh a ka rrymë tani dhe kur kthehet, ndërprerjen e radhës, dhe për çdo vit sa ditë, sa orë e pse. Çdo ditë hapet, që të shihet prej nga vjen numri.
 
-Numrat dalin me këto rregulla:
+Para numrave faqja e thotë gjithmonë se defektet nuk janë këtu, dhe sa ishin ato sipas ZRRE-së. Shpjegimin për lexuesit e ka `si-numerohet.html`. Rregullat e plota janë këto:
 
 - **Numërohet njoftimi që e përmend vendin** ose një pjesë të tij, si `Barilevë te xhamia`, te komuna e vet. Njoftimi pa komunë të njohur nuk numërohet.
 - **Ngjashmëria nuk mjafton.** `Rruga e Talinocit` është rrugë e Ferizajt, jo fshati, dhe `Qendra Tregtare` nuk është qendra e qytetit.

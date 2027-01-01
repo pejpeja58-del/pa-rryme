@@ -101,7 +101,7 @@ a[href^='tel:'] {
 }
 h1 {
   margin: 0.5rem 0 0.75rem;
-  font: 800 3.75rem/0.92 var(--ngushte);
+  font: 800 min(3.75rem, 21vw) / 0.92 var(--ngushte); /* fjala e gjatë hyn edhe në ekranin e ngushtë */
   letter-spacing: -0.01em;
   text-wrap: balance;
 }
@@ -410,6 +410,9 @@ summary::-webkit-details-marker {
 }
 
 /* Historia e një vendi */
+.para {
+  margin: 1.75rem 0 0;
+}
 .viti h2 {
   margin: 2rem 0 0;
   font: 800 2.25rem/1 var(--ngushte);
@@ -475,15 +478,6 @@ figcaption {
 .viti .me-shume {
   padding-left: 0;
 }
-.si summary {
-  display: inline-block;
-  padding: 0.875rem 0;
-  text-decoration: underline;
-  text-underline-offset: 0.18em;
-}
-.si p {
-  margin: 0 0 0.6rem;
-}
 #prape {
   min-height: 3.25rem;
   margin-top: 0.6rem;
@@ -493,6 +487,78 @@ figcaption {
   background: none;
   font: inherit;
   font-weight: 700;
+}
+
+/* "Si numërohet?": teksti dhe dy vizatimet e tij */
+.tabela h1 + p {
+  margin: 0;
+}
+.sqarimi h2 {
+  margin: 2.25rem 0 0.75rem;
+  font: 800 2.25rem/1 var(--ngushte);
+  text-wrap: balance;
+}
+.sqarimi p {
+  margin: 0 0 0.75rem;
+  color: inherit;
+}
+.sqarimi figure {
+  margin: 1.25rem 0;
+}
+.sqarimi svg {
+  display: block;
+  width: 100%;
+  height: 1.5rem;
+  border: 2px solid var(--boja);
+  fill: var(--boja);
+}
+.sqarimi .bashke {
+  fill: var(--verdhe);
+}
+/* Dy tekstet rrinë nën pjesët e veta, ose njëri nën tjetrin kur s'ka vend */
+.dy {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.75rem;
+  margin-top: 0.4rem;
+}
+.dy p {
+  flex: 2 1 0;
+  min-width: 7.5rem;
+  margin: 0;
+}
+.dy p + p {
+  flex-grow: 3;
+}
+.dy b {
+  display: block;
+  font-size: 1.3rem;
+}
+.sqarimi .burimi {
+  color: var(--hiri);
+}
+dl {
+  margin: 0;
+}
+dt {
+  margin: 0.75rem 0 0.25rem;
+}
+dd {
+  margin: 0;
+}
+.sqarimi .skajet {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  margin-top: 0.25rem;
+  color: var(--hiri);
+  font-variant-numeric: tabular-nums;
+}
+.sqarimi li {
+  padding: 0.7rem 0;
+}
+.sqarimi li + li {
+  border-top: 1px solid var(--zbehte);
 }
 
 .mbaroi summary,
@@ -551,7 +617,8 @@ footer p {
   #vjeter,
   #vjeter[hidden] + #mesazhet,
   #mesazhet:empty ~ #lista > :first-child h2,
-  #mesazhet:empty ~ #lista:empty ~ #historia .viti:first-child h2 {
+  #mesazhet:empty ~ #lista:empty ~ #historia .para,
+  .sqarimi section:first-child h2 {
     margin-top: 0;
   }
   #tjeter {

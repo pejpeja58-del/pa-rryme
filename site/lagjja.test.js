@@ -1,6 +1,7 @@
 // Ndërprerjet këtu janë të shpikura, edhe emrat, edhe kodet.
 
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
 import { RAJONET } from './faqja.js';
 import { bashko, ditetHtml, gjendjaSot, historia, kohezgjatja, mbaroi, tabelaHtml, vitiHtml } from './lagjja.js';
@@ -133,14 +134,14 @@ test('viti thuhet me ditë e orë, dhe me sa u takon një shtëpie', () => {
   const viti = (nderprerjet, si = {}, h = alfa) => paHtml(vitiHtml(h, { viti: '2026', mungojne: 0, nderprerjet, ...si }, false));
   const kodra = { daljet: [{ emri: 'Kodra', kodi: '51113333' }] };
   const t = viti([nderprerja('2026-01-17', '09:00-13:00'), nderprerja('2026-02-17', '09:00-10:30', kodra), nderprerja('2026-02-18', '10:00-11:00', { vendet: ['Alfa 1', 'Alfa 2'] })]);
-  assert.match(t, /^3 ditë me ndërprerje në vitin 2026, gjithsej 6 orë e 30 minuta/);
+  assert.match(t, /^3 ditë me ndërprerje të planifikuara në vitin 2026, gjithsej 6 orë e 30 minuta/);
   assert.match(t, /jo te çdo shtëpi\. Më gjatë u ndal dalja Lugu: 2 ditë, gjithsej 5 orë\./);
   assert.match(t, /Arsyet sipas KEDS-it: siguria e sistemit 3 ditë\./);
   assert.match(t, /18 shkurt 1 orë 10:00 deri 11:00, Alfa 1, Alfa 2\. Punime në linjë.*17 shkurt 1 orë e 30 minuta 09:00 deri 10:30\. Punime në linjë/);
   // Kur krejt erdhi nga një dalje, numri vlen edhe për shtëpinë.
   assert.doesNotMatch(viti([nderprerja('2026-01-17', '09:00-13:00')]), /shtëpi|qytete/);
   assert.match(viti([nderprerja('2026-01-17', '09:00-13:00')], {}, { ...alfa, lagje: true }), /KEDS-i në qytete shpesh i shkruan vetëm rrugët/);
-  assert.match(viti([nderprerja('2026-01-17', '')]), /^1 ditë me ndërprerje në vitin 2026 Te 1 ditë KEDS-i nuk e ka shkruar qartë orarin.*orar i paqartë/);
+  assert.match(viti([nderprerja('2026-01-17', '')]), /^1 ditë me ndërprerje të planifikuara në vitin 2026 Te 1 ditë KEDS-i nuk e ka shkruar qartë orarin.*orar i paqartë/);
   assert.match(viti([], { mungojne: 2 }), /^Në vitin 2026 nuk del asnjë ndërprerje e njoftuar Kjo nuk do të thotë që rryma nuk u ndal\..*Për 2 ditë të këtij viti njoftimi i rajonit nuk u lexua ose doli bosh\.$/);
   assert.equal(paHtml(vitiHtml(alfa, { viti: '2027', mungojne: 0, nderprerjet: [] }, true)), 'Në vitin 2027 deri tani nuk del asnjë ndërprerje e njoftuar.');
 });
@@ -151,6 +152,26 @@ test('muajt vizatohen vetëm kur ka çka të krahasohet', () => {
   const h = html(['01', '16:00'], ['02', '10:00'], ['10', '12:30']);
   assert.match(h, /aria-label="Orë pa rrymë: janar 8, shkurt 2, tetor 4,5"/);
   assert.deepEqual([...h.matchAll(/<svg height="(\d+)">/g)].map((m) => Number(m[1])), [96, 24, 54]);
+});
+
+// "Si numërohet?" e shpjegon një ditë të vërtetë, prandaj numrat e saj duhet të dalin edhe nga programi.
+test('shembulli te si-numerohet.html del njësoj nga njoftimi', async () => {
+  const lexo = (emri) => readFile(new URL(emri, import.meta.url), 'utf8');
+  const html = await lexo('si-numerohet.html');
+  const teksti = paHtml(html);
+  const { data, nderprerjet } = JSON.parse(await lexo('../data/shembuj/2026-12-18.json'));
+  const miradi = { emri: 'Miradi', tjera: [], komunat: ['Fushë Kosovë'], rajoni: 'Prishtinë' };
+  const H = historia(nderprerjet.map((r) => ({ ...r, data })), miradi);
+  const [dita] = H.ditet;
+  const minutat = (r) => bashko(r.oraret).reduce((n, [nga, deri]) => n + deri - nga, 0);
+
+  assert.match(teksti, new RegExp(`hyn te numrat si 1 ditë me ${kohezgjatja(dita.minuta)} \\.`));
+  assert.ok(teksti.includes(`një nga një, dalin ${kohezgjatja(dita.nderprerjet.reduce((n, r) => n + minutat(r), 0))}.`));
+  assert.ok(teksti.includes(`nga dalja Vragoli mbeti më së shumti ${kohezgjatja(H.dalja.minuta)}, kush nga dalja Miradi e Epërme ${kohezgjatja(minutat(dita.nderprerjet.find((r) => r.daljet[0].emri.includes('Miradi'))))}.`));
+
+  // Vija e çdo ndërprerjeje i ka minutat e veta, prej orës 09:00 deri në 15:00.
+  const vijat = [...html.matchAll(/viewBox="0 0 360 10".*?<path(?: class="\w+")? d="([^"]+)"/g)].map(([, d]) => [...d.matchAll(/M(\d+) 0h(\d+)/g)].map(([, x, gjatesia]) => [540 + Number(x), 540 + Number(x) + Number(gjatesia)]));
+  assert.deepEqual(vijat, [...dita.nderprerjet.map((r) => bashko(r.oraret)), dita.oraret]);
 });
 
 test('teksti i huaj nuk bëhet kod i faqes', () => {

@@ -191,7 +191,7 @@ export function vitiHtml(h, { viti, mungojne, nderprerjet }, sivjet) {
   const mungesa = mungojne ? `<p>Për ${mungojne} ditë të këtij viti njoftimi i rajonit nuk u lexua ose doli bosh.</p>` : '';
   if (!ditet.length && sivjet) return `<section class="viti"><p>Në vitin ${viti} deri tani nuk del asnjë ndërprerje e njoftuar.</p>${mungesa}</section>`;
   if (!ditet.length) {
-    return `<section class="viti"><h2>Në vitin ${viti} nuk del asnjë ndërprerje e njoftuar</h2><p>Kjo nuk do të thotë që rryma nuk u ndal. Defektet nuk janë këtu, dhe KEDS-i në qytete shpesh i shkruan vetëm rrugët. Kërkoje edhe rrugën tënde.</p>${mungesa}</section>`;
+    return `<section class="viti"><h2>Në vitin ${viti} nuk del asnjë ndërprerje e njoftuar</h2><p>Kjo nuk do të thotë që rryma nuk u ndal. KEDS-i në qytete shpesh i shkruan vetëm rrugët. Kërkoje edhe rrugën tënde.</p>${mungesa}</section>`;
   }
   const shpjegimi = [
     dalja && dalja.minuta < minuta && `Gjatë këtyre orëve rryma ishte ndalur diku këtu, jo te çdo shtëpi. Më gjatë u ndal dalja ${esc(dalja.emri ?? `me kodin ${dalja.kodi}`)}: ${dalja.ditet} ditë, gjithsej ${kohezgjatja(dalja.minuta)}.`,
@@ -199,7 +199,7 @@ export function vitiHtml(h, { viti, mungojne, nderprerjet }, sivjet) {
     paOrar && `Te ${paOrar} ditë KEDS-i nuk e ka shkruar qartë orarin, prandaj ato orë nuk janë te shuma.`,
   ].filter(Boolean);
   return [
-    `<section class="viti"><h2>${ditet.length} ditë me ndërprerje në vitin ${viti}${sivjet ? ' deri tani' : ''}${minuta ? `, gjithsej ${kohezgjatja(minuta)}` : ''}</h2>`,
+    `<section class="viti"><h2>${ditet.length} ditë me ndërprerje të planifikuara në vitin ${viti}${sivjet ? ' deri tani' : ''}${minuta ? `, gjithsej ${kohezgjatja(minuta)}` : ''}</h2>`,
     ...shpjegimi.map((x) => `<p>${x}</p>`),
     muajt.filter(Boolean).length > 2 ? muajtHtml(muajt) : '',
     arsyet.length ? `<p>Arsyet sipas KEDS-it: ${arsyet.map(([lloji, n]) => `${ARSYET[lloji]} ${n} ditë`).join(', ')}.</p>` : '',

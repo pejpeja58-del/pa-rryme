@@ -9,7 +9,7 @@ import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 import { RAJONET } from './faqja.js';
-import { historiaEVitit, perFaqen, rrugetNga } from './ndertoj.js';
+import { historiaEVitit, paVend, perFaqen, rrugetNga } from './ndertoj.js';
 
 const KOMANDA = fileURLToPath(new URL('./ndertoj.js', import.meta.url));
 const nderprerja = (id, vendet) => ({
@@ -82,6 +82,13 @@ test('për kërkimin merren vetëm rrugët, jo emrat që mund të jenë njerëz'
   });
 });
 
+test('thuhet sa ndërprerje nuk e kanë vendin ose komunën', () => {
+  const r = (si) => ({ vendet: ['Alfa'], komunat: ['Istog'], gjendja: 'planifikuar', ...si });
+  assert.equal(paVend([r(), r({ vendet: [] }), r({ komunat: [] }), r(), r({ komunat: [], gjendja: 'hequr' })]), 'Rreth 50% e ndërprerjeve');
+  assert.equal(paVend([r()]), 'Disa ndërprerje');
+  assert.equal(paVend([]), 'Disa ndërprerje');
+});
+
 test('faqja ndërtohet me të gjitha pjesët dhe me listën e gatshme', async (t) => {
   const f = await nderto(t, {
     'pastruar/2026/2026-12-31.json': dita('2026-12-31', [nderprerja('v', ['Alfa'])]),
@@ -119,6 +126,13 @@ test('faqja ndërtohet me të gjitha pjesët dhe me listën e gatshme', async (t
   assert.deepEqual(Object.keys(fjalori), ['komunat', 'vendet', 'lagjet', 'rruget']);
   assert.ok(fjalori.vendet.Istog);
   assert.deepEqual(fjalori.rruget, { Istog: ['Rr. Filan Fisteku'] });
+
+  // "Si numërohet?" hapet nga faqja, dhe e di sa ndërprerje nuk hyjnë te asnjë vend.
+  const sqarimi = await f.lexo('si-numerohet.html');
+  assert.equal(html.match(/href="si-numerohet\.html"/g).length, 2);
+  assert.doesNotMatch(sqarimi, /<!-- |<script/);
+  assert.match(sqarimi, /<li>Disa ndërprerje nuk hyjnë te asnjë vend/);
+  assert.ok(sqarimi.includes(html.match(/stili\.css\?v=[0-9a-f]{8}/)[0]));
 
   // Historia: një skedar për çdo komunë dhe vit, pa ditën e sotme.
   assert.deepEqual(Object.keys(T.vitet), ['2026', '2027']);
