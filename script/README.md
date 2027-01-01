@@ -28,6 +28,12 @@ Komanda e pyet faqen e KEDS-it për shtatë rajone dhe pesë ditë, nga sot e tu
 
 Te dosja dalin një skedar për çdo ditë, si `2027/2027-01-31.json`, dhe `kalimet/2027.jsonl`, me një rresht për çdo kalim.
 
+## Nisja automatike
+
+GitHub Actions e nis komandën dy herë në ditë, rreth orës 06:37 dhe 18:23 sipas orës së Kosovës. Nisja është te arkivi privat, sepse aty ruhen origjinalet.
+
+Ajo përdor një version të caktuar të kodit, jo atë më të riun. Kështu asnjë ndryshim i bërë këtu nuk i prek të dhënat private para se ta shikojë dikush.
+
 ## Ndarja në ndërprerje
 
 [`ndarja.js`](ndarja.js) e merr tekstin e një njoftimi dhe e ndan në blloqe. Një bllok është një ndërprerje, nga stacioni te arsyeja, me llojin e punimeve nga titulli mbi të.
@@ -74,4 +80,4 @@ Testet nisen me `npm test` dhe nuk e prekin faqen e KEDS-it. GitHub i nis vetë 
 
 ## Çka vjen
 
-Nisja automatike (faza 11) dhe kontrolli para ruajtjes (faza 12).
+Kontrolli para ruajtjes (faza 12).
