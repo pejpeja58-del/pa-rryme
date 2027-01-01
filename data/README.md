@@ -14,6 +14,7 @@ Tani këtu janë:
 | `data` | Dita e ndërprerjeve |
 | `burimi` | Kush e publikoi, në cilën faqe dhe kur u lexua |
 | `rajonet` | Gjendja e secilit rajon: `njoftim`, `pa_njoftim` ose `gabim` |
+| `ne_kontroll` | Sa gjëra të asaj dite u ndalën dhe presin dikë t'i shohë |
 | `nderprerjet` | Lista e ndërprerjeve |
 
 `pa_njoftim` do të thotë që KEDS-i nuk ka publikuar asgjë për atë ditë, jo që pati rrymë gjithkund. `gabim` do të thotë që faqja nuk u përgjigj, prandaj dita duhet lexuar prapë.
@@ -85,13 +86,32 @@ Tetë shifrat e para të kodit të trafostacionit janë kodi i daljes: `15100007
 | `orar_i_dyshimte` | Ora e mbarimit del para fillimit, si `14:45` deri `5:00` |
 | `pa_vende` | Nuk ka listë vendesh |
 | `pa_lloj` | Njoftimi nuk ka titull me llojin e punimeve |
+| `emra_te_panjohur` | Skripti nuk i njohu disa emra si vende, prandaj ata nuk janë te lista dhe ajo mund të mos jetë e plotë |
+| `lista_e_palexuar` | Njoftimi ka listë vendesh, por skripti nuk nxori asnjë. Rekordi ndalet |
+| `rajon_tjeter` | Shifra e parë e kodit tregon një rajon tjetër nga ai ku KEDS-i e publikoi njoftimin |
 
-Orari i dyshimtë nuk korrigjohet vetë. Lista `oraret` mbetet bosh dhe rekordi pret kontroll me dorë.
+Shifra e parë e kodit: 1 Prishtinë, 3 Prizren, 4 Ferizaj, 5 Pejë, 6 Gjilan, 7 Mitrovicë, 8 Gjakovë.
+
+## Çka ndalet
+
+Një rekord nuk hyn te lista kur:
+
+- nuk ka orar, ose ora e mbarimit del para fillimit
+- njoftimi ka listë vendesh, por skripti nuk nxori asnjë
+- nuk ka as vend, as kod, dhe nuk është rënie e krejt një stacioni
+- te ndonjë fushë del telefon, shifër konsumatori ose numër tjetër i gjatë që nuk është kod rrjeti
+- te `vendet` del firmë, hyrje, kat, lokal ose tekst i prishur
+- nuk i përgjigjet skemës
+
+Në kontroll shkojnë edhe njoftimi pa tekst, dhe kodi që është te njoftimi por nuk doli te asnjë rekord. Asgjë nuk korrigjohet me hamendje: i ndaluari pret derisa ta shohë dikush, kurse `ne_kontroll` tregon sa janë.
 
 ## Çka ndryshon nga njoftimi
 
 - Emrat e trafostacioneve, të dhënat personale dhe numrat e shtëpive nuk kalojnë këtu.
 - Te `vendet` hyjnë vetëm vende. Shënimet si `TS e KEDS-it` hiqen.
+- Hyrja, kati, lokali dhe emri i ndërtesës hiqen: `Rr. Filan Fisteku obj. 1-Lok-4` bëhet `Rr. Filan Fisteku`.
+- Kur pas fshatit vjen një emër tjetër, mbetet vetëm fshati. Lagjet mbeten, si `Muzhevin Arifaj`.
+- `Dardania 1, 2 dhe 3` shkruhen si tri vende.
 - Emri që skripti nuk e njeh me siguri nuk hyn te `vendet` derisa ta miratojë dikush. Te `arsyeja` dhe te emri i daljes në vend të tij del `[…]`.
 - Numri para emrit të rrugës hiqet (`156. Rr. Sali Nivica` bëhet `Rr. Sali Nivica`), por datat që janë emra rrugësh mbeten: `12 Maji`, `2 Korriku`.
 - Vendi që përsëritet fjalë për fjalë shkruhet një herë. Shkrimet e ndryshme, si `Vragoli` dhe `Vragolli`, bashkohen më vonë, në fazën 18.

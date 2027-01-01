@@ -4,7 +4,7 @@
   "title": "Ndërprerjet e planifikuara të një dite",
   "type": "object",
   "additionalProperties": false,
-  "required": ["data", "burimi", "rajonet", "nderprerjet"],
+  "required": ["data", "burimi", "rajonet", "ne_kontroll", "nderprerjet"],
   "properties": {
     "data": { "$ref": "#/$defs/data" },
     "burimi": {
@@ -23,6 +23,11 @@
       "minProperties": 1,
       "propertyNames": { "$ref": "#/$defs/rajoni" },
       "additionalProperties": { "enum": ["njoftim", "pa_njoftim", "gabim"] }
+    },
+    "ne_kontroll": {
+      "description": "Sa gjëra të kësaj dite presin kontroll me dorë dhe nuk janë te lista.",
+      "type": "integer",
+      "minimum": 0
     },
     "nderprerjet": { "type": "array", "items": { "$ref": "#/$defs/nderprerja" } }
   },
@@ -87,7 +92,8 @@
           "items": {
             "enum": [
               "kod_nga_trafostacioni", "pa_kod", "kod_i_dyshimte", "pa_vende", "pa_orar",
-              "orar_i_dyshimte", "pa_lloj"
+              "orar_i_dyshimte", "pa_lloj", "emra_te_panjohur", "rajon_tjeter",
+              "lista_e_palexuar"
             ]
           }
         },

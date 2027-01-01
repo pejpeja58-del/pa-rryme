@@ -14,6 +14,9 @@ export const RAJONET = {
   Gjilan: 8,
 };
 
+/** Shifra e parë e kodit e tregon rajonin e daljes. */
+export const RAJONI_I_KODIT = { 1: 'Prishtinë', 3: 'Prizren', 4: 'Ferizaj', 5: 'Pejë', 6: 'Gjilan', 7: 'Mitrovicë', 8: 'Gjakovë' };
+
 // Ora e Kosovës, edhe kur skripti punon në një server jashtë saj.
 const kalendari = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Tirane' });
 

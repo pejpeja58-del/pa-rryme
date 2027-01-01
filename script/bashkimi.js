@@ -1,7 +1,8 @@
 // I bashkon dyfishat e një dite dhe i ndjek ndryshimet nga një version i njoftimit te tjetri.
 
-// Shifra e parë e kodit e tregon rajonin e daljes.
-const RAJONI_I_KODIT = { 1: 'Prishtinë', 3: 'Prizren', 4: 'Ferizaj', 5: 'Pejë', 6: 'Gjilan', 7: 'Mitrovicë', 8: 'Gjakovë' };
+import { RAJONI_I_KODIT } from './keds.js';
+import { bosh } from './kontrolli.js';
+
 const TE_NDJEKURA = ['rajoni', 'lloji', 'stacioni', 'daljet', 'trafostacionet', 'oraret', 'vendet', 'arsyeja', 'shenimet'];
 
 const njesoj = (a, b) => JSON.stringify(a) === JSON.stringify(b);
@@ -14,9 +15,6 @@ function dalja(r) {
   const kodet = r.daljet.map((d) => d.kodi).filter(Boolean);
   return [r.shtrirja, kodet.length ? sig(kodet) : `${fjala(r.stacioni)}|${sig(r.daljet.map(emri))}`].join('|');
 }
-
-/** Blloku që skripti nuk e kuptoi: pa dalje, pa orar e pa stacion. */
-const bosh = (r) => !r.daljet.length && !r.oraret.length && !r.trafostacionet.length && !r.stacioni;
 
 /**
  * Dalja dhe orari janë njësoj; a është vërtet e njëjta ndërprerje?

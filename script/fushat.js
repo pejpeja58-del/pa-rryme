@@ -1,5 +1,6 @@
 // Nga një bllok i ndarë te ndarja.js nxjerr ndërprerjet sipas modelit te data/skema.json.
 
+import { VEREJTJE } from './ndarja.js';
 import { mbuloEmrat, ndajVendet } from './vendet.js';
 
 const ORARI = /(\d{1,2})\s*[:.]\s*(\d{2})\s*\)?\s*(?:deri|-|–)\s*(?:(?:n[eë]|te)\s+)?(?:or[aëe]s?n?\s+)?(\d{1,2})\s*[:.]\s*(\d{2})/g;
@@ -8,7 +9,6 @@ const TENSIONI = /(\d{1,3})\s*(\(\s*\d{2}\s*\))?\s*[[(]?\s*kV\s*[\])]?/i;
 const DALJA = /\b(?:dalj(?:a|en|ja|ës)?|L\.?\s?P\.?|furnizuesi)\s*(?=(?:nr|J\s?\d{1,2}\b|[^\n(]{1,30}\(\s*(?:me )?kodi?\s*:?\s*\d{8}(?!\d)|\d{1,3}\s*(?:\(\s*\d{2}\s*\))?\s*[[(]?\s*kV))/i;
 const TRAFO = /^(?:\S{1,3}\s+)?(?:(?:TS|NS|S)\s*:?\s*(?:10|20|35)\s*(?:\(\d+\)\s*)?(?:[[(]?kV[\])]?\s*)?\/\s*0?\s*[.,]?\s*0?4|\d{11}\s*[-–])/;
 const KODI = /(?:\bkod(?:i|in|et)?\b\s*:?\s*\(?\s*|[-–]\s*(?=\d{8}(?!\d)))(\d{4,13})/i;
-const VEREJTJE = /^V[ëe]?rejtje|\bBRRE\b/i;
 
 const dy = (n) => String(n).padStart(2, '0');
 
@@ -146,7 +146,12 @@ export function nxirr(blloku, { data, rajoni, vendimet }) {
   const { koka, njesite } = pjesaESiperme(siper);
   const kandidatet = siper.filter((r) => /^(?:N ?ga|N[eë]|Ng|T?TS|NS|Stabil|S\.?Sh)/.test(r) && !/^(?:N ?ga|N[eë])\s+(?:dalj|LP)/i.test(r) && !TRAFO.test(r));
   const rreshtiIStacionit = blloku.stacioni ?? kandidatet.find((r) => /\b(?:220|110|35)\s*\]?\s*(?:\/|\[?kV|\()/.test(r.slice(0, 60))) ?? kandidatet[0];
-  const { vendet, pritje } = ndajVendet(listaEVendeve(blloku.rreshtat), vendimet);
+  const lista = listaEVendeve(blloku.rreshtat);
+  const { vendet, pritje } = ndajVendet(lista, vendimet);
+  // Një listë e gjatë që nuk jep asgjë është gabim i yni, jo njoftim pa vende.
+  const hyrje = lista.join(', ').split(/[,;]/).filter((h) => /\p{L}{3}/u.test(h) && !/\b(?:TSB?|NS)\b|konsumator/i.test(h));
+  const paLexuar = !vendet.length && !pritje.length && hyrje.length > 2;
+  const paNjohur = pritje.length > 0;
 
   const mbulo = (teksti) => {
     const m = mbuloEmrat(teksti, vendimet);
@@ -191,6 +196,8 @@ export function nxirr(blloku, { data, rajoni, vendimet }) {
     if (!g.oraret.length) shenimet.push('pa_orar');
     else if (!mire) shenimet.push('orar_i_dyshimte');
     if (!vendet.length) shenimet.push('pa_vende');
+    if (paLexuar) shenimet.push('lista_e_palexuar');
+    if (paNjohur) shenimet.push('emra_te_panjohur');
     if (!blloku.lloji) shenimet.push('pa_lloj');
     const shtrirja = g.trafo ? 'pjese' : 'dalja';
     const ora = mire ? g.oraret[0].nga.replace(':', '') : 'paore';

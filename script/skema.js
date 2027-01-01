@@ -5,9 +5,10 @@ const LLOJET = {
   array: Array.isArray,
   string: (v) => typeof v === 'string',
   null: (v) => v === null,
+  integer: Number.isInteger,
 };
 const TE_NJOHURA = new Set(
-  '$schema $id $defs $ref title description type enum const pattern minLength minProperties required properties additionalProperties propertyNames items uniqueItems not if then else'.split(' '),
+  '$schema $id $defs $ref title description type enum const minimum pattern minLength minProperties required properties additionalProperties propertyNames items uniqueItems not if then else'.split(' '),
 );
 
 /** Lista e gabimeve si tekst; bosh do të thotë që vlera kalon. */
@@ -23,6 +24,7 @@ export function gabimet(vlera, skema, rrenja = skema, vendi = '') {
     return g;
   }
   if (skema.enum && !skema.enum.includes(vlera)) keq(`"${vlera}" nuk lejohet`);
+  if (Number.isInteger(vlera) && vlera < (skema.minimum ?? -Infinity)) keq('shumë i vogël');
   if ('const' in skema && skema.const !== vlera) keq(`pritej "${skema.const}"`);
 
   if (LLOJET.string(vlera)) {

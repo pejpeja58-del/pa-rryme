@@ -24,7 +24,9 @@ function siNjoftim(r, i) {
   const koka = r.trafostacionet.length
     ? [`Nga ${stacioni}`, `Në daljen ${d.tensioni} ${d.emri} do të ndërpritet: ${orari}`, ...r.trafostacionet.map((k) => `TS 10/0.4 kV ${k}-TS Emri`)]
     : [`Nga ${stacioni} do të ndërpritet: ${orari}`, `Dalja ${d.tensioni} ${d.emri} me kod ${d.kodi}`];
-  return [...koka, `Vendet: ${r.vendet.join(', ')}`, `Arsyeja: ${r.arsyeja}`];
+  // Emri që skripti nuk e njeh është te njoftimi, por jo te rekordi.
+  const vendet = r.shenimet.includes('emra_te_panjohur') ? [...r.vendet, 'Gazi Pronari'] : r.vendet;
+  return [...koka, `Vendet: ${vendet.join(', ')}`, `Arsyeja: ${r.arsyeja}`];
 }
 
 test('çdo shembull e kalon skemën', async () => {
@@ -42,11 +44,12 @@ test('18 dhjetori: 22 dalje dhe 23 ndërprerje dalin njësoj si me dorë', () =>
       return [rajoni, { gjendja: 'njoftim', lexuar: '2026-12-30T17:48:12.098Z', versionet: [{ lexuar: '2026-12-30T17:48:12.098Z', html }] }];
     }),
   );
-  const { dita, pritje } = ktheDiten('2026-12-18', rajonet, { miratuar: shembulli.nderprerjet.flatMap((r) => r.vendet) });
+  const { dita, pritje, dyshimta } = ktheDiten('2026-12-18', rajonet, { miratuar: shembulli.nderprerjet.flatMap((r) => r.vendet) });
   assert.equal(dita.nderprerjet.length, 23);
   assert.equal(new Set(dita.nderprerjet.map((r) => r.daljet[0].kodi)).size, 22);
   assert.deepEqual(dita, shembulli);
-  assert.deepEqual(pritje, []);
+  assert.deepEqual(new Set(pritje.map((p) => p.emri)), new Set(['Gazi Pronari']));
+  assert.deepEqual(dyshimta, []);
 });
 
 test('skema i ndal rekordet e prishura', () => {

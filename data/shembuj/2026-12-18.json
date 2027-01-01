@@ -14,6 +14,7 @@
     "Gjakovë": "njoftim",
     "Gjilan": "njoftim"
   },
+  "ne_kontroll": 0,
   "nderprerjet": [
     {
       "id": "2026-12-18-15100007-0900",
@@ -358,7 +359,7 @@
       "oraret": [{ "nga": "10:00", "deri": "15:00" }],
       "vendet": ["Rilindja Kombëtare", "Hamdi Berisha", "Gurbardhë", "Gërmiz", "Burim"],
       "arsyeja": "Vendosja e ndarësit linjor",
-      "shenimet": [],
+      "shenimet": ["emra_te_panjohur"],
       "gjendja": "planifikuar",
       "ndryshimet": []
     },
@@ -414,7 +415,7 @@
         "Te Zabeli", "Budrikë te varrezat", "Remnik - te malokt", "Kllokot - te Komuna", "te Shkolla"
       ],
       "arsyeja": "Vendosja e ndaresit linjor",
-      "shenimet": [],
+      "shenimet": ["emra_te_panjohur"],
       "gjendja": "planifikuar",
       "ndryshimet": []
     }

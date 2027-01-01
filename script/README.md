@@ -46,17 +46,31 @@ Ajo përdor një version të caktuar të kodit, jo atë më të riun. Kështu as
 ## Ktheje në JSON
 
 ```sh
-node script/ktheje.js --dosja ../pa-rryme-arkiv --data 2027-01-31
+node script/ktheje.js --dosja ../pa-rryme-arkiv
 ```
 
-Komanda i merr njoftimet e ruajtura të një dite dhe i kthen në rekorde sipas [modelit](../data/README.md). Rezultati mbetet te arkivi: `pastruar` ka rekordet, `pritje` ka emrat që duhet t'i shohë dikush.
+Komanda i merr njoftimet e ruajtura dhe i kthen në rekorde sipas [modelit](../data/README.md). Me `--data 2027-01-31` kthehet vetëm ajo ditë. Rezultati mbetet te arkivi:
+
+| Dosja | Çka ka |
+| --- | --- |
+| `pastruar` | Rekordet që e kaluan kontrollin |
+| `dyshimta` | Çka u ndal, bashkë me arsyen. Dita pa gabime nuk ka skedar |
+| `pritje` | Emrat që skripti nuk i njohu si vende |
+
 
 - **Oraret:** kur daljet e një blloku kanë orare të ndryshme, secili orar bëhet rekord më vete.
 - **Kodi që mungon** nxirret nga trafostacionet, me shënimin `kod_nga_trafostacioni`.
 - **Vendet:** hiqen numrat e rrugëve e të shtëpive, trafostacionet dhe bizneset. „Rr. Sali Nivica“ kalon vetë. Emri pa „Rr.“ kalon vetëm kur del diku tjetër si rrugë në të njëjtin rajon, ose kur e ka miratuar dikush.
 - **Numrat e gjatë** që nuk janë kode të rrjetit hiqen kudo, sepse mund të jenë telefona ose shifra konsumatori.
-- **Vendimet** për emrat ruhen te `vendimet.json` e arkivit, jo këtu.
+- **Vendimet** për emrat ruhen te `vendimet.json` e arkivit, jo këtu. Listat e fshatrave dhe të rrugëve janë te `fjalori.json`, po ashtu te arkivi.
 
+Ditët e vjetra kthehen prapë çdo herë. Kështu një emër i miratuar sot hyn edhe te njoftimet e muajit të kaluar.
+
+## Kontrolli
+
+[`kontrolli.js`](kontrolli.js) është porta e fundit. I lexon vetëm fushat e gata dhe nuk i beson pjesës tjetër të skriptit. Kur gjen gabim, e ndal rekordin dhe e shkruan arsyen. [Modeli](../data/README.md#çka-ndalet) tregon çka ndalet.
+
+Te njoftimet e vitit 2026 u ndalën 13 gjëra nga rreth 3.500 ndërprerje: orare që mungojnë ose janë mbrapsht, kode të shkruara gabim, një vend i prishur dhe dy njoftime pa tekst.
 
 ## Skedarët
 
@@ -70,9 +84,10 @@ Komanda i merr njoftimet e ruajtura të një dite dhe i kthen në rekorde sipas 
 | [`fushat.js`](fushat.js) | Nga blloku te stacioni, daljet, oraret dhe arsyeja |
 | [`vendet.js`](vendet.js) | Ndarja e vendeve nga emrat |
 | [`bashkimi.js`](bashkimi.js) | Dyfishat dhe ndryshimet mes versioneve |
-| [`ktheje.js`](ktheje.js) | Komanda që e kthen një ditë në JSON |
+| [`kontrolli.js`](kontrolli.js) | Çka ndalet para ruajtjes |
+| [`ktheje.js`](ktheje.js) | Komanda që e kthen arkivin në JSON |
 | [`skema.js`](skema.js) | Kontrolli sipas `data/skema.json` |
-| [`merr.test.js`](merr.test.js), [`ndarja.test.js`](ndarja.test.js), [`fushat.test.js`](fushat.test.js), [`bashkimi.test.js`](bashkimi.test.js) | Testet, me njoftime të shpikura |
+| [`merr.test.js`](merr.test.js), [`ndarja.test.js`](ndarja.test.js), [`fushat.test.js`](fushat.test.js), [`vendet.test.js`](vendet.test.js), [`bashkimi.test.js`](bashkimi.test.js), [`kontrolli.test.js`](kontrolli.test.js) | Testet, me njoftime të shpikura |
 
 [`shembuj.test.js`](shembuj.test.js) e shkruan [shembullin me dorë](../data/shembuj/2026-12-18.json) si njoftim dhe kërkon që skripti t'i nxjerrë prapë po ato 23 ndërprerje.
 
@@ -80,4 +95,4 @@ Testet nisen me `npm test` dhe nuk e prekin faqen e KEDS-it. GitHub i nis vetë 
 
 ## Çka vjen
 
-Kontrolli para ruajtjes (faza 12).
+Alarmi kur skripti dështon ose formati ndryshon (faza 13).

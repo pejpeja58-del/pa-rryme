@@ -56,7 +56,9 @@ const STACIONI = new RegExp(
 const HAPESI = /^(?:N ?ga|N[eë])\s+(?:dalj|LP|linj)|^Dalj|^(?:TS|NS|TSSH|NSSH)\b|^L\.?P\.?\s*\d|^TR\s?\d|^Furnizuesi|^Do të ndër|^Degëzimi/i;
 const ANGLISHT = /^(?:ENGLISH\b|English version|From (?:TS|NS)\b|The following\b|Works (?:by|on)\b|Locations?:|Reason:)/i;
 const SHTESE = /^Shtes[eë]\W*$/i;
-const VEREJTJE = /^V[ëe]?rejtje|\bBRRE\b/i;
+// "Vërejtje! Dalja ka BRRE" është shënim për centralet, jo pjesë e ndërprerjes. Kur BRRE del vetëm në fund të një
+// rreshti tjetër, rreshti duhet: "Vendet: Alfa, Beta si dhe BRRE Filani".
+export const VEREJTJE = /^\W*(?:V[ëe]?rejtje|BRRE\b)|^(?!\W*(?:Vend|Arsy|Nga|N[ëe])\b).*\bka\s+BRRE/i;
 const ORARI = /\d{1,2}[:.]\d{2}\s*(?:deri|-|–)/;
 
 /** Lloji i punimeve sipas titullit, ose null kur rreshti nuk është titull. */
