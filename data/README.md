@@ -1,5 +1,68 @@
 # data
 
-Këtu do të jenë ndërprerjet e pastruara, në JSON. Formati vendoset në fazën 4.
+Këtu do të jenë ndërprerjet e pastruara: një skedar JSON për çdo ditë, për shembull `data/2026/2026-12-18.json`. Arkivi i plotë ende nuk është publik; arsyeja është te [rregullat](../RREGULLAT.md).
 
-Njoftimet origjinale nuk hyjnë kurrë në këtë dosje; ato rrinë në një repo private. Arsyeja është te [rregullat](../RREGULLAT.md).
+Tani këtu janë:
+
+- [`skema.json`](skema.json), që e ndal çdo skedar me fushë të gabuar
+- [`shembuj/2026-12-18.json`](shembuj/2026-12-18.json), një njoftim i vërtetë për rajonin e Prishtinës, me shtatë ndërprerje
+
+## Skedari i ditës
+
+| Fusha | Çka mban |
+| --- | --- |
+| `data` | Dita e ndërprerjeve |
+| `burimi` | Kush e publikoi, në cilën faqe dhe kur u lexua |
+| `rajonet` | Gjendja e secilit rajon: `njoftim`, `pa_njoftim` ose `gabim` |
+| `nderprerjet` | Lista e ndërprerjeve |
+
+`pa_njoftim` do të thotë që KEDS-i nuk ka publikuar asgjë për atë ditë, jo që pati rrymë gjithkund. `gabim` do të thotë që faqja nuk u përgjigj, prandaj dita duhet lexuar prapë.
+
+## Një ndërprerje
+
+| Fusha | Shembull | Çka mban |
+| --- | --- | --- |
+| `id` | `2026-12-18-15100010-0730` | Data, kodi i daljes dhe ora e fillimit |
+| `rajoni` | `Prishtinë` | Një nga shtatë rajonet e KEDS-it |
+| `lloji` | `siguria` | `siguria`, `investimi`, `pala_e_trete` ose `kostt` |
+| `stacioni` | `TS 110/35/10(20) kV Fushë Kosova` | Stacioni që e furnizon daljen |
+| `daljet` | `J07 Thertorja`, `15100010`, `10 kV` | Linjat që ndalen: emri, kodi me 8 shifra, tensioni |
+| `shtrirja` | `dalja` | `dalja` kur ndalet krejt linja, `pjese` kur ndalen vetëm disa trafostacione |
+| `trafostacionet` | `15100007152` | Vetëm kodet me 11 shifra |
+| `oraret` | `07:30` deri `09:00` | Një ose më shumë orare |
+| `vendet` | `Te ish-thertorja`, `N. Tereza` | Vendet ashtu si i shkruan njoftimi |
+| `arsyeja` | `Rregullimi i kallove në dalje të kthesës` | Arsyeja ashtu si e shkruan njoftimi |
+| `shenimet` | `pa_kod` | Çka mungon ose duket e dyshimtë |
+
+Fusha që mungon në njoftim mbetet `null` ose listë bosh. Asgjë nuk plotësohet me hamendje.
+
+## Kur është një ndërprerje e kur janë dy
+
+- **Orar i njëjtë, disa dalje:** një rekord, me disa `daljet`.
+- **Orare të ndryshme për dalje të ndryshme:** një rekord për secilin orar.
+- **E njëjta dalje ndalet dy herë në ditë:** një rekord, me dy `oraret`.
+- **Krejt dalja për pak kohë, pastaj vetëm një pjesë:** dy rekorde. I dyti ka `"shtrirja": "pjese"` dhe ID-ja e tij mbaron me `-pjese`.
+
+## Kodi që mungon
+
+Tetë shifrat e para të kodit të trafostacionit janë kodi i daljes: `15100007152` i takon daljes `15100007`. Në njoftimet e vitit 2026 kjo doli e saktë për rreth 98% të kodeve. Prandaj, kur njoftimi nuk e jep kodin e daljes, e marrim nga trafostacioni dhe e shënojmë me `kod_nga_trafostacioni`.
+
+## Shënimet
+
+| Shënimi | Kur vihet |
+| --- | --- |
+| `kod_nga_trafostacioni` | Kodi i daljes u nxor nga trafostacioni |
+| `pa_kod` | Nuk ka asnjë kod |
+| `kod_i_dyshimte` | Kodi nuk ka 8 ose 11 shifra |
+| `pa_orar` | Njoftimi nuk e thotë orën |
+| `orar_i_dyshimte` | Ora e mbarimit del para fillimit, si `14:45` deri `5:00` |
+| `pa_vende` | Nuk ka listë vendesh |
+| `pa_lloj` | Njoftimi nuk ka titull me llojin e punimeve |
+
+Orari i dyshimtë nuk korrigjohet vetë. Lista `oraret` mbetet bosh dhe rekordi pret kontroll me dorë.
+
+## Çka ndryshon nga njoftimi
+
+- Emrat e trafostacioneve, të dhënat personale dhe numrat e shtëpive nuk kalojnë këtu.
+- Numri para emrit të rrugës hiqet (`156. Rr. Sali Nivica` bëhet `Rr. Sali Nivica`), por datat që janë emra rrugësh mbeten: `12 Maji`, `2 Korriku`.
+- Vendi që përsëritet fjalë për fjalë shkruhet një herë. Shkrimet e ndryshme, si `Vragoli` dhe `Vragolli`, bashkohen më vonë, në fazën 18.

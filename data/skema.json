@@ -1,0 +1,92 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/pejpeja58-del/pa-rryme/blob/main/data/skema.json",
+  "title": "Ndërprerjet e planifikuara të një dite",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["data", "burimi", "rajonet", "nderprerjet"],
+  "properties": {
+    "data": { "$ref": "#/$defs/data" },
+    "burimi": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["emri", "faqja", "lexuar"],
+      "properties": {
+        "emri": { "const": "KEDS" },
+        "faqja": { "type": "string", "pattern": "^https://" },
+        "lexuar": { "$ref": "#/$defs/data" }
+      }
+    },
+    "rajonet": {
+      "description": "Gjendja e çdo rajoni që u kontrollua për këtë ditë.",
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": { "$ref": "#/$defs/rajoni" },
+      "additionalProperties": { "enum": ["njoftim", "pa_njoftim", "gabim"] }
+    },
+    "nderprerjet": { "type": "array", "items": { "$ref": "#/$defs/nderprerja" } }
+  },
+  "$defs": {
+    "data": { "type": "string", "pattern": "^20\\d{2}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])$" },
+    "ora": { "type": "string", "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$" },
+    "rajoni": { "enum": ["Prishtinë", "Pejë", "Prizren", "Ferizaj", "Mitrovicë", "Gjakovë", "Gjilan"] },
+    "nderprerja": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id", "rajoni", "lloji", "stacioni", "daljet", "shtrirja",
+        "trafostacionet", "oraret", "vendet", "arsyeja", "shenimet"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^20\\d{2}-\\d{2}-\\d{2}-(\\d{8}|pakod-[a-z]+)-(\\d{4}|paore)(-pjese)?(-[2-9]\\d*)?$"
+        },
+        "rajoni": { "$ref": "#/$defs/rajoni" },
+        "lloji": { "enum": ["siguria", "investimi", "pala_e_trete", "kostt", null] },
+        "stacioni": { "type": ["string", "null"], "minLength": 3 },
+        "daljet": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["emri", "kodi", "tensioni"],
+            "properties": {
+              "emri": { "type": ["string", "null"], "minLength": 1 },
+              "kodi": { "type": ["string", "null"], "pattern": "^\\d{8}$" },
+              "tensioni": { "type": ["string", "null"], "pattern": "^\\d{2,3}(\\(\\d{2}\\))? kV$" }
+            }
+          }
+        },
+        "shtrirja": { "enum": ["dalja", "pjese"] },
+        "trafostacionet": {
+          "description": "Vetëm kodet. Emrat nuk publikohen.",
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string", "pattern": "^\\d{11}$" }
+        },
+        "oraret": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["nga", "deri"],
+            "properties": { "nga": { "$ref": "#/$defs/ora" }, "deri": { "$ref": "#/$defs/ora" } }
+          }
+        },
+        "vendet": { "type": "array", "uniqueItems": true, "items": { "type": "string", "minLength": 2 } },
+        "arsyeja": { "type": ["string", "null"], "minLength": 2 },
+        "shenimet": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "kod_nga_trafostacioni", "pa_kod", "kod_i_dyshimte", "pa_vende", "pa_orar",
+              "orar_i_dyshimte", "pa_lloj"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

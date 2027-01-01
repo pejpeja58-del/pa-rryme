@@ -1,0 +1,125 @@
+{
+  "data": "2026-12-18",
+  "burimi": {
+    "emri": "KEDS",
+    "faqja": "https://www.keds-energy.com/shq/punime-ne-rrjet/njoftime-per-punime-ne-rrjet/",
+    "lexuar": "2026-12-30"
+  },
+  "rajonet": {
+    "Prishtinë": "njoftim"
+  },
+  "nderprerjet": [
+    {
+      "id": "2026-12-18-15100007-0900",
+      "rajoni": "Prishtinë",
+      "lloji": "siguria",
+      "stacioni": "TS 110/35/10(20) kV Fushë Kosova",
+      "daljet": [{ "emri": "J22 Vragolia", "kodi": "15100007", "tensioni": "10 kV" }],
+      "shtrirja": "dalja",
+      "trafostacionet": [],
+      "oraret": [{ "nga": "09:00", "deri": "09:15" }, { "nga": "13:45", "deri": "14:00" }],
+      "vendet": [
+        "Vragolli", "Vragoli", "Te Ura", "Sllatinë e Madhe", "Sllatin E Madhe", "Miradi E Epërme", "Miradi E Eperm",
+        "Miradi e Ulët", "Miradi", "Henc", "Gjin Gazulli Miradi e Ulët", "Fsh. Vragoli", "F. Henc", "D. Dobrevo",
+        "Bresje Pejes", "Berasti", "Batuse", "Batus", "Albanë e Madhe", "L. HARADINAJ te betonjerka R. sad", "12 Maji",
+        "Dardania"
+      ],
+      "arsyeja": "Vendosja e ndarësit linior TM",
+      "shenimet": []
+    },
+    {
+      "id": "2026-12-18-15100007-0900-pjese",
+      "rajoni": "Prishtinë",
+      "lloji": "siguria",
+      "stacioni": "TS 110/35/10(20) kV Fushë Kosova",
+      "daljet": [{ "emri": "J22 Vragoli", "kodi": "15100007", "tensioni": "10 kV" }],
+      "shtrirja": "pjese",
+      "trafostacionet": [
+        "15100007152", "15100007115", "15100007012", "15100007267", "15100007220", "15100007013", "15100007240",
+        "15100007163", "15100007132", "15100007014", "15100007279"
+      ],
+      "oraret": [{ "nga": "09:00", "deri": "14:00" }],
+      "vendet": ["Miradi", "Dardania", "Gjin Gazulli Miradi e Ulët", "Miradi e Ulët", "Batus", "Batuse", "Henc", "F. Henc"],
+      "arsyeja": "Vendosja e ndarësit linior TM",
+      "shenimet": ["kod_nga_trafostacioni"]
+    },
+    {
+      "id": "2026-12-18-15100010-0730",
+      "rajoni": "Prishtinë",
+      "lloji": "siguria",
+      "stacioni": "TS 110/35/10(20) kV Fushë Kosova",
+      "daljet": [{ "emri": "J07 Thertorja", "kodi": "15100010", "tensioni": "10 kV" }],
+      "shtrirja": "dalja",
+      "trafostacionet": [],
+      "oraret": [{ "nga": "07:30", "deri": "09:00" }],
+      "vendet": ["Te ish-thertorja", "N. Tereza"],
+      "arsyeja": "Rregullimi i kallove në dalje të kthesës",
+      "shenimet": []
+    },
+    {
+      "id": "2026-12-18-14000013-1030",
+      "rajoni": "Prishtinë",
+      "lloji": "siguria",
+      "stacioni": "TS 220/35/10(20) kV Podujeva",
+      "daljet": [{ "emri": "J15 Llausha", "kodi": "14000013", "tensioni": "10 kV" }],
+      "shtrirja": "dalja",
+      "trafostacionet": [],
+      "oraret": [{ "nga": "10:30", "deri": "14:00" }],
+      "vendet": [
+        "Metehi", "Llaushë", "Kërpimeh", "Kërpime", "Fsh. Pakashticë e Ulët", "Dumnicë e Ultë", "Dumnicë", "Dubnicë",
+        "D. Dubnicë", "D. Llaushë"
+      ],
+      "arsyeja": "Vendosja e ndarësit linior TM",
+      "shenimet": []
+    },
+    {
+      "id": "2026-12-18-16100031-1000",
+      "rajoni": "Prishtinë",
+      "lloji": "siguria",
+      "stacioni": "TS 220/10 kV Drenasi",
+      "daljet": [{ "emri": "J31 Komorani", "kodi": "16100031", "tensioni": "10 kV" }],
+      "shtrirja": "dalja",
+      "trafostacionet": [],
+      "oraret": [{ "nga": "10:00", "deri": "15:00" }],
+      "vendet": [
+        "Zabeli i Naltë", "Zabel i Naltë", "Rr. Muhamet Rexhepi", "Koroticë e Naltë", "Komoran", "Komaran",
+        "Fsh. Komoran", "Fsh. Komaran", "Drenas", "Bushat", "2 KORRIKU"
+      ],
+      "arsyeja": "Vendosja e ndarësit linjor të TM",
+      "shenimet": []
+    },
+    {
+      "id": "2026-12-18-15100019-1100",
+      "rajoni": "Prishtinë",
+      "lloji": "siguria",
+      "stacioni": "TS 110/35/10(20) kV Fushë Kosova",
+      "daljet": [{ "emri": "J16 Miradi e Epërme", "kodi": "15100019", "tensioni": "10 kV" }],
+      "shtrirja": "dalja",
+      "trafostacionet": [],
+      "oraret": [{ "nga": "11:00", "deri": "15:00" }],
+      "vendet": [
+        "Miradi te ndr. Apollonia", "Miradi e Epërme", "Miradi e Epërme autostrada", "Miradi", "Fsh. Miradi e Epërme",
+        "Dobreva e Epërme", "Bresje", "Bresja", "Rr. Sali Nivica te banesat e bardha"
+      ],
+      "arsyeja": "Vendosja e ndarësve linjorë",
+      "shenimet": []
+    },
+    {
+      "id": "2026-12-18-19000086-1030",
+      "rajoni": "Prishtinë",
+      "lloji": "siguria",
+      "stacioni": "TS 110/10(20) kV Prishtina 7",
+      "daljet": [{ "emri": "J34 Llapnasella", "kodi": "19000086", "tensioni": "10 kV" }],
+      "shtrirja": "dalja",
+      "trafostacionet": [],
+      "oraret": [{ "nga": "10:30", "deri": "15:30" }],
+      "vendet": [
+        "Çagllavicë (afër Porsche)", "Çagllavicë", "Çagllavic", "Çaglavica", "Llapnasellë", "Llapnasella", "Llapna sello",
+        "Llapna Sellë Rruga e vjetër", "Llapna sellë", "Llapna Sell", "Laplje Selo", "L. Sellë-Çagllavic",
+        "Graqanicë Preoc", "Graçanicë Llapnasellë", "Graçanicë Llapna sellë", "Čaglavica"
+      ],
+      "arsyeja": "Vendosja e ndarësit linjor",
+      "shenimet": []
+    }
+  ]
+}
