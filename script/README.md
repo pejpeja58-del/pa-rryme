@@ -1,6 +1,6 @@
 # script
 
-Programi që e mbush arkivin. Është në JavaScript dhe kërkon vetëm [Node.js](https://nodejs.org) 20 ose më të ri, pa asnjë paketë tjetër.
+Programi që e mbush arkivin. Është në JavaScript dhe kërkon vetëm [Node.js](https://nodejs.org) 22 ose më të ri, pa asnjë paketë tjetër.
 
 ## Merr njoftimet
 
@@ -64,10 +64,13 @@ Komanda i merr njoftimet e ruajtura të një dite dhe i kthen në rekorde sipas 
 | [`fushat.js`](fushat.js) | Nga blloku te stacioni, daljet, oraret dhe arsyeja |
 | [`vendet.js`](vendet.js) | Ndarja e vendeve nga emrat |
 | [`ktheje.js`](ktheje.js) | Komanda që e kthen një ditë në JSON |
+| [`skema.js`](skema.js) | Kontrolli sipas `data/skema.json` |
 | [`merr.test.js`](merr.test.js), [`ndarja.test.js`](ndarja.test.js), [`fushat.test.js`](fushat.test.js) | Testet, me njoftime të shpikura |
 
-Testet nisen me `npm test` dhe nuk e prekin faqen e KEDS-it.
+[`shembuj.test.js`](shembuj.test.js) e shkruan [shembullin me dorë](../data/shembuj/2026-12-18.json) si njoftim dhe kërkon që skripti t'i nxjerrë prapë po ato 23 ndërprerje.
+
+Testet nisen me `npm test` dhe nuk e prekin faqen e KEDS-it. GitHub i nis vetë sa herë ndryshon kodi.
 
 ## Çka vjen
 
-Testet që nisen vetë (faza 9), dyfishat dhe ndryshimet (faza 10) dhe nisja automatike (faza 11).
+Dyfishat dhe ndryshimet (faza 10) dhe nisja automatike (faza 11).

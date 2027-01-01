@@ -1,0 +1,70 @@
+// Shembulli i shkruar me dorë është masa: skripti duhet t'i nxjerrë po ato 23 ndërprerje.
+
+import assert from 'node:assert/strict';
+import { readFile, readdir } from 'node:fs/promises';
+import { test } from 'node:test';
+import { ktheDiten } from './ktheje.js';
+import { gabimet } from './skema.js';
+
+const lexo = async (rruga) => JSON.parse(await readFile(new URL(`../data/${rruga}`, import.meta.url), 'utf8'));
+const skema = await lexo('skema.json');
+const shembulli = await lexo('shembuj/2026-12-18.json');
+
+const TITUJT = {
+  siguria: 'Punime të domosdoshme për sigurinë e sistemit',
+  investimi: 'Punime sipas projekteve investive',
+  pala_e_trete: 'Punime nga pala e tretë',
+};
+
+/** E shkruan një rekord ashtu si i shkruan njoftimet KEDS-i. */
+function siNjoftim(r, i) {
+  const [d] = r.daljet;
+  const orari = r.oraret.map((o) => `nga ora ${o.nga} deri në ${o.deri}`).join(' dhe ');
+  const stacioni = i % 2 ? r.stacioni.replace(/^TS (\S+) kV/, 'TS TS $1kV') : r.stacioni;
+  const koka = r.trafostacionet.length
+    ? [`Nga ${stacioni}`, `Në daljen ${d.tensioni} ${d.emri} do të ndërpritet: ${orari}`, ...r.trafostacionet.map((k) => `TS 10/0.4 kV ${k}-TS Emri`)]
+    : [`Nga ${stacioni} do të ndërpritet: ${orari}`, `Dalja ${d.tensioni} ${d.emri} me kod ${d.kodi}`];
+  return [...koka, `Vendet: ${r.vendet.join(', ')}`, `Arsyeja: ${r.arsyeja}`];
+}
+
+test('çdo shembull e kalon skemën', async () => {
+  for (const skedari of await readdir(new URL('../data/shembuj/', import.meta.url))) assert.deepEqual(gabimet(await lexo(`shembuj/${skedari}`), skema), [], skedari);
+});
+
+test('18 dhjetori: 22 dalje dhe 23 ndërprerje dalin njësoj si me dorë', () => {
+  const rajonet = Object.fromEntries(
+    Object.keys(shembulli.rajonet).map((rajoni) => {
+      let lloji;
+      const rreshtat = shembulli.nderprerjet
+        .filter((r) => r.rajoni === rajoni)
+        .flatMap((r, i) => [...(r.lloji === lloji ? [] : [TITUJT[(lloji = r.lloji)]]), ...siNjoftim(r, i)]);
+      const html = rreshtat.map((r) => `<p>${r.replace(/&/g, '&amp;').replace(/ë/g, '&euml;')}</p>`).join('\r\n\r\n');
+      return [rajoni, { gjendja: 'njoftim', lexuar: '2026-12-30T17:48:12.098Z', html }];
+    }),
+  );
+  const { dita, pritje } = ktheDiten('2026-12-18', rajonet, { miratuar: shembulli.nderprerjet.flatMap((r) => r.vendet) });
+  assert.equal(dita.nderprerjet.length, 23);
+  assert.equal(new Set(dita.nderprerjet.map((r) => r.daljet[0].kodi)).size, 22);
+  assert.deepEqual(dita, shembulli);
+  assert.deepEqual(pritje, []);
+});
+
+test('skema i ndal rekordet e prishura', () => {
+  for (const [emri, prish] of [
+    ['kod me 7 shifra', (r) => (r.daljet[0].kodi = '1510000')],
+    ['ora 25:00', (r) => (r.oraret[0].nga = '25:00')],
+    ['emër te trafostacioni', (r) => r.trafostacionet.push('15100007267-Emri')],
+    ['trafostacion te vendet', (r) => r.vendet.push('TS e KEDS-it')],
+    ['numër i gjatë te vendet', (r) => r.vendet.push('Alfa 9000000')],
+    ['vend dy herë', (r) => r.vendet.push(r.vendet[0])],
+    ['fushë e panjohur', (r) => (r.telefoni = '044')],
+    ['rajon i gabuar', (r) => (r.rajoni = 'Suharekë')],
+    ['pa arsye fare', (r) => delete r.arsyeja],
+    ['-pjese te krejt dalja', (r) => (r.id += '-pjese')],
+    ['lloj i panjohur', (r) => (r.lloji = 'tjetër')],
+  ]) {
+    const kopja = structuredClone(shembulli);
+    prish(kopja.nderprerjet[0]);
+    assert.notDeepEqual(gabimet(kopja, skema), [], emri);
+  }
+});
