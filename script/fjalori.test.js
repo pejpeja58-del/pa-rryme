@@ -51,6 +51,7 @@ test('pjesa pas fshatit mbetet, me një shkrim', () => {
   assert.equal(shkurt('Prizreni 1', ['Nasheci I', 'Nasheci II']), 'Nashec I, Nashec II | Prizren');
   // Lagjja e shkruar para fshatit e ruan emrin e vet.
   assert.equal(shkurt('Skenderaj', ['Lagjja Filani - Llaushë']), 'Lagjja Filani - Llaushë | Skenderaj');
+  assert.equal(shkurt('Skenderaj', ['Lagjja Filani-Turiqevcë']), 'Lagjja Filani - Turiçec | Skenderaj');
   // Dy fshatra pa presje mes tyre ndahen, kur janë në një komunë.
   assert.equal(shkurt('Prishtina 7', ['Graçanicë Preoc', 'Graçanicë Llapna sellë']), 'Graçanicë, Preoc, Llapllasellë | Graçanicë');
   assert.equal(shkurt('Skenderaj', ['Ozdrim-Vojnik (një pjesë)']), 'Ozdrim (një pjesë), Vajnikë (një pjesë) | Skenderaj');
@@ -88,10 +89,34 @@ test('pa asnjë fshat e tregon stacioni, kur mundet', () => {
   assert.deepEqual(lidh('Kllokoti', []).komunat, []);
 });
 
+test('pa asnjë fshat, lagjja e qytetit të stacionit e tregon komunën', () => {
+  for (const v of ['Kurila 2', 'Kurilla 3 (një pjesë)', 'Lagjja Ortakolli', 'Ortakoll IV', 'Qendra e qytetit', 'Dardania 2']) assert.deepEqual(lidh('Prizreni 1', [v, 'te ura']).komunat, ['Prizren'], v);
+  // Kur lagjja nuk është e atij qyteti, komuna mbetet bosh, edhe kur stacioni e furnizon edhe qytetin tjetër.
+  assert.deepEqual(lidh('Ferizaj 1', ['Kurila 2']).komunat, []);
+  assert.deepEqual(lidh('Vushtrria 2', ['Tavnik']).komunat, []);
+});
+
+test('lagjja e qytetit ka një emër, kur dihet komuna', () => {
+  const del = { 'një pjesë e Arbërisë': 'Arbëria (një pjesë)', 'Lagjja Arbëria - 3': 'Arbëria 3', Qendresa: 'Qëndresa', 'Lagjja Ulpiana': 'Ulpiana' };
+  for (const [shkrimi, emri] of Object.entries(del)) assert.equal(shkurt('Prishtina 3', [shkrimi]), `${emri} | Prishtinë`, shkrimi);
+  assert.equal(shkurt('Prizreni 1', ['Lagjja Ortakolli', 'Ortokolli', 'Ortakolli 2']), 'Ortakoll, Ortakoll 2 | Prizren');
+  // Në një qytet tjetër i njëjti shkrim nuk preket, dhe rruga me emrin e lagjes mbetet rrugë.
+  assert.equal(shkurt('Gjakova 2', ['Ortakolli 2']), 'Ortakolli 2 | Gjakovë');
+  assert.equal(shkurt('Prizreni 1', ['Rr. Bajram Curri']), 'Rr. Bajram Curri | Prizren');
+});
+
+test('kodi i daljes e tregon stacionin, kur njoftimi ia shkruan emrin gabim', () => {
+  const dalja = (kodi) => lidh('Prishtina 1', ['Rr. Filan Fisteku', 'Dardania'], [{ emri: 'Lugu', kodi, tensioni: '20 kV' }]).komunat;
+  assert.deepEqual(dalja('10012999'), ['Fushë Kosovë']);
+  assert.deepEqual(dalja('10000999'), ['Prishtinë']);
+});
+
 test('rrugët shkruhen njësoj', () => {
   const rruget = (...v) => lidh('Ferizaj 1', v).vendet;
   assert.deepEqual(rruget('rr.Skenderbeu', 'Skënderbeu', 'RR. SKËNDERBEU', 'rrugën Skënderbeu'), ['Rr. Skënderbeu']);
   assert.deepEqual(rruget('Nëna Terezë', 'N. Tereza', 'Ismajl Qemajli'), ['Rr. Nënë Tereza', 'Rr. Ismail Qemali']);
+  assert.deepEqual(rruget('Rr. .Filan Fisteku', 'L. Pejës', 'Rr. Lidhja E Pejes'), ['Rr. Filan Fisteku', 'Rr. Lidhja e Pejës']);
+  assert.deepEqual(rruget('Rr. Rruga Filan Fisteku', 'rr. Lagjja Filani', 'Rr. Magj. Alfa-Beta (një pjesë)', 'Rr. Sheshi i Alfës'), ['Rr. Filan Fisteku', 'Lagjja Filani', 'Magj. Alfa-Beta (një pjesë)', 'Sheshi i Alfës']);
   assert.deepEqual(rruget('një pjesë e rrugës Filan Fisteku', 'e Prishtinës', 'Rruga e Dëshmorëve', 'Rruga A'), ['Rr. Filan Fisteku (një pjesë)', 'Rr. e Prishtinës', 'Rruga e Dëshmorëve', 'Rruga A']);
   assert.deepEqual(rruget('Rr.487 Filan Fisteku', '4 Filan Fisteku', 'Filan Fisteku'), ['Rr. Filan Fisteku']);
   assert.deepEqual(rruget('28 Nëntori', 'Rr. 500 28 Nëntori', '12 Qershori', '4 Llullat'), ['Rr. 28 Nëntori', '12 Qershori', '4 Llullat']);
@@ -115,8 +140,8 @@ test('njeriu nuk bëhet fshat', () => {
 });
 
 test('emri që fjalori nuk e njeh pastrohet, por nuk ndërron', () => {
-  const { vendet } = lidh('Palaj', ['KUVENDI I GAMËS', 'EULEX', 'F. e Letrës', 'te ura', 'Te Ura', 'Fsh. Alfava', 'Alfavë', 'Betasi I', 'Betasi 1', 'Betasi II']);
-  assert.deepEqual(vendet, ['Kuvendi i Gamës', 'EULEX', 'F. e Letrës', 'Te ura', 'Alfavë', 'Betasi I', 'Betasi II']);
+  const { vendet } = lidh('Palaj', ['KUVENDI I GAMËS', 'EULEX', 'F. e Letrës', 'te ura', 'Te Ura', 'Fsh. Alfava', 'Alfavë', 'Betasi I', 'Betasi 1', 'Betasi II', 'Kodra E Gamës']);
+  assert.deepEqual(vendet, ['Kuvendi i Gamës', 'EULEX', 'F. e Letrës', 'Te ura', 'Alfavë', 'Betasi I', 'Betasi II', 'Kodra e Gamës']);
 });
 
 test('rezultati nuk ndryshon kur kalon dy herë', () => {

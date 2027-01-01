@@ -73,7 +73,7 @@ Komanda i merr njoftimet e ruajtura dhe i kthen në rekorde sipas [modelit](../d
 - **Oraret:** kur daljet e një blloku kanë orare të ndryshme, secili orar bëhet rekord më vete.
 - **Kodi që mungon** nxirret nga trafostacionet, me shënimin `kod_nga_trafostacioni`.
 - **Emrat dhe komunat** vijnë nga [fjalori](../data/README.md#vendet-dhe-komunat). Shkrimi i ri i të njëjtit vend nuk llogaritet si ndryshim i njoftimit.
-- **Vendet:** hiqen numrat e rrugëve e të shtëpive, trafostacionet dhe bizneset. „Rr. Sali Nivica“ kalon vetë. Emri pa „Rr.“ kalon vetëm kur del diku tjetër si rrugë në të njëjtin rajon, ose kur e ka miratuar dikush. Fshati i fjalorit, si „Babaj Bokës“, kalon vetë.
+- **Vendet:** hiqen numrat e rrugëve e të shtëpive, trafostacionet dhe bizneset. „Rr. Sali Nivica“ kalon vetë. Emri pa „Rr.“ kalon vetëm kur del diku tjetër si rrugë në të njëjtin rajon, kur është te fjalori, ose kur e ka miratuar dikush. Fshati i fjalorit, si „Babaj Bokës“, kalon vetë. Emri me inicial, si „F. Fisteku“, kalon vetëm te lista e rrugëve, ose kur është shkurtesë që e njeh fjalori, si „N. Tereza“.
 - **Numrat e gjatë** që nuk janë kode të rrjetit hiqen kudo, sepse mund të jenë telefona ose shifra konsumatori.
 - **Vendimet** për emrat dhe për çka u ndal ruhen te `vendimet.json` e arkivit, jo këtu. Listat e fshatrave dhe të rrugëve janë te `fjalori.json`, po ashtu te arkivi.
 
@@ -85,7 +85,7 @@ Ditët e vjetra kthehen prapë çdo herë. Kështu një emër i miratuar sot hyn
 
 Te njoftimet e vitit 2026 u ndalën 13 gjëra. Gjashtë u zgjidhën duke e ndrequr skriptin, dhe kështu u gjetën katër ndërprerje që mungonin, tri prej tyre të shkruara vetëm në anglisht. Shtatë të tjerat i shikoi dikush: një emër vendi u ndreq, dy rekorde hynë pa orar, kurse katër herë njoftimi ishte bosh, i papërfunduar ose me kod të gabuar.
 
-Viti 2026 tani ka 3.520 ndërprerje dhe asnjë rekord në kontroll. Rreth 1.690 emra që fjalori nuk i njeh presin ende dikë t'i shohë.
+Viti 2026 tani ka 3.520 ndërprerje dhe asnjë rekord në kontroll. Rreth 1.680 emra që fjalori nuk i njeh presin ende dikë t'i shohë.
 
 Kur gabimi është te vetë njoftimi, vendimi shkruhet te `vendimet.json`, nën `shqyrtuar`. Çelësi kopjohet nga `dyshimta/`:
 

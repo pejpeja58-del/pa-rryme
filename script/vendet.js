@@ -1,13 +1,13 @@
 // I ndan vendet nga gjithçka tjetër te lista "Vendet:". Skripti nuk e dallon vetë emrin e një rruge nga emri
 // i një njeriu, prandaj publikohet vetëm ajo që është qartë vend ose që e ka miratuar dikush.
 
-import { eshteVend } from './fjalori.js';
+import { eshteVend, njihet } from './fjalori.js';
 
-const MUAJT = 'janar|shkurt|mars|prill|maj|qershor|korrik|gusht|shtator|tetor|n[eë]ntor|dhjetor';
+const MUAJT = 'janar|shkurt|mars|prill|maj|qershor|korrik|gusht|shtator|tetor|n[eë]n[td]or|dhjetor';
 const DATE = new RegExp(`^\\d{1,2}\\.?\\s*(?:${MUAJT})`, 'i');
-const GRUPI = /^\W*(?:(?:si )?dhe\s+)?(fshatrat?|rrug[eë]t?|lagjet?|afarist[eë]|bizneset)\s*:?\s+(?=\S)/i;
+const GRUPI = /^\W*(?:(?:si )?dhe\s+)?(fshatrat?|rrug[eë]t?|lagjet?(?!\s+e\s+re\b)|afarist[eë]|bizneset)\s*(:?)\s+(?=\S)/i;
 const RRUGA = /^(?:rr\b|rrug[aeë]|bulevardi|blv\b|bul\.|sheshi\b|magj|autostrad)/i;
-const VEND = /^(?:f\.?\s?sh\b|fshati\w*|qyteti\w*|lagj|l\.\s|mahall|m[eë]hall|zona\b|kodra\b|qendra\b|te\s+(?:xhami|shkoll|ur[ae]|vorre|varre|zabel|kish|komun|spital|livadh|lumi))/i;
+const VEND = /^(?:f\.?\s?sh\b|fshati\w*|qyteti\w*|lagj|l\.\s?e\s|mahall|m[eë]hall|zona\b|kodra\b|qendra\b|te\s+(?:xhami|shkoll|ur[ae]|vorre|varre|zabel|kish|komun|spital|livadh|lumi))/i;
 const SHOQERI = /\b(?:sh\.?\s?p\.?\s?k|n\.?\s?t\.?\s?p|n\.?\s?sh\.?\s?t?|n\.?\s?p\.?\s?t|d\.?o\.?o|l\.?l\.?c|sh\.?a)\b/i;
 const FIRME_E_SHKURTER = /\b(?:com|co|[ck]omm?er[csç]\w*|[ck]ompan\w*|transport|trade|gro?up\w*|ets|stars|graf|bnt)\b/i;
 const NDERTUES = /\b(?:constr|konstr|group|grup|trade|company|plaza)/i;
@@ -30,12 +30,15 @@ const KODI_I_NDERTESES = /[\s,(–-]+(?:[A-Z]{1,2}[.-]?\d+[A-Za-z]?|[A-Z\d]{1,2}
 const MAGJISTRALE = /magj|autostr/i;
 const MBETJE = /^(?:(?:nj[eë] )?pjes[eë]\s+(?:e|t[eë])\s+(?:rr|fsh|rrug\w*|fshat\w*)|rr|fsh|rrug[aeë]\w?|fshat\w*|lagj\w{0,2}|e re|nj[eë] pjes[eë]|dhe|si|nga|n[eë]|prof|dr)$/i;
 // "Filan (një pjesë)", "Filan- një pjesë" dhe "një pjesë e rr. Filan": pjesa nuk e ndërron emrin e vendit.
-const PJESE_NE_FUND = /(?:\s*[-–,]?\s*\b(?:nga|n[eë]))?\s*[-–,]?\s*\(?\s*(?:nj[eë] pjes[eë]|pjes[eë]risht)\s*\)?$/i;
+const PJESE_NE_FUND = /(?:\s*[-–,]?\s*\b(?:nga|n[eë]))?\s*[-–,]?\s*\(?\s*(?:nj[eë]\s?pjes[eë]|pjes[eë]risht)\s*\)?$/i;
 const PJESE_NE_FILLIM = /^(?:(?:nj[eë] )?pjes[eë]\s+(?:e|t[eë])|p[eë]rgjat[eë]|e(?=\s+rr))\s+(?=\S)/i;
 // Ndërtesat publike njihen nga fjala e parë, prandaj nuk ngatërrohen me emra njerëzish.
 const PUBLIKE = /^(?:(?:ish[\s-]*)?(?:fakultet|universitet|ministri|kuvendi|komuna|ambasad|institut|bibliotek|stadium|stadion|gjimnaz|shkoll[ae]|xhami|kish[ae]|teqe|burgu?|spital|ambulanc|qkmf|qmf|policia|stacioni|aeroport|parku|sheshi|varrezat|vorret|k?fori?\b|fsk\b|tmk\b|unmik|osbe|dogana|posta\b|muzeu|teatri|kazerm|shtëpia e (?:shëndetit|kulturës|pleqve))|4 llullat|katër llullat)/i;
-const PIKA = /^(?:shkoll\w*|xhami\w*|kish\w*|kull[ae]?\w{0,2}|ur[ae]\w{0,2}|vorret|varrezat|hyrje|qend[eë]r|policia|ambulanc\w*|pompat?|miniera|stacioni|tregu|bazeni|livadhet|lumi|periferi|magjistralja|udhëkryqi)$/i;
-const LIDHEZE = /\b(?:i|e|të|te|se|së|në|ne|dhe|a|afër|mbi|prapa|ndërmjet)\b/i;
+const PIKA = /^(?:shkoll\w*|xhami\w*|kish\w*|kull[ae]?\w{0,2}|ur[ae]\w{0,2}|vorret|varrezat|hyrje|qend[eë]r|policia|ambulanc\w*|pompat?|miniera|stacioni|tregu|bazeni|livadhet|lumi|periferi|magjistralja|udhëkryqi|n[eë]nkalim\w*)$/i;
+// "Kodra e Madhe" dhe "Kroji I Bardhë" e kanë nyjën në mes. Te "A. Filani" dhe "Filan A Fisteku" shkronja është inicial.
+const LIDHEZE = /(?<![\p{L}\d])(?:[iea]|[Tt]e|TE|[Ss]e|[Nn]e|[Dd]he|DHE|[Aa]fër|[Mm]bi|[Pp]rapa|[Nn]dërmjet|[IE](?=\s+(?:[Rr][Ii]|\p{L}*[^iauojIAUOJ\P{L}])(?!\p{L})))(?![\p{L}\d.])/u;
+// "B. Filani" dhe "M.Filani" mund të jenë njerëz.
+const INICIALI = /^(?:\p{L}{1,2}\.\s*)+\p{L}{3,}/u;
 
 const pastro = (t) => t.replace(/(?<=[a-zçë]{2})(?=[A-ZÇË][a-zçë]{2})/g, ' ').replace(/\s+/g, ' ').replace(/^[\s.,;:–-]+|[\s.,;:–-]+$/g, '').trim();
 export const celesi = (v) => pastro(v).toLowerCase();
@@ -52,7 +55,7 @@ export function paNumra(hyrja) {
     }
   }
   const pjese = PJESE_NE_FUND.test(v) ? ' (një pjesë)' : '';
-  v = v.replace(PJESE_NE_FUND, '').replace(/[\s,–-]*(?:\bdisa\s+|\b\d+\s*)?konsumator.*$/i, '');
+  v = v.replace(PJESE_NE_FUND, '').replace(/(?:\s+dhe\b)?[\s,–-]*(?:\bdisa\s+|\b\d+\s*)?konsumator.*$/i, '');
   if (!MAGJISTRALE.test(v)) v = pastro(v.replace(NJESIA, '').replace(KODI_I_NDERTESES, '')) || v;
   v = pastro(v.replace(/\s*\([^)]*$/, ''));
   const fund = /^(.*\D)[\s/]+(\d{1,4})\s*[A-Za-z]?(?:\/\w+)?$/.exec(v);
@@ -71,13 +74,28 @@ function ndajDhe(p) {
 // "Dardania 1, 2 dhe 3" janë tri lagje.
 const NUMERIMI = /(?<=^|[,;.]\s*|\bdhe\s+)([A-ZÇË][\wçëÇË]+(?: [A-ZÇË][\wçëÇË]+)?)[\s-]*((?:[1-9]\s*,\s*)*[1-9]\s*(?:dhe|,)\s*[1-9])(?=\s*(?:[,;]|\.(?!\s?[Rr]r)|$|dhe\b))/g;
 
+/** Kllapa që mbyllet pa u hapur do ta bënte krejt listën një emër të vetëm, sepse brenda kllapave presja nuk ndan. */
+function paKllapaTeTeperta(teksti) {
+  let hapur = 0;
+  return teksti.replace(/[()]/g, (k) => {
+    if (k === ')' && !hapur) return '';
+    hapur += k === '(' ? 1 : -1;
+    return k;
+  });
+}
+
 /** Hyrjet e listës me grupin e tyre ("rrugët", "fshatrat"), të ndara me presje jashtë kllapave. */
 function hyrjet(teksti) {
   const out = [];
   let grupi = null;
   // pika ndan vetëm pas një fjale të plotë, jo pas "rr." ose "Magj."
-  const pjeset = teksti
+  const pjeset = paKllapaTeTeperta(teksti)
     .replace(/\.\s*Arsyeja\b.*$/s, '')
+    .replace(/\bobj\.\s*(?=e\s+reja\b)/gi, 'objektet ')
+    .replace(/\bM\.\s?Admin\.\s?Publike\b/gi, 'Ministria e Administratës Publike')
+    .replace(/\bSh\.\s?Sh[eë]ndetit\b/gi, 'Shtëpia e Shëndetit')
+    // "Alfa dhe disa konsumatorë komercialë të fshatit Beta": mbetet vetëm Alfa
+    .replace(/(?:\s+dhe\s+(?:disa\s+)?|[\s–-]+dalje që përfshin\s+)konsumator\S*\s+(?:komercial|buxhet|afarist)[^\s,;]*(?:\s+t[eë]\s+(?:fshatit\s+\p{Lu}\p{L}+|k[eë]saj\s+dalj[^,;]*))?/giu, '')
     // "3 konsumatorë komercialë në rrugën Filan Fisteku": mbetet vetëm rruga
     .replace(/(?:\p{L}+\s*\(\s*\d+\s*\)\s+|\b\d+\s+|\bdisa\s+)?\bkonsumator\S*(?:\s+(?:komercial|buxhet|afarist)\S*)?(?:\s+pjes[eë]risht)?\s+n[eë]\s+(?=rr|fshat|\p{Lu})/giu, '')
     .replace(/\b(rrug[eë]t|fshatrat|lagjet)\s*:?\s*\(\s*([^()]*)\)/gi, '$1: $2')
@@ -88,7 +106,8 @@ function hyrjet(teksti) {
   for (let p of pjeset) {
     let m;
     while ((m = GRUPI.exec(p))) {
-      grupi = m[1].toLowerCase().slice(0, 3);
+      // "Bizneset:" nis një listë firmash, kurse "bizneset përgjatë rrugës Alfa-Beta" tregon vendin.
+      grupi = m[2] || !/^(?:afa|biz)/i.test(m[1]) ? m[1].toLowerCase().slice(0, 3) : null;
       p = p.slice(m[0].length);
     }
     if (pastro(p)) out.push({ papunuar: pastro(p), grupi });
@@ -115,6 +134,7 @@ const iQarte = (hyrja, rruge) => {
   // "Hajvali Shkolla", "Stublla-Kisha": fshati dhe një pikë e tij
   const [, , pika] = /^([A-ZÇË][a-zçë]+)\s*[-–]?\s*([A-ZÇË][a-zçë]+)$/.exec(v) ?? [];
   if (pika && PIKA.test(pika)) return true;
+  if (INICIALI.test(v)) return false; // shkurtesat e fshatrave, si "D. Dubnica", janë te fjalori
   if (!/\s/.test(v)) return NJE_FJALE.test(v);
   return !dyEmra(v) && (v !== paFund || LIDHEZE.test(v) || /^[\wçëÇË]+\s*-?\s*(?:\d{1,2}|[IVX]+)$/.test(v));
 };
@@ -170,6 +190,12 @@ function derTeFshati(v, fshatrat) {
   return LAGJE.test(m[2]) || fshatrat.has(celesiIFshatit(m[2])) ? v : m[1];
 }
 
+/** "Mati 1 Filani" është një ndërtesë te Mati 1. */
+function derTeLagjja(v) {
+  const [lagjja] = /^\p{Lu}\p{Ll}+\s+(?:\d{1,2}|[IVX]+)(?=\s)/u.exec(v) ?? [];
+  return lagjja && eshteVend(lagjja) ? lagjja : null;
+}
+
 /**
  * `vendimet` mbahen te arkivi privat, sepse përmbajnë edhe emra që nuk publikohen:
  *   rruget    Set me emrat e rrugëve të rajonit
@@ -196,8 +222,10 @@ export function ndajVendet(rreshtat, { rruget = new Set(), miratuar = new Set(),
     rruge ||= grupi === 'rru' || RRUGA.test(v.replace(PJESE_NE_FILLIM, ''));
     if (!miratuar.has(celesi(v)) && !VEND.test(v)) v = derTeRruga(v, rruge ? njohura : rruget);
     // "Babaj Bokës" duket si emër e mbiemër, por fjalori e di që është fshat.
-    if (miratuar.has(celesi(v)) || (!privat && (rruget.has(celesiIRruges(v)) || eshteVend(v) || iQarte(v, rruge)))) vendet.push(v);
-    else if (!privat && !rruge && derTeFshati(v, fshatrat)) vendet.push(derTeFshati(v, fshatrat));
+    // Te lista e firmave vlen vetëm ajo që është shprehimisht rrugë, lagje a fshat.
+    const qarte = (rruge || VEND.test(v) || PUBLIKE.test(v) || !/^(?:afa|biz)/.test(grupi ?? '')) && iQarte(v, rruge);
+    if (miratuar.has(celesi(v)) || (!privat && (rruget.has(celesiIRruges(v)) || njihet(v) || qarte))) vendet.push(v);
+    else if (!privat && !rruge && (derTeLagjja(v) || derTeFshati(v, fshatrat))) vendet.push(derTeLagjja(v) || derTeFshati(v, fshatrat));
     else pritje.push(v);
   }
   return { vendet: [...new Set(vendet)], pritje: [...new Set(pritje)] };
@@ -209,7 +237,8 @@ const FJALE_TEKNIKE = new Set(
   preventive intervenim pastrim pastrimi pjesa montimi demontimi dislokimi vendosja përforcimi zgjidhjes zgjidhjen teknike teknik pëlqimit pelqimit pëlqimin pëlqimi elektroenergjetik elektro energjetik
   energjetike magjistralen hyrje hyrjes dalje leje transformatorit transformatorët toroidal matës pranimeve pranimit stabilimentin stabilimenti sistemi sistem dalja daljen drejtimi degzimi degëzimi
   grupit komuna komunës radio hotel petrol petroll petrolli petrolit petroli grand store holding group invest company shpk xhamia xhamija kulla mulliri pompa pompat banesat varrezat mbrapa kampi
-  kampin dogana doganor terminali miniera kompleksi banesor fshati fshatrat shtëpia bizneset ndërtesa ujësjellësi ndarës ndars linjor sportive normale normalja radial urgjente sociale sigurimi`.split(/\s+/),
+  kampin dogana doganor terminali miniera kompleksi banesor fshati fshatrat shtëpia bizneset ndërtesa ujësjellësi ndarës ndars linjor sportive normale normalja radial urgjente sociale sigurimi
+  rruga blloku lamela banka tip bukës baterive radiatorëve popullit drenicës`.split(/\s+/),
 );
 
 // Lejohen vetëm kodet e rrjetit: 8 shifra për daljen, 11 për trafostacionin. Çdo numër tjetër i gjatë
@@ -220,23 +249,43 @@ const kodRrjeti = (n) => /^[1-9](?:\d{7}|\d{10})$|^(?:220|110|35|20|10)(?:\/(?:1
 
 export const paShifra = (teksti) => teksti.replace(SHIFRA_KONSUMATORI, '[…]').replace(NUMER_I_GJATE, (n) => (kodRrjeti(n.trim()) ? n : '[…]'));
 
+// Pas klientit a pronarit vjen njeri, edhe kur emri ka fjalë me shkronjë të vogël: "për klientin Filan mbi Fisteku sipas PEE".
+const LIDHJE = String.raw`(?:me|n[eë]|sipas|nga|t[eë]|p[eë]r|dhe|si|q[eë]|dt|dat[eë]n?|prej|pa|i|e)(?![\p{L}])`;
+const PAS_KLIENTIT = new RegExp(String.raw`(?<=(?<!\p{L})(?:klient|pronar)\p{L}*\s+)(?!${LIDHJE})\p{L}.*?(?=\s+${LIDHJE}|\s*[,;:()\d–]|[\s.]*$)`, 'giu');
+// "M. Filani", "Filan M. Fisteku" dhe "MFilani". Te "T.M. Eliminimi" shkronjat janë shkurtesë e rrjetit, jo inicial.
+const ME_INICIAL = /(?<![\p{L}\d]|\p{L}\.\s?)(\p{Lu}\p{Ll}{2,}\s+)?(?:(\p{Lu}\p{Ll}?)\.\s?|(\p{Lu})(?=\p{Lu}\p{Ll}{3}))(\p{Lu}\p{Ll}{2,})(?!\p{L}|\.\p{L})/gu;
+// "Filan F", por jo "Filani I"
+const ME_BISHT = /(?<![\p{L}\d])(\p{Lu}\p{Ll}{2,})\s+(?![IVX])\p{Lu}(?:\.(?!\s?\p{Lu}))?(?![\p{L}\d.&])/gu;
+
 /**
  * Te emri i daljes dhe te arsyeja, emrat e mundshëm të njerëzve mbulohen me "[…]" derisa t'i miratojë dikush.
  */
 export function mbuloEmrat(teksti, { rruget = new Set(), miratuar = new Set() } = {}) {
   const pritje = [];
   if (!teksti) return { teksti, pritje };
-  const fjala = String.raw`[A-ZÇË][a-zA-ZçëÇË]+\.?`;
-  const i_pastruar = paShifra(teksti).replace(new RegExp(String.raw`(?<![\wçëÇË])${fjala}(?:\s+${fjala})+`, 'g'), (vargu) => {
-    const fjalet = vargu.split(/\s+/);
-    const teknike = (f) => f.length < 3 || FJALE_TEKNIKE.has(f.toLowerCase().replace(/\.$/, '')) || /^[IVX]+$/.test(f);
-    const a = fjalet.findIndex((f) => !teknike(f));
-    const b = fjalet.findLastIndex((f) => !teknike(f));
-    if (b <= a) return vargu;
-    const emri = fjalet.slice(a, b + 1).join(' ');
-    if (rruget.has(celesiIFjalorit(emri)) || miratuar.has(celesi(emri)) || eshteVend(emri)) return vargu;
+  const mbulo = (emri) => {
     pritje.push(emri);
-    return [...fjalet.slice(0, a), '[…]', ...fjalet.slice(b + 1)].join(' ');
-  });
+    return '[…]';
+  };
+  const teknike = (f) => f.length < 3 || FJALE_TEKNIKE.has(f.toLowerCase().replace(/\.$/, '')) || /^[IVX]+$/.test(f);
+  const njihet = (emri) => rruget.has(celesiIFjalorit(emri)) || miratuar.has(celesi(emri)) || eshteVend(emri);
+  // "Sh. Filani" njihet kur njihet "Shaban Filani".
+  const njihetInicialja = (shkronja, mbiemri) => [...rruget, ...miratuar].map(celesiIFjalorit).some((x) => x.startsWith(celesiIFjalorit(shkronja)) && x.endsWith(` ${celesiIFjalorit(mbiemri)}`));
+  const fjala = String.raw`[A-ZÇË][a-zA-ZçëÇË]+\.?`;
+  const i_pastruar = paShifra(teksti)
+    .replace(PAS_KLIENTIT, (emri) => (emri.split(/\s+/).every(teknike) ? emri : mbulo(emri)))
+    .replace(new RegExp(String.raw`(?<![\wçëÇË])${fjala}(?:\s+${fjala})+`, 'g'), (vargu) => {
+      const fjalet = vargu.split(/\s+/);
+      const a = fjalet.findIndex((f) => !teknike(f));
+      const b = fjalet.findLastIndex((f) => !teknike(f));
+      if (b <= a) return vargu;
+      const emri = fjalet.slice(a, b + 1).join(' ');
+      return njihet(emri) ? vargu : [...fjalet.slice(0, a), mbulo(emri), ...fjalet.slice(b + 1)].join(' ');
+    })
+    .replace(ME_INICIAL, (krejt, para = '', shkronja, ngjitur, mbiemri) => {
+      if (teknike(mbiemri) || njihetInicialja(shkronja ?? ngjitur, mbiemri)) return krejt;
+      return teknike(para.trim()) ? para + mbulo(krejt.slice(para.length)) : mbulo(krejt);
+    })
+    .replace(ME_BISHT, (krejt, emri) => (teknike(emri) || eshteVend(emri) ? krejt : mbulo(krejt)));
   return { teksti: i_pastruar, pritje };
 }

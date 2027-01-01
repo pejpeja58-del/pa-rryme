@@ -52,6 +52,11 @@ test('"Vendet" dhe "Arsyeja" të ngjitura me fjalën para tyre', () => {
   assert.deepEqual(b.rreshtat, A);
 });
 
+test('"vendet" me shkronjë të vogël është po ajo listë', () => {
+  const [b] = ndaj(html(TITULLI, A[0], A[1], 'vendet: Fshati A, Fshati B', 'arsyeja: Testimi i mbrojtjes'));
+  assert.deepEqual(b.rreshtat, A);
+});
+
 test('lista e trafostacioneve nuk hap blloqe të reja', () => {
   const lista = ['Nga TS 35/10kV Gama', 'Në daljen 10 kV J03 Lugu do të ndërpritet: nga ora 10:30 deri në 11:30', '1. TS 10/0.4 kV 11112222001-TS Një', 'NS 10/04[kV] Dy (kodi: 11112222002)', 'TS 20/0.4 kV Tre'];
   assert.deepEqual(shkurt(ndaj(html(TITULLI, ...lista, ...A.slice(2)))), [['siguria', 7]]);

@@ -22,6 +22,7 @@ const STACIONI_BRENDA = new RegExp(
   'g',
 );
 const PJESET = /(?=Vend(?:et|i|e)\b[^:,.]{0,14}:)|(?=Arsy\w*\s*:)/g;
+const ME_TE_VOGEL = /^(?:vend(?=(?:et|i|e)\b[^:,.]{0,14}:)|arsy(?=\w*\s*:))/;
 
 /** HTML-ja si rreshta teksti. "Vendet:", "Arsyeja:" dhe "Nga TS" nisin gjithmonë rresht të ri. */
 export function rreshtat(html) {
@@ -34,7 +35,7 @@ export function rreshtat(html) {
     .split('\n')
     .flatMap((r) => r.split(PJESET))
     .flatMap((r) => (/^\s*Arsy\w*\s*:?\s*\S/.test(r) || !/^\s*Arsy/.test(r) ? r.replace(STACIONI_BRENDA, '\n$&').split('\n') : [r]))
-    .map((r) => r.replace(/\s+/g, ' ').trim())
+    .map((r) => r.replace(/\s+/g, ' ').trim().replace(ME_TE_VOGEL, (x) => x[0].toUpperCase() + x.slice(1)))
     .filter(Boolean);
 }
 

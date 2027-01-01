@@ -1,5 +1,6 @@
 // I jep çdo vendi një emër të vetëm dhe e gjen komunën. Vendet janë te data/vendet.json, kurse rrugët dhe lagjet që i
-// kanë shumë qytete te data/rruget.json. Cilat komuna i furnizon secili stacion, e thotë data/stacionet.json.
+// kanë shumë qytete te data/rruget.json. Cilat komuna i furnizon secili stacion, e thotë data/stacionet.json. Te
+// data/lagjet.json janë lagjet që komunën ua tregon vetëm qyteti i stacionit, si "Kurila 2".
 
 import { readFileSync } from 'node:fs';
 import { celesi, celesiIVendit } from '../site/kerkimi.js';
@@ -17,8 +18,11 @@ const EMER_NJERIU = /^(?:Arban[aë]?|Artan[aë]?|Bardhi?|Bes[aë]|Burim|Drenusha
 const celesiIStacionit = (s) =>
   celesiIVendit(s.replace(/^.*kV\]?\s*/i, '').replace(/^(?:TS\s+)?(?:shp[eë]rndar[eë]s\s*[-–]?\s*)?/i, '').replace(/\(.*?\)/g, ' ').trim());
 
-/** `vendet`: { komuna: { emri: [shkrime të tjera] } }, `rruget`: { emri: [...] }, `stacionet`: { emri: { qyteti?, tjera? } }. */
-export function ndertoFjalorin(vendet, rruget = {}, stacionet = {}) {
+/**
+ * `vendet` dhe `lagjet`: { komuna: { emri: [shkrime të tjera] } }, `rruget`: { emri: [...] }, `stacionet`: { emri: { qyteti?,
+ * tjera?, kodi? } }. `kodi` janë shifrat e para të daljeve të stacionit, kur njoftimet ndonjëherë ia shkruajnë emrin gabim.
+ */
+export function ndertoFjalorin(vendet, rruget = {}, stacionet = {}, lagjet = {}) {
   const teVendet = new Map();
   for (const [komuna, lista] of Object.entries(vendet)) {
     for (const [emri, tjera] of Object.entries(lista)) {
@@ -26,15 +30,18 @@ export function ndertoFjalorin(vendet, rruget = {}, stacionet = {}) {
     }
   }
   const teRruget = Object.entries(rruget).flatMap(([emri, tjera]) => [emri.replace(/^Rr\. /, ''), ...tjera].map((s) => [celesiIVendit(s), emri]));
-  const teStacionet = Object.entries(stacionet).map(([emri, { qyteti, tjera = [] }]) => [celesiIStacionit(emri), { qyteti, komunat: [qyteti, ...tjera].filter(Boolean) }]);
-  return { vendet: teVendet, rruget: new Map(teRruget), stacionet: new Map(teStacionet) };
+  const teStacionet = Object.entries(stacionet).map(([emri, { qyteti, tjera = [], kodi }]) => [celesiIStacionit(emri), { qyteti, komunat: [qyteti, ...tjera].filter(Boolean), kodi }]);
+  const teLagjet = Object.entries(lagjet).map(([komuna, lista]) => [komuna, new Map(Object.entries(lista).flatMap(([emri, tjera]) => [emri, ...tjera].map((x) => [celesiIVendit(x), emri])))]);
+  return { vendet: teVendet, rruget: new Map(teRruget), stacionet: new Map(teStacionet), lagjet: new Map(teLagjet) };
 }
 
 const lexo = (emri) => JSON.parse(readFileSync(new URL(`../data/${emri}.json`, import.meta.url), 'utf8'));
-export const FJALORI = ndertoFjalorin(lexo('vendet'), lexo('rruget'), lexo('stacionet'));
+export const FJALORI = ndertoFjalorin(lexo('vendet'), lexo('rruget'), lexo('stacionet'), lexo('lagjet'));
 
 /** Stacioni, edhe kur pas emrit ka diçka tjetër: "Ferizaj 1 Bibaj". */
-function stacioni(emri, { stacionet }) {
+function stacioni(emri, daljet, { stacionet }) {
+  const sipasKodit = [...stacionet.values()].find((s) => s.kodi && daljet.some((d) => d.kodi?.startsWith(s.kodi)));
+  if (sipasKodit) return sipasKodit;
   const fjalet = celesiIStacionit(emri ?? '').split(' ');
   for (let n = fjalet.length; n; n--) {
     const s = stacionet.get(fjalet.slice(0, n).join(' '));
@@ -74,7 +81,8 @@ function kandidatet(v, { vendet, rruget }, lejuar) {
       if (gjetur.length) return gjetur;
     }
   };
-  const neFund = ME_RRUGE.test(emri) ? undefined : gjej(/[-–]\s*([^-–]+)$/.exec(emri)?.[1] ?? '')?.map(({ komuna }) => ({ emri: shkruajBukur(emri), komuna }));
+  const [para, pas] = emri.split(/\s*[-–]\s*(?=[^-–]+$)/);
+  const neFund = ME_RRUGE.test(emri) ? undefined : gjej(pas ?? '')?.map((k) => ({ emri: `${shkruajBukur(para)} - ${k.emri}`, komuna: k.komuna }));
   if (neFund && /^(?:lagj|te\s)/i.test(emri)) return neFund;
   // "Lagjja Berisha" mban emrin e një familjeje, jo të fshatit Berishë, prandaj te lagjja emri duhet të jetë i plotë.
   const lagje = /^lagj/i.test(emri);
@@ -97,14 +105,16 @@ const meNjePjese = (v) => (PJESE_PAS.test(v) || PJESE_PARA.test(v) ? ' (një pje
 function shkruajBukur(v) {
   let e = v.replace(/^f\.?\s?sh(?:[.:]\s*|\s+)+/iu, '').replace(/^(?:[Ll][Aa][Gg][Jj](?!et)\p{L}{0,4}[.:]?|L\.(?=\s?e\s))\s*(?=[\p{Lu}\d"“]|e\s)/u, 'Lagjja ');
   if (/\p{Lu}{6}/u.test(e) && !/\p{Ll}{2}/u.test(e.replace(PJESE_PAS, ''))) e = e.toLowerCase().replace(/(?<![\p{L}\d(])\p{L}(?=\p{L}{2})/gu, (c) => c.toUpperCase());
+  e = e.replace(/(?<=\p{Ll}\s)[EI](?=\s\p{L}{2})/gu, (nyja) => nyja.toLowerCase()); // "Kodra E Madhe"
   return e.charAt(0).toUpperCase() + e.slice(1);
 }
 
 const E_QYTETIT = /^e\s+\p{Lu}[^ ]+(?:s[eë]?|t)$/iu; // "e Prishtinës" është rrugë
 
 /** Rruga me një shkrim: "rr.Skenderbeu", "Skënderbeu" dhe "një pjesë e rrugës Skënderbeu" bëhen "Rr. Skënderbeu", pa e humbur pjesën. */
-function rruga(v, { rruget }) {
-  const [, rr, krejt] = /^(rr(?:[.:]\s*|\s+)|rrug(?:a|[eë][sn]|[eë]ve\s*[-–:]?)\s+(?=\p{L}{2}|\d))?(.*)$/isu.exec(v.replace(PJESE_PAS, '').replace(PJESE_PARA, ''));
+function rruga(shkrimi, { rruget }) {
+  const v = shkrimi.replace(/^rr[.:\s]+(?=(?:rrug|magj|lagj|sheshi|bulevard|af[eë]r))/iu, ''); // "Rr. Rruga Tirana", "Rr. Lagjja e Re"
+  const [, rr, krejt] = /^(rr[.:\s]+|rrug(?:a|[eë][sn]|[eë]ve\s*[-–:]?)\s+(?=\p{L}{2}|\d))?(.*)$/isu.exec(v.replace(PJESE_PAS, '').replace(PJESE_PARA, ''));
   if (rr && /^e\s/i.test(krejt) && !/^rr[.:\s]/i.test(rr)) return shkruajBukur(v); // "Rruga e Dëshmorëve"
   // "487 Filan Fisteku" është rruga me numrin e saj te komuna, kurse "28 Nëntori" është emër.
   const emri = krejt.replace(/^\d{1,3}\.?\s+(?=\p{Lu}\p{L}+\.?\s+\p{Lu}\p{L})/u, '').replace(/^\d{3}\.?\s+(?=[\p{Lu}\d])/u, '');
@@ -140,6 +150,21 @@ function siRruge(v, { rruget }) {
   return RRUGE.test(emri) || rruget.has(celesiIVendit(emri)) || /^\p{Lu}\p{Ll}+\.? \p{Lu}\p{Ll}{2,}/u.test(emri);
 }
 
+/**
+ * Lagjja e qytetit me një emër: në Prizren "Lagjja Ortakolli" bëhet "Ortakoll" dhe "Kurilla 2" bëhet "Kurila 2", në
+ * Prishtinë "një pjesë e Arbërisë" bëhet "Arbëria (një pjesë)". Vetë emri nuk e tregon komunën, prandaj ajo duhet të dihet.
+ */
+function lagjja(v, komunat, { lagjet, rruget }) {
+  const emri = v.replace(PJESE_PAS, '').replace(PJESE_PARA, '');
+  const [, lagje, numri = ''] = /^(.*?)([\s–-]+(?:\d{1,2}|[IVX]+))?$/su.exec(emri);
+  for (const forma of [lagje, lagje.replace(LLOJI, ''), paGjinore(lagje.replace(LLOJI, ''))]) {
+    if (RRUGE.test(emri) || rruget.get(celesiIVendit(forma))?.startsWith('Rr.')) return null;
+    const gjetur = komunat.map((k) => lagjet.get(k)?.get(celesiIVendit(forma))).find(Boolean);
+    if (gjetur) return gjetur + numri.replace(/^[\s–-]+/, ' ') + meNjePjese(v);
+  }
+  return null;
+}
+
 /** "Graçanicë Preoc" dhe "Ozdrim-Vojnik" janë dy fshatra të së njëjtës komunë, pa presje mes tyre. */
 function dyFshatra(v, { vendet }) {
   const emri = v.replace(PJESE_PAS, '').replace(PJESE_PARA, '').replace(LLOJI, '');
@@ -158,6 +183,13 @@ function dyFshatra(v, { vendet }) {
  */
 export const eshteVend = (v, fjalori = FJALORI) =>
   fjalori.vendet.has(celesiIVendit(v.replace(PJESE_PAS, '').replace(PJESE_PARA, ''))) || (/[-–]/.test(v) && !/\p{L}\s+\p{Lu}/u.test(v) && !!dyFshatra(v, fjalori));
+
+/** A është te fjalori: fshat, rrugë që e kanë shumë qytete ("N. Tereza") ose lagje qyteti ("L. Mati")? */
+export function njihet(v, fjalori = FJALORI) {
+  const emri = v.replace(PJESE_PAS, '').replace(PJESE_PARA, '').replace(/^rr[.:\s]+/i, '');
+  const teLagjet = celesiIVendit(emri.replace(/^l\.\s*/i, ''));
+  return eshteVend(emri.replace(LLOJI, ''), fjalori) || fjalori.rruget.has(celesiIVendit(emri)) || [...fjalori.lagjet.values()].some((lista) => lista.has(teLagjet));
+}
 
 const njeKomune = (kandidatet) => new Set(kandidatet.map((k) => k.komuna)).size === 1;
 
@@ -180,7 +212,7 @@ function meKomunaTjera(hyrjet, fjalori, lejuar) {
  * Kur asgjë nuk e tregon komunën, lista mbetet bosh: më mirë pa komunë se me komunë të gabuar.
  */
 export function lidhVendet(r, fjalori = FJALORI) {
-  const s = stacioni(r.stacioni, fjalori);
+  const s = stacioni(r.stacioni, r.daljet ?? [], fjalori);
   const hyrjet = r.vendet
     .map((v) => v.replace(/(?:\p{Lu} ){3,}\p{Lu}(?!\p{L})/u, (x) => x.replaceAll(' ', ''))) // "M A Z G I T"
     .flatMap((v) => dyFshatra(v, fjalori) ?? [v]);
@@ -191,23 +223,24 @@ export function lidhVendet(r, fjalori = FJALORI) {
   for (const k of gjetur) if (njeKomune(k)) numero(k[0].komuna);
   const sigurt = new Map(numri);
 
-  const vendet = hyrjet.map((v, i) => {
+  const fshatrat = hyrjet.map((v, i) => {
     const radha = (k) => [-(sigurt.get(k.komuna) ?? 0), shkronjat(k.emri) === shkronjat(v.replace(PJESE_PAS, '')) ? 0 : 1, lejuar ? lejuar.indexOf(k.komuna) : 0];
     const [k] = [...gjetur[i]].sort((a, b) => radha(a).reduce((d, x, n) => d || x - radha(b)[n], 0));
     // Pa stacion dhe pa fshatra të tjerë, emri që gjendet në disa komuna nuk tregon asnjërën.
-    if (!k || (!njeKomune(gjetur[i]) && !lejuar && !sigurt.has(k.komuna))) return rruga(v, fjalori);
+    if (!k || (!njeKomune(gjetur[i]) && !lejuar && !sigurt.has(k.komuna))) return null;
     if (!njeKomune(gjetur[i])) numero(k.komuna);
     return k.emri + meNjePjese(v);
   });
 
-  // Pa asnjë fshat: stacioni me një komunë e tregon vetë, dhe rrugët janë në qytetin e stacionit. Kur bie krejt
-  // stacioni, preken të gjitha komunat e tij.
+  // Pa asnjë fshat: stacioni me një komunë e tregon vetë, kurse rrugët dhe lagjet janë në qytetin e stacionit. Kur bie
+  // krejt stacioni, preken të gjitha komunat e tij.
   if (!numri.size && lejuar) {
     if (lejuar.length === 1 || (!r.daljet?.length && !r.vendet.length)) lejuar.forEach(numero);
-    else if (s.qyteti && hyrjet.some((v) => siRruge(v, fjalori))) numero(s.qyteti);
+    else if (s.qyteti && hyrjet.some((v) => siRruge(v, fjalori) || lagjja(v, [s.qyteti], fjalori))) numero(s.qyteti);
   }
   const radhaEStacionit = (komuna) => (lejuar ? lejuar.indexOf(komuna) : 0);
   const komunat = [...numri].sort(([a, m], [b, n]) => n - m || radhaEStacionit(a) - radhaEStacionit(b)).map(([komuna]) => komuna);
+  const vendet = hyrjet.map((v, i) => fshatrat[i] ?? lagjja(v, komunat, fjalori) ?? rruga(v, fjalori));
   return { vendet: paPerseritje(vendet, fjalori), komunat };
 }
 

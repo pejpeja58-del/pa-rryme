@@ -9,7 +9,7 @@ Tani këtu janë:
 - [`ngjarjet.json`](ngjarjet.json), reduktimet e vitit 2026, me burime
 - [`komunat.json`](komunat.json), 38 komunat me rajonin e KEDS-it, përafërsisht nga më e madhja te më e vogla
 - [`vendet.json`](vendet.json), fshatrat dhe lagjet sipas komunave, me shkrimet e tjera që u takojnë
-- [`lagjet.json`](lagjet.json), lagje të tjera të qyteteve, vetëm për kërkimin
+- [`lagjet.json`](lagjet.json), lagje të tjera të qyteteve
 - [`rruget.json`](rruget.json), rrugët dhe lagjet që i kanë shumë qytete
 - [`stacionet.json`](stacionet.json), komunat që i furnizon secili stacion
 
@@ -48,24 +48,24 @@ Fusha që mungon në njoftim mbetet `null` ose listë bosh. Asgjë nuk plotësoh
 
 ## Vendet dhe komunat
 
-KEDS-i të njëjtin vend e shkruan në shumë mënyra: `Vragoli`, `Vragolli`, `Vragolia`, `Fsh. Vragoli`. Fjalori e zgjedh një emër për secilin. Te njoftimet e vitit 2026 kështu nga rreth 7.200 emra të ndryshëm mbetën rreth 5.000, dhe 1.292 fshatra e lagje e morën komunën.
+KEDS-i të njëjtin vend e shkruan në shumë mënyra: `Vragoli`, `Vragolli`, `Vragolia`, `Fsh. Vragoli`. Fjalori e zgjedh një emër për secilin. Te njoftimet e vitit 2026 kështu nga rreth 7.200 emra të ndryshëm mbetën rreth 4.900.
 
-**Emri.** Mbaresat, `ç` e `q`, `-oc` e `-ovc`, `i Ulët` e `i Poshtëm` i barazon vetë rregulla. Te `vendet.json` shkruhen vetëm shkrimet që rregulla nuk i njeh, si `"Llapllasellë": ["Laplje Selo"]`.
+**Emri.** Mbaresat, `ç` e `q`, `-oc` e `-ovc`, `i Ulët` e `i Poshtëm` i barazon vetë rregulla. Te `vendet.json` shkruhen vetëm shkrimet që rregulla nuk i njeh, si `"Llapllasellë": ["Laplje Selo"]`. Edhe lagjja e qytetit shkruhet njësoj, kur dihet komuna: `Lagjja Ortakolli` në Prizren bëhet `Ortakoll`.
 
 **Komuna.** I njëjti emër gjendet në disa komuna. `Drenoc` ka në gjashtë. Prandaj `komunat` gjenden me këtë radhë:
 
 1. Vlejnë vetëm komunat që i furnizon stacioni.
 2. Nga ato, ajo ku janë fshatrat e tjerë të së njëjtës ndërprerje.
-3. Kur ka vetëm rrugë, qyteti i stacionit. Kur bie krejt stacioni, të gjitha komunat e tij.
+3. Kur ka vetëm rrugë ose lagje të qytetit ku është stacioni, ai qytet. Kur bie krejt stacioni, të gjitha komunat e tij.
 4. Kur asgjë nuk e tregon, lista mbetet bosh. Më mirë pa komunë se me komunë të gabuar.
 
-Komuna dihet për 93% të ndërprerjeve të vitit 2026. Gjysma e të tjerave nuk kanë asnjë vend të shkruar.
+Komuna dihet për 94% të ndërprerjeve të vitit 2026. Gjysma e të tjerave nuk kanë asnjë vend të shkruar.
 
 **Burimet.** Komunat dhe zonat kadastrale janë nga shtojca 1 e [Ligjit nr. 03/L-041 për kufijtë administrativë të komunave](https://vushtrri.rks-gov.net/wp-content/uploads/2019/02/Ligji-per-Kufijte-Administrativ.pdf) (Gazeta Zyrtare nr. 26/2008). Lagjet dhe fshatrat që ligji nuk i ka janë shtuar nga njoftimet, sipas stacionit dhe fshatrave përreth. Shkabaj është Orlloviqi i ligjit, dhe [Prishtina e ka ndër lagjet e veta](https://prishtinaonline.com/uploads/draft_rregullorja_per_bashkesi_lokale.pdf). Për disa vende komuna ende nuk është e qartë, si Albana e Madhe, prandaj ato nuk janë te fjalori.
 
-**Lagjet e qyteteve.** `Dardania` është në dhjetë komuna, prandaj emri i saj nuk e tregon komunën e një ndërprerjeje; atë e thotë stacioni. Por kush kërkon lagjen e vet duhet ta gjejë, edhe kur KEDS-i nuk e përmend. Për këtë është `lagjet.json`. Emrat janë nga njoftimet dhe nga dokumentet e komunave: [Prishtina](https://prishtinaonline.com/uploads/draft_rregullorja_per_bashkesi_lokale.pdf), [Gjakova](https://gjakova.rks-gov.net/wp-content/uploads/2025/01/Investimet-Kapitale-2026.pdf), [Ferizaji](https://ferizaj.rks-gov.net/wp-content/uploads/2024/08/Procesverbali-i-pergjithshem-per-mbajtjen-e-9-degjimeve-buxhetore-per-buxhetin-e-vitit-2025.docx), [Mitrovica](https://mitroviceejugut.rks-gov.net/wp-content/uploads/2024/11/NJOFTIM-PER-VOTUESIT-E-LAGJES-BAIR.pdf), [Vushtrria](https://vushtrri.rks-gov.net/wp-content/uploads/2022/03/Draft-RREGULLORE-PER-ORGANIZIMIN-FUNKSIONIMIN-DHE-BASHKEPUNIMIN-E-KOMUNES-ME-FSHATRAT-VENDBANIMET-DHE-LAGJET-URBANE.pdf). Për [Prizrenin](https://ecmandryshe.org/repository/docs/170209170458_08_12_2016_RBASHA_Analiza_5_Planifikimi_Urban_per_Qytetare_Final.pdf) dhe [Pejën](https://www.ecmandryshe.org/repository/docs/a4_hapesirat_publike_gjelberuese_ne_peje.pdf) edhe nga analizat e EC Ma Ndryshe. Lista nuk është e plotë: kush nuk e gjen lagjen e vet, le ta shtojë.
+**Lagjet e qyteteve.** `Dardania` është në dhjetë komuna, prandaj emri i saj vetë nuk e tregon komunën e një ndërprerjeje; atë e thotë stacioni. Për lagjet e tilla është `lagjet.json`: me të gjendet lagjja te kërkimi, edhe kur KEDS-i nuk e përmend, dhe me të skripti e di se `Kurila 2` nga një stacion i Prizrenit është në Prizren. Emrat janë nga njoftimet dhe nga dokumentet e komunave: [Prishtina](https://prishtinaonline.com/uploads/draft_rregullorja_per_bashkesi_lokale.pdf), [Gjakova](https://gjakova.rks-gov.net/wp-content/uploads/2025/01/Investimet-Kapitale-2026.pdf), [Ferizaji](https://ferizaj.rks-gov.net/wp-content/uploads/2024/08/Procesverbali-i-pergjithshem-per-mbajtjen-e-9-degjimeve-buxhetore-per-buxhetin-e-vitit-2025.docx), [Mitrovica](https://mitroviceejugut.rks-gov.net/wp-content/uploads/2024/11/NJOFTIM-PER-VOTUESIT-E-LAGJES-BAIR.pdf), [Vushtrria](https://vushtrri.rks-gov.net/wp-content/uploads/2022/03/Draft-RREGULLORE-PER-ORGANIZIMIN-FUNKSIONIMIN-DHE-BASHKEPUNIMIN-E-KOMUNES-ME-FSHATRAT-VENDBANIMET-DHE-LAGJET-URBANE.pdf). Për [Prizrenin](https://ecmandryshe.org/repository/docs/170209170458_08_12_2016_RBASHA_Analiza_5_Planifikimi_Urban_per_Qytetare_Final.pdf) dhe [Pejën](https://www.ecmandryshe.org/repository/docs/a4_hapesirat_publike_gjelberuese_ne_peje.pdf) edhe nga analizat e EC Ma Ndryshe. Lista nuk është e plotë: kush nuk e gjen lagjen e vet, le ta shtojë.
 
-**Stacionet.** `qyteti` është qyteti ku gjendet stacioni, `tjera` janë komunat e tjera që furnizon. Tabela vjen nga njoftimet e vitit 2026 dhe mund të jetë e mangët. Kur tri vende të një ndërprerjeje janë vetëm në një komunë tjetër, vlejnë vendet.
+**Stacionet.** `qyteti` është qyteti ku gjendet stacioni, `tjera` janë komunat e tjera që furnizon. `kodi` janë shifrat e para të daljeve të tij, kur njoftimet ndonjëherë ia shkruajnë emrin gabim. Tabela vjen nga njoftimet e vitit 2026 dhe mund të jetë e mangët. Kur tri vende të një ndërprerjeje janë vetëm në një komunë tjetër, vlejnë vendet.
 
 ## Kur është një ndërprerje e kur janë dy
 
@@ -158,7 +158,9 @@ Këto nuk janë orë pa rrymë për secilin: gjatë reduktimeve rryma ndalej me 
 - Hyrja, kati, lokali dhe emri i ndërtesës hiqen: `Rr. Filan Fisteku obj. 1-Lok-4` bëhet `Rr. Filan Fisteku`.
 - Kur pas fshatit vjen një emër tjetër, mbetet vetëm fshati. Lagjet mbeten, si `Muzhevin Arifaj`.
 - `Dardania 1, 2 dhe 3` shkruhen si tri vende.
-- Emri që skripti nuk e njeh me siguri nuk hyn te `vendet` derisa ta miratojë dikush. Te `arsyeja` dhe te emri i daljes në vend të tij del `[…]`.
+- Emri që skripti nuk e njeh me siguri nuk hyn te `vendet` derisa ta miratojë dikush, as kur ka vetëm inicial, si `F. Fisteku`. Te `arsyeja` dhe te emri i daljes në vend të tij del `[…]`.
+- Te lista e bizneseve mbeten vetëm rrugët, fshatrat, lagjet dhe ndërtesat publike.
+- Ndërtesa te një lagje me numër shkruhet si lagjja: `Mati 1 Filani` bëhet `Mati 1`.
 - Numri para emrit të rrugës hiqet (`156. Rr. Sali Nivica` bëhet `Rr. Sali Nivica`), por datat që janë emra rrugësh mbeten: `12 Maji`, `2 Korriku`.
 - Vendi që përsëritet, edhe me shkrim tjetër, shkruhet një herë. Dy fshatra pa presje mes tyre, si `Graçanicë Preoc`, ndahen.
 - Rrugët shkruhen me `Rr.`, pa numrin që ua ka vënë komuna: `Rr.487 UÇK-së` bëhet `Rr. UÇK`.

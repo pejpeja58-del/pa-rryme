@@ -113,6 +113,28 @@ test('emrat te arsyeja dhe te dalja mbulohen', () => {
   assert.equal(mbuloEmrat('Testimi i Mbrojtjes Rele në Fushë Kosova II').teksti, 'Testimi i Mbrojtjes Rele në Fushë Kosova II');
 });
 
+test('klienti, iniciali dhe personi përgjegjës nuk dalin te arsyeja', () => {
+  const rruget = new Set(['shaban filani']);
+  for (const [para, pas] of [
+    ['Energjizimi i TS-it të ri për klientin Gazi mbi Pronari me PEE 1234', 'Energjizimi i TS-it të ri për klientin […] me PEE 1234'],
+    ['Kyçja e klientit gazi pronari.', 'Kyçja e klientit […].'],
+    ['Kyçja e klientit të ri', 'Kyçja e klientit të ri'],
+    ['Testimi në stabilimentin G. Pronari', 'Testimi në stabilimentin […]'],
+    ['Testimi në stabilimentin GPronari', 'Testimi në stabilimentin […]'],
+    ['Testimi në stabilimentin Gazi P', 'Testimi në stabilimentin […]'],
+    ['Kyçja e Gazi P. Pronari në TS', 'Kyçja e […] në TS'],
+    // Shkurtesat e rrjetit, emrat e njohur dhe numrat romakë mbeten.
+    ['Përforcimi i rrjetit T.M. Eliminimi i defekteve', 'Përforcimi i rrjetit T.M. Eliminimi i defekteve'],
+    ['J11 Z. Industriale 2', 'J11 Z. Industriale 2'],
+    ['J09 Sh. Filani', 'J09 Sh. Filani'],
+    ['Zhvendosja e ormanit Tip A', 'Zhvendosja e ormanit Tip A'],
+    ['TS Gjakova I', 'TS Gjakova I'],
+  ]) assert.equal(mbuloEmrat(para, { rruget }).teksti, pas);
+  const arsyeja = (t) => nga(['Nga TS 35/10 kV Gama', 'Dalja 10 kV Lugu', `Arsyeja: ${t}`])[0].arsyeja;
+  assert.equal(arsyeja('Energjizimi i TS-it. - Personi përgjegjës Gazi Pronari me tel. 044 000 000'), 'Energjizimi i TS-it');
+  assert.equal(arsyeja('Pastrim traseje,'), 'Pastrim traseje');
+});
+
 test('shifrat e konsumatorit dhe telefonat hiqen, kodet e rrjetit mbeten', () => {
   for (const [para, pas] of [
     ['Kyçja e konsumatorit DPZ - 9000000, sipas kërkesës', 'Kyçja e konsumatorit […], sipas kërkesës'],

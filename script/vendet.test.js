@@ -68,6 +68,43 @@ test('centralet dhe konsumatorët në fund të listës nuk i humbin vendet', () 
   assert.deepEqual(vendet('Konsumatorë pjesërisht në rrugët (Filan Fisteku, Dy Emra dhe Zeta)'), ['Filan Fisteku', 'Dy Emra', 'Zeta']);
 });
 
+test('bizneset e përmendura pas fshatit nuk e marrin fshatin me vete', () => {
+  assert.deepEqual(vendet('Një pjesë e fshatit Alfa dhe disa konsumatorë komercialë të fshatit Beta, Zeta'), ['Një pjesë e fshatit Alfa', 'Zeta']);
+  assert.deepEqual(vendet('Zeta, Eta dhe konsumatorët komercialë të kësaj dalje 10 kV'), ['Zeta', 'Eta']);
+  assert.deepEqual(vendet('Zona e Re - dalje që përfshin konsumatorë komercialë'), ['Zona e Re']);
+  assert.deepEqual(vendet('Zeta dhe 3 konsumatorë'), ['Zeta']);
+});
+
+test('kllapa që mbyllet pa u hapur nuk e bën listën një emër të vetëm', () => {
+  assert.deepEqual(vendet('rr. Filan Fisteku, Alfa, Zeta),'), ['rr. Filan Fisteku', 'Alfa', 'Zeta']);
+  assert.deepEqual(vendet('Alfa (një pjesë), Zeta), Eta'), ['Alfa (një pjesë)', 'Zeta', 'Eta']);
+});
+
+test('"Lagje e re" është lagje, kurse "lagjet" është titull i listës', () => {
+  assert.deepEqual(vendet('Alfa, Lagje e re, Zeta'), ['Alfa', 'Lagje e re', 'Zeta']);
+  assert.deepEqual(vendet('lagjet: Zeta, Eta'), ['Zeta', 'Eta']);
+  assert.deepEqual(vendet('Komuna obj. e reja, obj. e reja Zeta'), ['Komuna objektet e reja', 'objektet e reja Zeta']);
+});
+
+test('emri me inicial mund të jetë njeri, prandaj pret', () => {
+  const njerez = ['A. Pronari', 'M.Pronari', 'L. Pronari', 'Gazi A', 'Gazi A Pronari', 'Gazi A. Pronari', 'Gazi E Pronari'];
+  assert.deepEqual(ndajVendet([njerez.join(', ')]), { vendet: [], pritje: njerez });
+  // Edhe kur mbiemri është njëkohësisht emër fshati.
+  assert.deepEqual(ndajVendet(['M. Berisha, L. Berisha']).vendet, []);
+  // Shkurtesat e fshatrave, rrugëve dhe lagjeve që janë te fjalori nuk presin, dhe nyja me shkronjë të madhe nuk është inicial.
+  const vende = ['D. Dubnica', 'N. Tereza', 'L. Mati', 'Kodra E Madhe', 'Kroji I Ri', 'Zabeli I Sahit Agës'];
+  assert.deepEqual(ndajVendet([vende.join(', ')]), { vendet: vende, pritje: [] });
+});
+
+test('lista e firmave nuk është listë vendesh', () => {
+  assert.deepEqual(ndajVendet(['Alfa, Bizneset: Pastrimi, Mulliri i Ri, Rr. Filan Fisteku, "Beta" 24 Maji']).vendet, ['Alfa', 'Rr. Filan Fisteku']);
+  assert.deepEqual(vendet('Alfa', 'bizneset përgjatë rrugës Alfa-Beta', 'Zeta'), ['Alfa', 'përgjatë rrugës Alfa-Beta', 'Zeta']);
+});
+
+test('ndërtesa te një lagje me numër shkruhet si lagjja', () => {
+  assert.deepEqual(vendet('Mati 1 Filani', 'Dardania 1'), ['Mati 1', 'Dardania 1']);
+});
+
 test('te dalja mbulohet njeriu, jo fshati', () => {
   assert.equal(mbuloEmrat('J07 Babaj Bokës').teksti, 'J07 Babaj Bokës');
   assert.equal(mbuloEmrat('J08 Filan Fisteku').teksti, 'J08 […]');

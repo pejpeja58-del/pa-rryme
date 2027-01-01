@@ -115,7 +115,7 @@ function pjesaESiperme(rreshtat) {
 
 const pastro = (t) => t.replace(/\s+/g, ' ').trim();
 
-/** Teksti pas "Arsyeja:", pa pikën e fundit, përveç te shkurtesat si "T.M.". */
+/** Teksti pas "Arsyeja:", pa personin përgjegjës dhe pa pikën e fundit, përveç te shkurtesat si "T.M.". */
 function arsyeja(rreshtat) {
   const i = rreshtat.findIndex((r) => /^Arsy/.test(r));
   if (i < 0) return null;
@@ -124,9 +124,10 @@ function arsyeja(rreshtat) {
       .slice(i)
       .filter((r) => !VEREJTJE.test(r))
       .map((r) => r.replace(/^Arsy\w*\s*:?[\s:]*/, ''))
-      .join(' '),
+      .join(' ')
+      .replace(/[\s.,;–-]*\bperson\w*\s+p[eë]rgjegj[eë]s\b.*$/i, ''),
   );
-  return (/\.\p{L}\.$/u.test(t) ? t : t.replace(/[\s.]+$/, '')) || null;
+  return (/\.\p{L}\.$/u.test(t) ? t : t.replace(/[\s.,;]+$/, '')) || null;
 }
 
 /** Rreshtat e listës së vendeve, pa fjalën "Vendet:". */

@@ -4,7 +4,7 @@
     "Halit Ibishi": [],
     "Lagjja e Qiraxhinjve": ["Lagjja e Qiraxhive"],
     "Lagjja e Re": [],
-    "Qendra": [],
+    "Qendra": ["Qendra e qytetit"],
     "Sallahane": []
   },
   "Fushë Kosovë": {
@@ -15,7 +15,7 @@
     "Çabrat": [],
     "Dardania": ["Piskotë"],
     "Kolonia": [],
-    "Qendra": [],
+    "Qendra": ["Qendra e qytetit"],
     "Zona Industriale": []
   },
   "Gjilan": {
@@ -24,7 +24,7 @@
     "Dheu i Bardhë": [],
     "Iliria": [],
     "Kodra e Dëshmorëve": [],
-    "Qendra": [],
+    "Qendra": ["Qendra e qytetit"],
     "Zabeli i Sahit Agës": ["Zabeli"]
   },
   "Hani i Elezit": {
@@ -36,7 +36,7 @@
   "Kamenicë": {
     "Iliria": [],
     "Lagjja e Malësisë": [],
-    "Qendra": []
+    "Qendra": ["Qendra e qytetit"]
   },
   "Klinë": {
     "Arbëria": []
@@ -53,7 +53,7 @@
     "Bair": [],
     "Fidanishtja": ["Fidanishte"],
     "Ilirida": [],
-    "Qendra": [],
+    "Qendra": ["Qendra e qytetit"],
     "Tavnik": [],
     "Tuneli i Parë": []
   },
@@ -71,7 +71,7 @@
     "Kapeshnicë": [],
     "Kristali": [],
     "Puhovc": [],
-    "Qendra": [],
+    "Qendra": ["Qendra e qytetit"],
     "Tefik Çanga": [],
     "Zatra": []
   },
@@ -90,7 +90,7 @@
     "Medrese": [],
     "Pejton": ["Qyteza Pejton"],
     "Prishtina e Re": [],
-    "Qendra": [],
+    "Qendra": ["Qendra e qytetit"],
     "Qëndresa": [],
     "Taslixhe": [],
     "Taukbahçe": [],
@@ -109,7 +109,7 @@
     "Lakuriq": [],
     "Nënkalaja": [],
     "Ortakoll": ["Ortokoll"],
-    "Qendra": [],
+    "Qendra": ["Qendra e qytetit"],
     "Tabakhane": [],
     "Terzimahalla": [],
     "Tranziti": [],
