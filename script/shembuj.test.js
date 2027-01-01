@@ -53,6 +53,16 @@ test('njoftimi i zbrazët shënohet veç', () => {
   assert.deepEqual(gabimet(dita, skema), []);
 });
 
+test('rajoni që nuk u përgjigj në leximin e fundit shënohet me kohën e vet', () => {
+  const me = (lexuar) => ({ gjendja: 'pa_njoftim', lexuar, versionet: [] });
+  const burimi = (rajonet) => ktheDiten('2027-03-12', rajonet, {}).dita.burimi;
+  const vonuar = burimi({ Pejë: me('2027-03-12T05:37:09Z'), Gjilan: me('2027-03-12T17:23:41Z'), Ferizaj: { gjendja: 'gabim', lexuar: null, versionet: [] } });
+  assert.deepEqual([vonuar.lexuar, vonuar.vonuar], ['2027-03-12', { Pejë: '2027-03-12T05:37:09Z' }]);
+  assert.deepEqual(gabimet({ data: '2027-03-12', burimi: vonuar, rajonet: { Pejë: 'pa_njoftim' }, ne_kontroll: 0, nderprerjet: [] }, skema), []);
+  // Rajonet lexohen njëri pas tjetrit, prandaj pak minuta nuk janë vonesë.
+  assert.ok(!('vonuar' in burimi({ Pejë: me('2027-03-12T17:23:09Z'), Gjilan: me('2027-03-12T17:41:02Z') })));
+});
+
 test('18 dhjetori: 22 dalje dhe 23 ndërprerje dalin njësoj si me dorë', () => {
   const rajonet = Object.fromEntries(
     Object.keys(shembulli.rajonet).map((rajoni) => {

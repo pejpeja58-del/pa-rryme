@@ -14,6 +14,9 @@ import { kontrollo } from './kontrolli.js';
 import { ndaj, rreshtat } from './ndarja.js';
 import { celesi, celesiIFjalorit } from './vendet.js';
 
+/** Kalimet janë 12 orë larg njëri-tjetrit. Kush mbetet kaq prapa nuk u përgjigj në kalimin e fundit. */
+const VONESA = 6 * 3_600_000;
+
 const SKEMA = JSON.parse(readFileSync(new URL('../data/skema.json', import.meta.url), 'utf8'));
 
 /** Vendimet për emrat ruhen te `vendimet.json` e arkivit, sepse përmbajnë edhe emra që nuk publikohen. */
@@ -78,7 +81,13 @@ export function ktheDiten(data, rajonet, vendimet) {
     const { pare, ...rekordi } = { ...r, id: idte.get(r) };
     return rekordi;
   });
-  const burimi = { emri: 'KEDS', faqja: `${FAQJA}/shq/punime-ne-rrjet/njoftime-per-punime-ne-rrjet/`, lexuar: lexuar?.slice(0, 10) ?? null };
+  const vonuar = Object.entries(rajonet).filter(([, r]) => r.lexuar && new Date(lexuar) - new Date(r.lexuar) > VONESA);
+  const burimi = {
+    emri: 'KEDS',
+    faqja: `${FAQJA}/shq/punime-ne-rrjet/njoftime-per-punime-ne-rrjet/`,
+    lexuar: lexuar?.slice(0, 10) ?? null,
+    ...(vonuar.length && { vonuar: Object.fromEntries(vonuar.map(([rajoni, r]) => [rajoni, r.lexuar])) }),
+  };
   return { ...kontrollo({ data, burimi, rajonet: gjendjet, ne_kontroll: 0, nderprerjet }, njoftimet, SKEMA, vendimet?.shqyrtuar), pritje: [...pritje.values()] };
 }
 

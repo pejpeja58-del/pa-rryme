@@ -6,7 +6,7 @@
 
 [Faqja e KEDS-it](https://www.keds-energy.com/shq/punime-ne-rrjet/njoftime-per-punime-ne-rrjet/) i shfaq njoftimet vetëm për pesë ditë. Pa Rrymë i ruan, që secili të mund ta shohë lagjen e vet ndër muaj dhe vite.
 
-> **Gjendja:** në ndërtim, faza 14 nga 30. Këtu janë rregullat, modeli i të dhënave, një ditë e plotë si shembull, dhe komandat që i marrin njoftimet dhe i kthejnë në JSON. Arkivi e ka krejt vitin 2026, me 3.520 ndërprerje, dhe plotësohet vetë dy herë në ditë. Ai dhe faqja ende nuk janë publike.
+> **Gjendja:** në ndërtim, faza 17 nga 30. Këtu janë rregullat, modeli i të dhënave, një ditë e plotë si shembull, komandat që i marrin njoftimet dhe i kthejnë në JSON, dhe faqja "Sot dhe nesër". Arkivi e ka krejt vitin 2026, me 3.520 ndërprerje, dhe plotësohet vetë dy herë në ditë. Ai dhe faqja ende nuk janë publike.
 
 ## Si do të punojë
 
@@ -18,8 +18,8 @@
 
 - [x] **Themeli:** rregullat, modeli i të dhënave dhe shembujt e parë
 - [ ] **Skripti:** njoftimi kthehet vetë në JSON
-- [ ] **Automatizimi:** arkivi mbushet çdo ditë (jemi këtu)
-- [ ] **Faqja:** kërkim sipas lagjes
+- [ ] **Automatizimi:** arkivi mbushet çdo ditë (punon, pret javën e provës)
+- [ ] **Faqja:** kërkim sipas lagjes (jemi këtu)
 - [ ] **Shifrat:** statistika, hartë dhe shkarkim
 - [ ] **Komuniteti:** udhëzues për kontribues dhe versioni 1.0
 
@@ -52,4 +52,4 @@ Projekti është i pavarur dhe nuk ka lidhje me KEDS-in, KESCO-n, KOSTT-in ose Z
 
 Pa Rrymë ("without power" in Albanian) is an open archive of planned power outages in Kosovo. It collects the notices published by KEDS, the distribution operator, removes any personal data, and will let anyone look up their neighbourhood and download the records.
 
-The project is at an early stage: the rules, the data model, one full example day and the commands that fetch the notices and turn them into JSON are here, the archive and the website come next. Issues in Albanian, Serbian or English are welcome.
+The project is at an early stage: the rules, the data model, one full example day, the commands that fetch the notices and turn them into JSON, and the "today and tomorrow" page are here. The archive and the live site are not public yet. Issues in Albanian, Serbian or English are welcome.

@@ -13,7 +13,7 @@ Tani këtu janë:
 | Fusha | Çka mban |
 | --- | --- |
 | `data` | Dita e ndërprerjeve |
-| `burimi` | Kush e publikoi, në cilën faqe dhe kur u lexua |
+| `burimi` | Kush e publikoi, në cilën faqe dhe kur u lexua. `vonuar` i ka rajonet që nuk u përgjigjën në leximin e fundit |
 | `rajonet` | Gjendja e secilit rajon: `njoftim`, `njoftim_bosh`, `pa_njoftim` ose `gabim` |
 | `ne_kontroll` | Sa gjëra të asaj dite u ndalën dhe presin dikë t'i shohë |
 | `nderprerjet` | Lista e ndërprerjeve |

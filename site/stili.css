@@ -1,0 +1,343 @@
+/* Pamja "Kur kthehet": tabelë e verdhë si te shtyllat e rrymës, pastaj orët e mëdha. */
+
+@font-face {
+  font-family: 'Sofia Sans';
+  font-weight: 400;
+  font-display: swap;
+  src: url(shkronjat/sofia-sans-400.woff2) format('woff2');
+}
+@font-face {
+  font-family: 'Sofia Sans';
+  font-weight: 700;
+  font-display: swap;
+  src: url(shkronjat/sofia-sans-700.woff2) format('woff2');
+}
+@font-face {
+  font-family: 'Sofia Sans Extra Condensed';
+  font-weight: 800;
+  font-display: swap;
+  src: url(shkronjat/sofia-sans-extra-condensed-800.woff2) format('woff2');
+}
+
+:root {
+  color-scheme: light dark;
+  --verdhe: #ffd400;
+  --tabela: #15171c; /* shkronjat mbi të verdhën, njësoj ditën dhe natën */
+  --boja: #15171c;
+  --letra: #fff;
+  --hiri: #50555f;
+  --vija: #15171c;
+  --zbehte: #d9dce1;
+  --ngushte: 'Sofia Sans Extra Condensed', 'Arial Narrow', 'Roboto Condensed', sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --boja: #f4f5f7;
+    --letra: #15171c;
+    --hiri: #b6bbc5;
+    --vija: #8b919d;
+    --zbehte: #3a3f49;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+html {
+  -webkit-text-size-adjust: 100%;
+}
+body {
+  margin: 0;
+  background: var(--letra);
+  color: var(--boja);
+  font: 1.0625rem/1.35 'Sofia Sans', 'Helvetica Neue', Arial, sans-serif;
+}
+a {
+  color: inherit;
+  text-underline-offset: 0.18em;
+}
+:focus-visible {
+  outline: 3px solid #0b57d0;
+  outline-offset: 2px;
+}
+@media (prefers-color-scheme: dark) {
+  main :focus-visible,
+  footer :focus-visible {
+    outline-color: #9cc2ff;
+  }
+}
+[hidden] {
+  display: none !important;
+}
+.fshehur {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Tabela e verdhë */
+.tabela {
+  background: var(--verdhe);
+  color: var(--tabela);
+  padding: 0.5rem;
+}
+.tabela > div {
+  border: 3px solid var(--tabela);
+  border-radius: 12px;
+  padding: 0.75rem 0.875rem 1rem;
+}
+.emri {
+  margin: 0;
+  font: 800 1.7rem/1.2 var(--ngushte);
+}
+h1 {
+  margin: 0.5rem 0 0.75rem;
+  font: 800 3.75rem/0.92 var(--ngushte);
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+.tabela label {
+  display: block;
+  margin-bottom: 0.4rem;
+  font-weight: 700;
+}
+.tabela input {
+  width: 100%;
+  height: 3.25rem;
+  padding: 0 0.75rem;
+  border: 2px solid var(--tabela);
+  border-radius: 4px;
+  background: #fff;
+  color: var(--tabela);
+  font: inherit;
+  font-size: 1.125rem;
+  -webkit-appearance: none;
+  appearance: none;
+}
+.tabela input::placeholder {
+  color: #5b606b;
+  opacity: 1;
+}
+.prova {
+  margin: 0;
+  padding: 0.6rem 1.25rem;
+  background: var(--tabela);
+  color: #fff;
+}
+
+/* Dita dhe rajoni */
+button {
+  color: inherit;
+  cursor: pointer;
+}
+#ditet {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  padding: 0.875rem 1.25rem 0;
+}
+#ditet button {
+  min-height: 3.25rem;
+  padding: 0;
+  border: 0;
+  border-bottom: 5px solid var(--zbehte);
+  background: none;
+  color: var(--hiri);
+  font: 800 clamp(1.4rem, 0.75rem + 4.1vw, 1.75rem) / 1.1 var(--ngushte);
+  text-align: left;
+}
+#ditet [aria-pressed='true'] {
+  border-color: var(--verdhe);
+  color: var(--boja);
+}
+#rajonet {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(4.7rem, 1fr));
+  gap: 6px;
+  padding: 0.875rem 1.25rem 0;
+}
+#rajonet button {
+  min-height: 3.25rem;
+  padding: 0 2px;
+  border: 2px solid var(--vija);
+  border-radius: 4px;
+  background: none;
+  font: inherit;
+  font-size: 1rem;
+  line-height: 1.15;
+}
+#rajonet b,
+#rajonet span {
+  display: block;
+}
+#rajonet [aria-pressed='true'] {
+  border-color: var(--boja);
+  background: var(--boja);
+  color: var(--letra);
+}
+
+/* Lista */
+main {
+  padding: 0 1.25rem;
+}
+#mesazhet:not(:empty),
+#vjeter {
+  margin: 1.25rem 0 0;
+  padding: 0.75rem 0.875rem;
+  border: 2px solid var(--vija);
+  border-radius: 4px;
+}
+#mesazhet p {
+  margin: 0;
+}
+#mesazhet p + p {
+  margin-top: 0.6rem;
+}
+#vjeter {
+  border-color: var(--tabela);
+  background: var(--verdhe);
+  color: var(--tabela);
+}
+h2 {
+  margin: 1.5rem 0 0.25rem;
+  font-size: 1.3rem;
+  line-height: 1.2;
+}
+h2 + p {
+  margin: 0 0 0.5rem;
+  color: var(--hiri);
+}
+ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+li {
+  border-top: 2px solid var(--vija);
+}
+summary {
+  cursor: pointer;
+  list-style: none;
+}
+summary::-webkit-details-marker {
+  display: none;
+}
+/* Vendi zbret nën orën kur s'ka hapësirë, p.sh. kur dikush i ka shkronjat e telefonit dyfish më të mëdha. */
+.rreshti {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.875rem;
+  padding: 0.625rem 1.875rem 0.75rem 0;
+}
+.koha {
+  flex: 0 0 6.25rem;
+}
+.vendi {
+  flex: 1 1 8rem;
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+.rreshti::after {
+  content: '';
+  position: absolute;
+  top: 1rem;
+  right: 0.2rem;
+  width: 0.6rem;
+  height: 0.6rem;
+  border: solid var(--hiri);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+[open] .rreshti::after {
+  top: 1.25rem;
+  transform: rotate(-135deg);
+}
+.koha span,
+.vendi b,
+.vendi span {
+  display: block;
+}
+.koha span {
+  font-size: 0.95rem;
+}
+.koha b {
+  font: 800 2.875rem/0.95 var(--ngushte);
+  font-variant-numeric: tabular-nums;
+}
+.vendi b {
+  margin-bottom: 0.1rem;
+  font-size: 1.125rem;
+  line-height: 1.25;
+}
+.me-shume {
+  padding: 0 0 0.875rem clamp(0rem, (100% - 17rem) * 999, 7.125rem);
+  overflow-wrap: break-word;
+}
+.me-shume p {
+  margin: 0 0 0.5rem;
+}
+.mbaroi summary,
+.hequr summary {
+  color: var(--hiri);
+}
+.hequr .koha b {
+  text-decoration: line-through;
+}
+
+footer {
+  margin-top: 1.75rem;
+  padding: 1rem 1.25rem 2rem;
+  color: var(--hiri);
+}
+footer p {
+  margin: 0 0 0.6rem;
+}
+
+/* Kompjuteri: tabela dhe rajonet majtas, lista djathtas */
+@media (min-width: 56rem) {
+  body {
+    display: grid;
+    grid-template-columns: 25rem minmax(0, 40rem);
+    grid-template-rows: auto auto 1fr;
+    column-gap: 3rem;
+    justify-content: center;
+    padding: 1.5rem;
+  }
+  .prova {
+    grid-area: 1 / 1 / 2 / -1;
+    margin-bottom: 1rem;
+  }
+  .majtas {
+    position: sticky;
+    top: 1.5rem;
+    align-self: start;
+    grid-area: 2 / 1 / 4 / 2;
+  }
+  .tabela {
+    border-radius: 16px;
+  }
+  #ditet,
+  #rajonet,
+  main,
+  footer {
+    padding-left: 0;
+    padding-right: 0;
+  }
+  main {
+    grid-area: 2 / 2;
+  }
+  #rajonet {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  #vjeter,
+  #vjeter[hidden] + #mesazhet,
+  #mesazhet:empty ~ #lista > :first-child h2 {
+    margin-top: 0;
+  }
+  footer {
+    grid-area: 3 / 2;
+  }
+}
