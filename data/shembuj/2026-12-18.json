@@ -6,7 +6,13 @@
     "lexuar": "2026-12-30"
   },
   "rajonet": {
-    "Prishtinë": "njoftim"
+    "Prishtinë": "njoftim",
+    "Pejë": "njoftim",
+    "Prizren": "njoftim",
+    "Ferizaj": "njoftim",
+    "Mitrovicë": "njoftim",
+    "Gjakovë": "njoftim",
+    "Gjilan": "njoftim"
   },
   "nderprerjet": [
     {
@@ -21,7 +27,7 @@
       "vendet": [
         "Vragolli", "Vragoli", "Te Ura", "Sllatinë e Madhe", "Sllatin E Madhe", "Miradi E Epërme", "Miradi E Eperm",
         "Miradi e Ulët", "Miradi", "Henc", "Gjin Gazulli Miradi e Ulët", "Fsh. Vragoli", "F. Henc", "D. Dobrevo",
-        "Bresje Pejes", "Berasti", "Batuse", "Batus", "Albanë e Madhe", "L. HARADINAJ te betonjerka R. sad", "12 Maji",
+        "Bresje Pejes", "Berasti", "Batuse", "Batus", "Albanë e Madhe", "L. HARADINAJ te betonjerka", "12 Maji",
         "Dardania"
       ],
       "arsyeja": "Vendosja e ndarësit linior TM",
@@ -119,6 +125,251 @@
         "Graqanicë Preoc", "Graçanicë Llapnasellë", "Graçanicë Llapna sellë", "Čaglavica"
       ],
       "arsyeja": "Vendosja e ndarësit linjor",
+      "shenimet": []
+    },
+    {
+      "id": "2026-12-18-53000002-0900",
+      "rajoni": "Pejë",
+      "lloji": "siguria",
+      "stacioni": "TS 110/10 kV Deçani",
+      "daljet": [{ "emri": "Barani", "kodi": "53000002", "tensioni": "10 kV" }],
+      "shtrirja": "dalja",
+      "trafostacionet": [],
+      "oraret": [{ "nga": "09:00", "deri": "14:00" }],
+      "vendet": [
+        "Vranoc", "Turjakë", "Rashiq", "Qallapek", "Prapaqan", "Papiq", "Nepole", "Llukë e Epërme", "Llugagji", "Kryshec",
+        "Kotradiq", "Kosuriq", "Kamenicë", "Isniq", "Gllogjan", "Dubovikë", "Dubovik", "Buqan", "Broliq", "Baran i Ulët",
+        "Baran i Epërm", "Baran"
+      ],
+      "arsyeja": "Vendosja e ndarësve linjorë",
+      "shenimet": []
+    },
+    {
+      "id": "2026-12-18-54000008-0900",
+      "rajoni": "Pejë",
+      "lloji": "siguria",
+      "stacioni": "TS 110/10(20) kV Istogu",
+      "daljet": [{ "emri": "J02 Istogu I", "kodi": "54000008", "tensioni": "10 kV" }],
+      "shtrirja": "dalja",
+      "trafostacionet": [],
+      "oraret": [{ "nga": "09:00", "deri": "14:00" }],
+      "vendet": [
+        "Tomoc", "Muzhevinë", "Muzhevina", "Muzhevin", "Llugat", "Lluga", "Istogu i Poshtëm", "Istog i Poshtëm", "Dubravë",
+        "Dubrav", "Dubovë", "Dragolevc i Poshtëm", "Dragolevc"
+      ],
+      "arsyeja": "Montim i ndarësit linjor, pastrim traseje",
+      "shenimet": []
+    },
+    {
+      "id": "2026-12-18-30036009-1000",
+      "rajoni": "Prizren",
+      "lloji": "siguria",
+      "stacioni": "TS 35/10 kV Sharri (Dragash)",
+      "daljet": [{ "emri": "Rapqa", "kodi": "30036009", "tensioni": "10 kV" }],
+      "shtrirja": "dalja",
+      "trafostacionet": [],
+      "oraret": [{ "nga": "10:00", "deri": "14:00" }],
+      "vendet": ["Rrenc", "Rapqë e Poshtme", "Rapqë e Epërme", "Plavë", "Kërstec", "Buçe", "Brezne"],
+      "arsyeja": "Vendosja e ndarësit linjor",
+      "shenimet": []
+    },
+    {
+      "id": "2026-12-18-32000008-1000",
+      "rajoni": "Prizren",
+      "lloji": "siguria",
+      "stacioni": "TS 110/35/10 kV Theranda",
+      "daljet": [{ "emri": "J16 Budakova", "kodi": "32000008", "tensioni": "10 kV" }],
+      "shtrirja": "dalja",
+      "trafostacionet": [],
+      "oraret": [{ "nga": "10:00", "deri": "14:00" }],
+      "vendet": [
+        "Vërshec", "Staravuçinë", "Reçan", "Papaz", "Mohlan", "Greiçec", "Dragaqinë", "Dardhishtë e Ulët",
+        "Dardhishtë e Epërme", "Çadrak", "Budakovë", "Brigada 123"
+      ],
+      "arsyeja": "Vendosja e ndarësit linjor",
+      "shenimet": []
+    },
+    {
+      "id": "2026-12-18-40044006-1000",
+      "rajoni": "Ferizaj",
+      "lloji": "siguria",
+      "stacioni": "TS 35/10 kV Shtërpca",
+      "daljet": [{ "emri": "J06 Narcisi", "kodi": "40044006", "tensioni": "10 kV" }],
+      "shtrirja": "dalja",
+      "trafostacionet": [],
+      "oraret": [{ "nga": "10:00", "deri": "14:00" }],
+      "vendet": ["Vërbeshticë", "Sevce", "Jazhincë", "Brezovicë"],
+      "arsyeja": "Vendosja e ndarësit linjor",
+      "shenimet": []
+    },
+    {
+      "id": "2026-12-18-40042003-1030-pjese",
+      "rajoni": "Ferizaj",
+      "lloji": "siguria",
+      "stacioni": "TS 35/10 kV Ferizaj III",
+      "daljet": [{ "emri": "J03 Jezerci", "kodi": "40042003", "tensioni": "10 kV" }],
+      "shtrirja": "pjese",
+      "trafostacionet": [
+        "40042003057", "40042003060", "40042003061", "40042003191", "40042003264", "40042003275", "40042003276",
+        "40042003277", "40042003341", "40042003359", "40042003366"
+      ],
+      "oraret": [{ "nga": "10:30", "deri": "11:30" }],
+      "vendet": ["Jezerci", "Nerodime e Poshtme", "Jezerc"],
+      "arsyeja": "Montimi i ndarësit linjor",
+      "shenimet": ["kod_nga_trafostacioni"]
+    },
+    {
+      "id": "2026-12-18-41046004-0900",
+      "rajoni": "Ferizaj",
+      "lloji": "siguria",
+      "stacioni": "TS 35/10 kV Shtime",
+      "daljet": [{ "emri": "J04 Carraleva", "kodi": "41046004", "tensioni": "10 kV" }],
+      "shtrirja": "dalja",
+      "trafostacionet": [],
+      "oraret": [{ "nga": "09:00", "deri": "14:30" }],
+      "vendet": [
+        "Zborc", "Topillë", "Rancë", "Raçak Rrasat e Reçakut", "Raçak", "Pjetërshticë", "Llanishtë", "Karaçicë", "Greiçec",
+        "E Tiranës", "Dugë", "Devetak", "Carralevë", "Belincë", "2 Korriku"
+      ],
+      "arsyeja": "Vendosja e ndaresit linjor",
+      "shenimet": []
+    },
+    {
+      "id": "2026-12-18-41046005-1000-pjese",
+      "rajoni": "Ferizaj",
+      "lloji": "siguria",
+      "stacioni": "TS 35/10 kV Shtime",
+      "daljet": [{ "emri": "J02 Koshare", "kodi": "41046005", "tensioni": "10 kV" }],
+      "shtrirja": "pjese",
+      "trafostacionet": [
+        "41046005145", "41046005219", "41046005228", "41046005229", "41046005144", "41046005146", "41046005147",
+        "41046005207", "41046005224"
+      ],
+      "oraret": [{ "nga": "10:00", "deri": "15:00" }],
+      "vendet": ["Dramjak", "Llojza"],
+      "arsyeja": "Vendosja e ndaresit linjor",
+      "shenimet": ["kod_nga_trafostacioni"]
+    },
+    {
+      "id": "2026-12-18-40000009-0900",
+      "rajoni": "Ferizaj",
+      "lloji": "pala_e_trete",
+      "stacioni": "TS 110/35/10 kV Bibaj",
+      "daljet": [{ "emri": "J09 Drejtimi i Komogllavës", "kodi": "40000009", "tensioni": "10 kV" }],
+      "shtrirja": "dalja",
+      "trafostacionet": [],
+      "oraret": [{ "nga": "09:00", "deri": "14:00" }],
+      "vendet": ["Magj. Ferizaj-Kaçanik", "Komogllavë", "Gërlicë", "Fshat i Vjetër"],
+      "arsyeja": "Përfundimi i punimeve sipas PEE të aprovuar",
+      "shenimet": []
+    },
+    {
+      "id": "2026-12-18-74000006-1000",
+      "rajoni": "Mitrovicë",
+      "lloji": "siguria",
+      "stacioni": "TS 110/10(20) kV Skenderaj",
+      "daljet": [{ "emri": "J03 Turiqevci", "kodi": "74000006", "tensioni": "10 kV" }],
+      "shtrirja": "dalja",
+      "trafostacionet": [],
+      "oraret": [{ "nga": "10:00", "deri": "15:00" }],
+      "vendet": [
+        "Vojnikë", "Turiqevcë", "Te Xhamia - Burojë", "Reznik", "Rakinicë", "Ozdrim-Vojnik", "Lllaush", "Llaushë",
+        "Lagja Zyhrani - Llaushë", "Lagja Zenullahu - Llaushë", "Lagja Shala - Burojë", "Lagja Shabani - Llaushë",
+        "Lagja Sallahor - Turqevcë", "Lagja Lani - Llaushë", "Lagja Duraku - Burojë", "Kopiliq i Epërm", "Kopiliq e Ulët",
+        "Kopiliq", "Kllodernicë", "Klinë e Ulët", "Izbicë", "Broj", "Aqarevë"
+      ],
+      "arsyeja": "Vendosja e ndarësit linjor",
+      "shenimet": []
+    },
+    {
+      "id": "2026-12-18-73000005-1000",
+      "rajoni": "Mitrovicë",
+      "lloji": "siguria",
+      "stacioni": "TS 110/10 kV Vushtrria 2",
+      "daljet": [{ "emri": "J06 Novolani", "kodi": "73000005", "tensioni": "10 kV" }],
+      "shtrirja": "dalja",
+      "trafostacionet": [],
+      "oraret": [{ "nga": "10:00", "deri": "15:00" }],
+      "vendet": [
+        "Vërnicë", "Shallcë", "Reznik (Makiqt)", "Reznik", "Novolan", "Mihaliq", "Kollë", "Druar", "Bukosh"
+      ],
+      "arsyeja": "Vendosja e ndarësit linjor",
+      "shenimet": []
+    },
+    {
+      "id": "2026-12-18-74000012-1000-pjese",
+      "rajoni": "Mitrovicë",
+      "lloji": "siguria",
+      "stacioni": "TS 110/10(20) kV Skenderaj",
+      "daljet": [{ "emri": "J02 Terrnavci", "kodi": "74000012", "tensioni": "10 kV" }],
+      "shtrirja": "pjese",
+      "trafostacionet": ["74000012017", "74000012018", "74000012019", "74000012020", "74000012021"],
+      "oraret": [{ "nga": "10:00", "deri": "15:00" }],
+      "vendet": ["Tërrnavcë", "Kuqicë", "Klinë e Ulët", "Klinë e Mesme", "Klina e poshtme", "Klina e Epërme"],
+      "arsyeja": "Montimi i ndaresit linjor",
+      "shenimet": ["kod_nga_trafostacioni"]
+    },
+    {
+      "id": "2026-12-18-82082054-1000",
+      "rajoni": "Gjakovë",
+      "lloji": "siguria",
+      "stacioni": "TS 35/20 kV Malisheva",
+      "daljet": [{ "emri": "J11 Malisheva 2", "kodi": "82082054", "tensioni": "10 kV" }],
+      "shtrirja": "dalja",
+      "trafostacionet": [],
+      "oraret": [{ "nga": "10:00", "deri": "15:00" }],
+      "vendet": ["Rilindja Kombëtare", "Hamdi Berisha", "Gurbardhë", "Gërmiz", "Burim"],
+      "arsyeja": "Vendosja e ndarësit linjor",
+      "shenimet": []
+    },
+    {
+      "id": "2026-12-18-81000051-1000",
+      "rajoni": "Gjakovë",
+      "lloji": "siguria",
+      "stacioni": "TS 110/10(20) kV Gjakova 2",
+      "daljet": [{ "emri": "J43 Bishtazhini", "kodi": "81000051", "tensioni": "10 kV" }],
+      "shtrirja": "dalja",
+      "trafostacionet": [],
+      "oraret": [{ "nga": "10:00", "deri": "15:00" }],
+      "vendet": [
+        "Ura e Terzive", "Smaqi", "Ramamat", "Pjetërshan", "Pjetershan", "Marmull", "Marash", "Lipovec", "Kushavec",
+        "Kusar", "Gjakovë", "Gërçinë", "Dol", "Damjan", "Bistrazhin"
+      ],
+      "arsyeja": "Vendosja e ndaresit linjor",
+      "shenimet": []
+    },
+    {
+      "id": "2026-12-18-82081007-0900",
+      "rajoni": "Gjakovë",
+      "lloji": "investimi",
+      "stacioni": "TS 35/10 kV Gjakova I",
+      "daljet": [{ "emri": "J10 Denji", "kodi": "82081007", "tensioni": "10 kV" }],
+      "shtrirja": "dalja",
+      "trafostacionet": [],
+      "oraret": [{ "nga": "09:00", "deri": "17:00" }],
+      "vendet": [
+        "Vrajak", "Ratkoc", "Rakovin", "Polluzhë", "Kramovik", "Guri i Kuq", "Dobidol", "Dejnë", "Çifllak", "Bratotin"
+      ],
+      "arsyeja": "Vendosja e shtyllave të T.M.",
+      "shenimet": []
+    },
+    {
+      "id": "2026-12-18-61065004-1000",
+      "rajoni": "Gjilan",
+      "lloji": "siguria",
+      "stacioni": "TS 35/10 kV Kllokot",
+      "daljet": [{ "emri": "J04 Kllokoti", "kodi": "61065004", "tensioni": "10 kV" }],
+      "shtrirja": "dalja",
+      "trafostacionet": [],
+      "oraret": [{ "nga": "10:00", "deri": "15:00" }],
+      "vendet": [
+        "Radivojc-Hyrje", "Kllokot", "Radivojcë", "Radivojcë-Privat", "Skifteraj-te shkolla", "Radivojc-killa",
+        "Radivojc-Ruga e Devajes", "PISHINA \"BASHKIMI\"", "Budrikë", "Budrikë - Xhamia", "Remnik-hyrje",
+        "Remnik-Shkolla", "Remnik-te Lumi", "Remnik-Mahalla e Eperme", "Skifteraj-Toplant", "Skifteraj",
+        "Skifteraj-Rustovit", "Skifteraj -Lutak", "Kllokot e Re", "Remnik te Livadhet", "Skifterj-pompa e ujit",
+        "Te Zabeli", "Budrikë te varrezat", "Remnik - te malokt", "Kllokot - te Komuna", "te Shkolla"
+      ],
+      "arsyeja": "Vendosja e ndaresit linjor",
       "shenimet": []
     }
   ]

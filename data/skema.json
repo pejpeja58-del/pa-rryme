@@ -74,7 +74,12 @@
             "properties": { "nga": { "$ref": "#/$defs/ora" }, "deri": { "$ref": "#/$defs/ora" } }
           }
         },
-        "vendet": { "type": "array", "uniqueItems": true, "items": { "type": "string", "minLength": 2 } },
+        "vendet": {
+          "description": "Vetëm vende: fshatra, lagje, rrugë dhe pika orientuese.",
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 2, "not": { "pattern": "^(TS|NS|TSSH|NSSH)\\b|\\d{5}|[Kk]onsumator" } }
+        },
         "arsyeja": { "type": ["string", "null"], "minLength": 2 },
         "shenimet": {
           "type": "array",
@@ -86,7 +91,10 @@
             ]
           }
         }
-      }
+      },
+      "if": { "properties": { "shtrirja": { "const": "pjese" } } },
+      "then": { "properties": { "id": { "pattern": "-pjese(-[2-9]\\d*)?$" } } },
+      "else": { "properties": { "id": { "not": { "pattern": "-pjese" } } } }
     }
   }
 }

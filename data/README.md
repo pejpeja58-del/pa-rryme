@@ -5,7 +5,7 @@ Këtu do të jenë ndërprerjet e pastruara: një skedar JSON për çdo ditë, p
 Tani këtu janë:
 
 - [`skema.json`](skema.json), që e ndal çdo skedar me fushë të gabuar
-- [`shembuj/2026-12-18.json`](shembuj/2026-12-18.json), një njoftim i vërtetë për rajonin e Prishtinës, me shtatë ndërprerje
+- [`shembuj/2026-12-18.json`](shembuj/2026-12-18.json), një ditë e vërtetë për të shtatë rajonet: 22 dalje dhe 23 ndërprerje, të shkruara me dorë
 
 ## Skedari i ditës
 
@@ -30,7 +30,7 @@ Tani këtu janë:
 | `shtrirja` | `dalja` | `dalja` kur ndalet krejt linja, `pjese` kur ndalen vetëm disa trafostacione |
 | `trafostacionet` | `15100007152` | Vetëm kodet me 11 shifra |
 | `oraret` | `07:30` deri `09:00` | Një ose më shumë orare |
-| `vendet` | `Te ish-thertorja`, `N. Tereza` | Vendet ashtu si i shkruan njoftimi |
+| `vendet` | `Te ish-thertorja`, `N. Tereza` | Fshatra, lagje, rrugë dhe pika orientuese, ashtu si i shkruan njoftimi |
 | `arsyeja` | `Rregullimi i kallove në dalje të kthesës` | Arsyeja ashtu si e shkruan njoftimi |
 | `shenimet` | `pa_kod` | Çka mungon ose duket e dyshimtë |
 
@@ -41,7 +41,10 @@ Fusha që mungon në njoftim mbetet `null` ose listë bosh. Asgjë nuk plotësoh
 - **Orar i njëjtë, disa dalje:** një rekord, me disa `daljet`.
 - **Orare të ndryshme për dalje të ndryshme:** një rekord për secilin orar.
 - **E njëjta dalje ndalet dy herë në ditë:** një rekord, me dy `oraret`.
-- **Krejt dalja për pak kohë, pastaj vetëm një pjesë:** dy rekorde. I dyti ka `"shtrirja": "pjese"` dhe ID-ja e tij mbaron me `-pjese`.
+- **Krejt dalja për pak kohë, pastaj vetëm një pjesë:** dy rekorde, i dyti me `"shtrirja": "pjese"`.
+- **I njëjti njoftim në shqip dhe në anglisht:** një rekord, nga teksti shqip.
+
+Sa herë që `shtrirja` është `pjese`, ID-ja mbaron me `-pjese`.
 
 ## Kodi që mungon
 
@@ -64,5 +67,8 @@ Orari i dyshimtë nuk korrigjohet vetë. Lista `oraret` mbetet bosh dhe rekordi 
 ## Çka ndryshon nga njoftimi
 
 - Emrat e trafostacioneve, të dhënat personale dhe numrat e shtëpive nuk kalojnë këtu.
+- Te `vendet` hyjnë vetëm vende. Shënimet si `TS e KEDS-it` hiqen.
 - Numri para emrit të rrugës hiqet (`156. Rr. Sali Nivica` bëhet `Rr. Sali Nivica`), por datat që janë emra rrugësh mbeten: `12 Maji`, `2 Korriku`.
 - Vendi që përsëritet fjalë për fjalë shkruhet një herë. Shkrimet e ndryshme, si `Vragoli` dhe `Vragolli`, bashkohen më vonë, në fazën 18.
+- Stacioni shkruhet gjithmonë njësoj: `TS TS 35/10 KV Shtime` bëhet `TS 35/10 kV Shtime`.
+- Pika në fund të arsyes hiqet, përveç kur i takon një shkurtese, si `T.M.`
