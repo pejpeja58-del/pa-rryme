@@ -28,6 +28,17 @@ Komanda e pyet faqen e KEDS-it për shtatë rajone dhe pesë ditë, nga sot e tu
 
 Te dosja dalin një skedar për çdo ditë, si `2027/2027-01-31.json`, dhe `kalimet/2027.jsonl`, me një rresht për çdo kalim.
 
+## Ndarja në ndërprerje
+
+[`ndarja.js`](ndarja.js) e merr tekstin e një njoftimi dhe e ndan në blloqe. Një bllok është një ndërprerje, nga stacioni te arsyeja, me llojin e punimeve nga titulli mbi të.
+
+- **Fillimi:** „Nga TS“, „Në NS“, „Stabilimenti“ dhe format e tjera që i përdor KEDS-i. Lista e trafostacioneve nuk hap blloqe të reja.
+- **Fundi:** „Arsyeja“. Kur ajo mungon, blloku mbyllet te stacioni tjetër.
+- **Dalja pa stacion** e merr stacionin e bllokut para saj.
+- **Përsëritja në anglisht** kapërcehet.
+
+Fushat e çdo blloku, si kodi, orari dhe vendet, nxirren në fazën 8.
+
 ## Skedarët
 
 | Skedari | Për çka është |
@@ -36,10 +47,11 @@ Te dosja dalin një skedar për çdo ditë, si `2027/2027-01-31.json`, dhe `kali
 | [`kalimi.js`](kalimi.js) | Radha e kërkesave, pritjet dhe provat |
 | [`keds.js`](keds.js) | Një kërkesë te KEDS-i dhe kontrolli i përgjigjes |
 | [`arkivi.js`](arkivi.js) | Ruajtja dhe versionet |
-| [`merr.test.js`](merr.test.js) | Testet, me njoftime të shpikura |
+| [`ndarja.js`](ndarja.js) | Nga teksti i njoftimit në blloqe |
+| [`merr.test.js`](merr.test.js), [`ndarja.test.js`](ndarja.test.js) | Testet, me njoftime të shpikura |
 
 Testet nisen me `npm test` dhe nuk e prekin faqen e KEDS-it.
 
 ## Çka vjen
 
-Ndarja e njoftimit në ndërprerje (fazat 7 dhe 8) dhe nisja automatike (faza 11).
+Nxjerrja e fushave nga çdo bllok (faza 8) dhe nisja automatike (faza 11).

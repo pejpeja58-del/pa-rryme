@@ -4,7 +4,7 @@
 
 [Faqja e KEDS-it](https://www.keds-energy.com/shq/punime-ne-rrjet/njoftime-per-punime-ne-rrjet/) i shfaq njoftimet vetëm për pesë ditë. Pa Rrymë i ruan, që secili të mund ta shohë lagjen e vet ndër muaj dhe vite.
 
-> **Gjendja:** në ndërtim, faza 6 nga 30. Këtu janë rregullat, modeli i të dhënave, një ditë e plotë si shembull dhe komanda që i merr njoftimet. Kthimi në JSON, arkivi dhe faqja ende nuk janë gati.
+> **Gjendja:** në ndërtim, faza 7 nga 30. Këtu janë rregullat, modeli i të dhënave, një ditë e plotë si shembull, komanda që i merr njoftimet dhe ndarja e tyre në ndërprerje. Kthimi në JSON, arkivi dhe faqja ende nuk janë gati.
 
 ## Si do të punojë
 
