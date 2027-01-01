@@ -22,7 +22,7 @@
       "type": "object",
       "minProperties": 1,
       "propertyNames": { "$ref": "#/$defs/rajoni" },
-      "additionalProperties": { "enum": ["njoftim", "pa_njoftim", "gabim"] }
+      "additionalProperties": { "enum": ["njoftim", "njoftim_bosh", "pa_njoftim", "gabim"] }
     },
     "ne_kontroll": {
       "description": "Sa gjëra të kësaj dite presin kontroll me dorë dhe nuk janë te lista.",
@@ -35,6 +35,48 @@
     "data": { "type": "string", "pattern": "^20\\d{2}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])$" },
     "ora": { "type": "string", "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$" },
     "rajoni": { "enum": ["Prishtinë", "Pejë", "Prizren", "Ferizaj", "Mitrovicë", "Gjakovë", "Gjilan"] },
+    "caku": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": ["data", "ora"],
+      "properties": {
+        "data": { "$ref": "#/$defs/data" },
+        "ora": { "type": ["string", "null"], "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$" }
+      }
+    },
+    "ngjarja": {
+      "description": "Ndërprerje që nuk janë te njoftimet e përditshme, si reduktimet. Shkruhet me dorë, te ngjarjet.json.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "lloji", "nga", "deri", "kerkuar_nga", "rajonet", "pershkrimi", "burimet"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^20\\d{2}-\\d{2}-\\d{2}-[a-z]+$" },
+        "lloji": { "enum": ["reduktime"] },
+        "nga": { "type": "object", "$ref": "#/$defs/caku" },
+        "deri": { "description": "null kur burimet nuk e japin mbarimin.", "$ref": "#/$defs/caku" },
+        "kerkuar_nga": { "type": "string", "minLength": 3 },
+        "rajonet": {
+          "description": "null kur burimet nuk thonë ku.",
+          "type": ["array", "null"],
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/rajoni" }
+        },
+        "pershkrimi": { "type": "string", "minLength": 20 },
+        "burimet": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["emri", "faqja", "data"],
+            "properties": {
+              "emri": { "type": "string", "minLength": 2 },
+              "faqja": { "type": "string", "pattern": "^https://" },
+              "data": { "type": ["string", "null"], "pattern": "^20\\d{2}-\\d{2}-\\d{2}$" }
+            }
+          }
+        }
+      }
+    },
     "nderprerja": {
       "type": "object",
       "additionalProperties": false,

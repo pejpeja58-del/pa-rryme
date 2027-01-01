@@ -66,13 +66,33 @@ test('i ndaluari del nga lista, të tjerët mbeten, dhe dita e thotë', () => {
   const r = kontrollo(dita, { Pejë: 'Dalja me kod 51112222 dhe dalja me kod 51113333' }, skema);
   assert.deepEqual(r.dita.nderprerjet.map((x) => x.id), ['2027-03-12-51112222-0900']);
   assert.equal(r.dita.ne_kontroll, 1);
-  assert.deepEqual(r.dyshimta, [{ rajoni: 'Pejë', arsyet: ['pa orar'], rekordi: keq }]);
+  assert.deepEqual(r.dyshimta, [{ celesi: '2027-03-12-51113333-paore: pa orar', rajoni: 'Pejë', arsyet: ['pa orar'], rekordi: keq }]);
+});
+
+test('çka e ka parë dikush nuk pret më kontroll', () => {
+  const pa = { ...rekordi(), id: '2027-03-12-51113333-paore', oraret: [], shenimet: ['orar_i_dyshimte'] };
+  const celesi = '2027-03-12-51113333-paore: orar i dyshimtë';
+  const provo = (r, shqyrtuar, njoftimet = {}) => {
+    const { dita, dyshimta } = kontrollo({ data: '2027-03-12', nderprerjet: [r] }, njoftimet, skema, shqyrtuar);
+    return [dita.nderprerjet.length, dita.ne_kontroll, dyshimta.length];
+  };
+  assert.deepEqual(provo(pa, {}), [0, 1, 1]);
+  assert.deepEqual(provo(pa, { [celesi]: { pse: 'KEDS-i nuk e tha orën', prano: true } }), [1, 0, 0]);
+  assert.deepEqual(provo(pa, { [celesi]: { pse: 'Njoftimi është i papërfunduar' } }), [0, 0, 0]);
+  // Vendimi nuk vlen kur del një arsye tjetër, dhe të dhënat private nuk pranohen me vendim.
+  assert.deepEqual(provo({ ...pa, arsyeja: 'Thirr 044 123 456' }, { [celesi]: { pse: '', prano: true } }), [0, 1, 1]);
+  assert.deepEqual(provo({ ...rekordi(), arsyeja: 'Thirr 044 123 456' }, { '2027-03-12-51112222-0900: numër i gjatë': { pse: '', prano: true } }), [0, 1, 1]);
+  assert.deepEqual(provo(rekordi(), { '2027-03-12 Pejë: njoftim pa tekst': { pse: 'KEDS-i e la bosh' } }, { Pejë: '' }), [1, 0, 0]);
 });
 
 test('çka është në njoftim, por jo te rekordet, nuk humb pa u parë', () => {
   assert.deepEqual(mungesat('', []), ['njoftim pa tekst']);
   assert.deepEqual(mungesat('Njoftim në një formë të re', []), ['njoftim me tekst, por pa asnjë ndërprerje']);
   assert.deepEqual(mungesat('Dalja me kod 51112222\nDalja me kod 51119999\nKa BRRE, kodi 51118888', [rekordi()]), ['kodi 51119999 është në njoftim, por jo te rekordet']);
+  // Trafostacioni që arsyeja vetëm e përmend, kur dalja e tij është te rekordet.
+  assert.deepEqual(mungesat('Arsyeja: Energjizimi i TS 2-51112222009', [rekordi()]), []);
+  assert.equal(mungesat('Arsyeja: Energjizimi i TS 2-51119999009', [rekordi()]).length, 1);
+  assert.equal(mungesat('TS Lugu 51112222009', [rekordi()]).length, 1);
 });
 
 test('kodi i një rajoni tjetër nuk e ndal rekordin, por shënohet', () => {

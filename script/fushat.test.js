@@ -31,6 +31,8 @@ test('bllok i zakonshëm', () => {
 test('oraret e shkruara ndryshe', () => {
   for (const t of ['nga ora 9:00 deri në ora 10:30', 'prej orës 09:00 deri 10:30', 'nga ora 09:00-10:30', 'nga 09.00 – 10.30', 'ora (09:00 deri ne ora 10:30)']) assert.deepEqual(oraret(t), [{ nga: '09:00', deri: '10:30' }], t);
   assert.equal(oraret('nga ora 10:00 deri 10:15 dhe nga ora 13:45 deri 14:00').length, 2);
+  assert.deepEqual(oraret('nga ora 9:0 deri 16:0'), [{ nga: '09:00', deri: '16:00' }]);
+  assert.deepEqual(oraret('nga ora 9:00 deri 16:3'), []);
 });
 
 test('stacioni shkruhet gjithmonë njësoj', () => {
@@ -54,6 +56,12 @@ test('dalja dhe kodi i shkruar ndryshe', () => {
     const d = dalja(t);
     assert.deepEqual([d.emri, d.kodi], [emri, kodi], t);
   }
+});
+
+test('dy kode nën një emër janë dy dalje', () => {
+  const [r, ...tjera] = nga(['Nga TS 35/20kV Gama do të ndërpritet:', 'Dalja 10kV J10 Lugu-Kodra (kodi: 11112222 & 11113333 ) prej orës 10:00 deri në ora 15:30', ...FUNDI]);
+  assert.deepEqual(r.daljet.map((d) => [d.emri, d.kodi]), [['J10 Lugu-Kodra', '11112222'], ['J10 Lugu-Kodra', '11113333']]);
+  assert.deepEqual([r.id, tjera.length], ['2027-03-10-11112222-1000', 0]);
 });
 
 test('kodi që mungon nxirret nga trafostacionet', () => {

@@ -45,7 +45,10 @@ export function ktheDiten(data, rajonet, vendimet) {
     if (r.lexuar && (!lexuar || r.lexuar > lexuar)) lexuar = r.lexuar;
     const teRajonit = vendimetPer(rajoni, vendimet);
     const versionet = (r.versionet ?? []).map((v) => ({ ...v, teksti: v.html ? rreshtat(v.html).join('\n').trim() : '' }));
-    if (versionet.at(-1)?.html) njoftimet[rajoni] = versionet.at(-1).teksti;
+    if (versionet.at(-1)?.html) {
+      njoftimet[rajoni] = versionet.at(-1).teksti;
+      if (!njoftimet[rajoni]) gjendjet[rajoni] = 'njoftim_bosh';
+    }
     rekordet.push(
       ...ndiqNdryshimet(
         versionet.map(({ lexuar, html, teksti }) => ({
@@ -76,7 +79,7 @@ export function ktheDiten(data, rajonet, vendimet) {
     return rekordi;
   });
   const burimi = { emri: 'KEDS', faqja: `${FAQJA}/shq/punime-ne-rrjet/njoftime-per-punime-ne-rrjet/`, lexuar: lexuar?.slice(0, 10) ?? null };
-  return { ...kontrollo({ data, burimi, rajonet: gjendjet, ne_kontroll: 0, nderprerjet }, njoftimet, SKEMA), pritje: [...pritje.values()] };
+  return { ...kontrollo({ data, burimi, rajonet: gjendjet, ne_kontroll: 0, nderprerjet }, njoftimet, SKEMA, vendimet?.shqyrtuar), pritje: [...pritje.values()] };
 }
 
 /** Ditët që janë te arkivi, nga më e vjetra. */

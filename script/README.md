@@ -74,7 +74,7 @@ Komanda i merr njoftimet e ruajtura dhe i kthen në rekorde sipas [modelit](../d
 - **Kodi që mungon** nxirret nga trafostacionet, me shënimin `kod_nga_trafostacioni`.
 - **Vendet:** hiqen numrat e rrugëve e të shtëpive, trafostacionet dhe bizneset. „Rr. Sali Nivica“ kalon vetë. Emri pa „Rr.“ kalon vetëm kur del diku tjetër si rrugë në të njëjtin rajon, ose kur e ka miratuar dikush.
 - **Numrat e gjatë** që nuk janë kode të rrjetit hiqen kudo, sepse mund të jenë telefona ose shifra konsumatori.
-- **Vendimet** për emrat ruhen te `vendimet.json` e arkivit, jo këtu. Listat e fshatrave dhe të rrugëve janë te `fjalori.json`, po ashtu te arkivi.
+- **Vendimet** për emrat dhe për çka u ndal ruhen te `vendimet.json` e arkivit, jo këtu. Listat e fshatrave dhe të rrugëve janë te `fjalori.json`, po ashtu te arkivi.
 
 Ditët e vjetra kthehen prapë çdo herë. Kështu një emër i miratuar sot hyn edhe te njoftimet e muajit të kaluar.
 
@@ -82,7 +82,20 @@ Ditët e vjetra kthehen prapë çdo herë. Kështu një emër i miratuar sot hyn
 
 [`kontrolli.js`](kontrolli.js) është porta e fundit. I lexon vetëm fushat e gata dhe nuk i beson pjesës tjetër të skriptit. Kur gjen gabim, e ndal rekordin dhe e shkruan arsyen. [Modeli](../data/README.md#çka-ndalet) tregon çka ndalet.
 
-Te njoftimet e vitit 2026 u ndalën 13 gjëra nga rreth 3.500 ndërprerje: orare që mungojnë ose janë mbrapsht, kode të shkruara gabim, një vend i prishur dhe dy njoftime pa tekst.
+Te njoftimet e vitit 2026 u ndalën 13 gjëra. Gjashtë u zgjidhën duke e ndrequr skriptin, dhe kështu u gjetën katër ndërprerje që mungonin, tri prej tyre të shkruara vetëm në anglisht. Shtatë të tjerat i shikoi dikush: një emër vendi u ndreq, dy rekorde hynë pa orar, kurse katër herë njoftimi ishte bosh, i papërfunduar ose me kod të gabuar.
+
+Viti 2026 tani ka 3.520 ndërprerje dhe asnjë rekord në kontroll. Rreth 1.700 emra vendesh presin ende fjalorin (faza 18).
+
+Kur gabimi është te vetë njoftimi, vendimi shkruhet te `vendimet.json`, nën `shqyrtuar`. Çelësi kopjohet nga `dyshimta/`:
+
+```json
+"shqyrtuar": {
+  "2027-03-12-51113333-paore: orar i dyshimtë": { "pse": "KEDS-i ka shkruar 10:30 deri 10:30.", "prano": true },
+  "2027-03-12 Pejë: njoftim pa tekst": { "pse": "KEDS-i e publikoi njoftimin bosh." }
+}
+```
+
+Me `prano` rekordi hyn te lista pa orar. Pa të mbetet jashtë, por nuk pret më kontroll.
 
 ## Skedarët
 
@@ -107,4 +120,4 @@ Testet nisen me `npm test` dhe nuk e prekin faqen e KEDS-it. GitHub i nis vetë 
 
 ## Çka vjen
 
-Viti 2026 hyn i tëri në arkiv (faza 14).
+Shtatë ditë rresht arkivi krahasohet me dorë me faqen e KEDS-it (faza 15).

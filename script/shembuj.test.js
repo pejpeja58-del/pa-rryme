@@ -33,6 +33,26 @@ test('çdo shembull e kalon skemën', async () => {
   for (const skedari of await readdir(new URL('../data/shembuj/', import.meta.url))) assert.deepEqual(gabimet(await lexo(`shembuj/${skedari}`), skema), [], skedari);
 });
 
+test('ngjarjet kanë burime dhe radhë', async () => {
+  const ngjarjet = await lexo('ngjarjet.json');
+  const koha = (c) => `${c.data} ${c.ora ?? '00:00'}`;
+  for (const n of ngjarjet) {
+    assert.deepEqual(gabimet(n, skema.$defs.ngjarja, skema), [], n.id);
+    assert.ok(n.id.startsWith(n.nga.data), n.id);
+    assert.ok(!n.deri || koha(n.nga) <= koha(n.deri), n.id);
+    assert.ok(new Set(n.burimet.map((b) => b.emri)).size > 1, `${n.id}: një burim nuk mjafton`);
+  }
+  assert.deepEqual(ngjarjet.map((n) => n.id), [...new Set(ngjarjet.map((n) => n.id))].sort());
+});
+
+test('njoftimi i zbrazët shënohet veç', () => {
+  const lexuar = '2027-03-10T09:17:00Z';
+  const { dita, dyshimta } = ktheDiten('2027-03-12', { Pejë: { gjendja: 'njoftim', lexuar, versionet: [{ lexuar, html: '<p>&nbsp;</p>' }] } }, {});
+  assert.deepEqual([dita.rajonet, dita.nderprerjet], [{ Pejë: 'njoftim_bosh' }, []]);
+  assert.deepEqual(dyshimta.map((d) => d.celesi), ['2027-03-12 Pejë: njoftim pa tekst']);
+  assert.deepEqual(gabimet(dita, skema), []);
+});
+
 test('18 dhjetori: 22 dalje dhe 23 ndërprerje dalin njësoj si me dorë', () => {
   const rajonet = Object.fromEntries(
     Object.keys(shembulli.rajonet).map((rajoni) => {

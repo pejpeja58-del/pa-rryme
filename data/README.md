@@ -6,6 +6,7 @@ Tani këtu janë:
 
 - [`skema.json`](skema.json), që e ndal çdo skedar me fushë të gabuar
 - [`shembuj/2026-12-18.json`](shembuj/2026-12-18.json), një ditë e vërtetë për të shtatë rajonet: 22 dalje dhe 23 ndërprerje, të shkruara me dorë
+- [`ngjarjet.json`](ngjarjet.json), reduktimet e vitit 2026, me burime
 
 ## Skedari i ditës
 
@@ -13,11 +14,11 @@ Tani këtu janë:
 | --- | --- |
 | `data` | Dita e ndërprerjeve |
 | `burimi` | Kush e publikoi, në cilën faqe dhe kur u lexua |
-| `rajonet` | Gjendja e secilit rajon: `njoftim`, `pa_njoftim` ose `gabim` |
+| `rajonet` | Gjendja e secilit rajon: `njoftim`, `njoftim_bosh`, `pa_njoftim` ose `gabim` |
 | `ne_kontroll` | Sa gjëra të asaj dite u ndalën dhe presin dikë t'i shohë |
 | `nderprerjet` | Lista e ndërprerjeve |
 
-`pa_njoftim` do të thotë që KEDS-i nuk ka publikuar asgjë për atë ditë, jo që pati rrymë gjithkund. `gabim` do të thotë që faqja nuk u përgjigj, prandaj dita duhet lexuar prapë.
+`pa_njoftim` do të thotë që KEDS-i nuk ka publikuar asgjë për atë ditë, jo që pati rrymë gjithkund. `njoftim_bosh` do të thotë që e publikoi njoftimin pa tekst. `gabim` do të thotë që faqja nuk u përgjigj, prandaj dita duhet lexuar prapë.
 
 ## Një ndërprerje
 
@@ -45,7 +46,7 @@ Fusha që mungon në njoftim mbetet `null` ose listë bosh. Asgjë nuk plotësoh
 - **Orare të ndryshme për dalje të ndryshme:** një rekord për secilin orar. E njëjta vlen për trafostacionet e një liste.
 - **E njëjta dalje ndalet dy herë në ditë:** një rekord, me dy `oraret`.
 - **Krejt dalja për pak kohë, pastaj vetëm një pjesë:** dy rekorde, i dyti me `"shtrirja": "pjese"`.
-- **I njëjti njoftim në shqip dhe në anglisht:** një rekord, nga teksti shqip.
+- **I njëjti njoftim në shqip dhe në anglisht:** një rekord, nga teksti shqip. Kur një ndërprerje del vetëm në anglisht, merret prej aty.
 - **E njëjta ndërprerje e shkruar dy herë**, edhe nën dy rajone ose me arsye tjetër: një rekord, me vendet e të dyjave.
 
 Sa herë që `shtrirja` është `pjese`, ID-ja mbaron me `-pjese`. Kur nuk ka kod, ID-ja e ka rajonin, si `2026-12-18-pakod-peje-0900`, dhe kur dy rekorde do ta kishin ID-në njësoj, i dyti merr `-2`.
@@ -83,7 +84,7 @@ Tetë shifrat e para të kodit të trafostacionit janë kodi i daljes: `15100007
 | `pa_kod` | Nuk ka asnjë kod |
 | `kod_i_dyshimte` | Kodi nuk ka 8 ose 11 shifra |
 | `pa_orar` | Njoftimi nuk e thotë orën |
-| `orar_i_dyshimte` | Ora e mbarimit del para fillimit, si `14:45` deri `5:00` |
+| `orar_i_dyshimte` | Ora e mbarimit nuk është pas fillimit, si `14:45` deri `5:00` ose `10:30` deri `10:30` |
 | `pa_vende` | Nuk ka listë vendesh |
 | `pa_lloj` | Njoftimi nuk ka titull me llojin e punimeve |
 | `emra_te_panjohur` | Skripti nuk i njohu disa emra si vende, prandaj ata nuk janë te lista dhe ajo mund të mos jetë e plotë |
@@ -96,7 +97,7 @@ Shifra e parë e kodit: 1 Prishtinë, 3 Prizren, 4 Ferizaj, 5 Pejë, 6 Gjilan, 7
 
 Një rekord nuk hyn te lista kur:
 
-- nuk ka orar, ose ora e mbarimit del para fillimit
+- nuk ka orar, ose ora e mbarimit nuk është pas fillimit
 - njoftimi ka listë vendesh, por skripti nuk nxori asnjë
 - nuk ka as vend, as kod, dhe nuk është rënie e krejt një stacioni
 - te ndonjë fushë del telefon, shifër konsumatori ose numër tjetër i gjatë që nuk është kod rrjeti
@@ -104,6 +105,24 @@ Një rekord nuk hyn te lista kur:
 - nuk i përgjigjet skemës
 
 Në kontroll shkojnë edhe njoftimi pa tekst, dhe kodi që është te njoftimi por nuk doli te asnjë rekord. Asgjë nuk korrigjohet me hamendje: i ndaluari pret derisa ta shohë dikush, kurse `ne_kontroll` tregon sa janë.
+
+Ndonjëherë gabimi është te vetë njoftimi, për shembull `10:30` deri `10:30`. Atëherë ai që e shikon mund ta pranojë rekordin pa orar. Rekordi hyn me `oraret` bosh dhe me shënimin `orar_i_dyshimte`. Telefonat dhe shifrat nuk kalojnë as me vendim.
+
+## Ngjarjet
+
+Te [`ngjarjet.json`](ngjarjet.json) shkruhen ndërprerjet që nuk dalin te njoftimet e përditshme. Tani janë tri reduktime të vitit 2026: 14 dhe 20 janar, dhe 10–11 dhjetor. Ato shkruhen me dorë, nga së paku dy burime.
+
+| Fusha | Çka mban |
+| --- | --- |
+| `id` | Data e fillimit dhe lloji |
+| `lloji` | `reduktime` |
+| `nga`, `deri` | Data dhe ora. `null` kur burimet nuk e thonë |
+| `kerkuar_nga` | Kush e kërkoi |
+| `rajonet` | Ku ndodhi, ose `null` kur burimet nuk e thonë |
+| `pershkrimi` | Çka ndodhi dhe çka nuk dihet |
+| `burimet` | Emri, lidhja dhe data e secilit burim |
+
+Këto nuk janë orë pa rrymë për secilin: gjatë reduktimeve rryma ndalej me radhë, sipas zonave.
 
 ## Çka ndryshon nga njoftimi
 

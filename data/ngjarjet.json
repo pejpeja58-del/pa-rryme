@@ -1,0 +1,103 @@
+[
+  {
+    "id": "2026-01-14-reduktime",
+    "lloji": "reduktime",
+    "nga": {
+      "data": "2026-01-14",
+      "ora": null
+    },
+    "deri": {
+      "data": "2026-01-14",
+      "ora": null
+    },
+    "kerkuar_nga": "KOSTT",
+    "rajonet": null,
+    "pershkrimi": "Mbrëmjen e 13 janarit KOSTT-i njoftoi se duhej ta kufizonte ngarkesën, sepse energjia e siguruar nuk e mbulonte konsumin. Pasditen e 14 janarit tha se gjendja u rregullua. Orët dhe zonat nuk u gjetën.",
+    "burimet": [
+      {
+        "emri": "Koha",
+        "faqja": "https://www.koha.net/en/arberi/paralajmerohen-reduktime-te-rrymes-neser",
+        "data": "2026-01-13"
+      },
+      {
+        "emri": "Shenjester",
+        "faqja": "https://shenjester.net/index.php/2026/01/14/reduktimet-e-rrymes-dhe-uji-i-ndotur-rendojne-gjendjen-pas-vershimeve/",
+        "data": "2026-01-14"
+      },
+      {
+        "emri": "Telegrafi",
+        "faqja": "https://telegrafi.com/problemet-e-kosoves-b-shkaktojne-cekuilibra-kostt-nen-presion-evropian/",
+        "data": null
+      }
+    ]
+  },
+  {
+    "id": "2026-01-20-reduktime",
+    "lloji": "reduktime",
+    "nga": {
+      "data": "2026-01-20",
+      "ora": "10:00"
+    },
+    "deri": null,
+    "kerkuar_nga": "KOSTT",
+    "rajonet": null,
+    "pershkrimi": "KOSTT-i kërkoi kufizim të ngarkesës nga ora 10:00, sepse energjia e siguruar ishte rreth 26% më e vogël se kërkesa. Më 21 janar tha se sistemi u stabilizua dhe reduktimet mbaruan. Ora e mbarimit dhe zonat nuk u gjetën.",
+    "burimet": [
+      {
+        "emri": "Meteo Ballkan",
+        "faqja": "https://meteoballkan.com/kostt-paralajmeron-reduktime-nga-ora-1000-thote-se-po-perballet-me-situate-te-papranueshme/",
+        "data": "2026-01-20"
+      },
+      {
+        "emri": "Kosovo Online",
+        "faqja": "https://www.kosovo-online.com/vesti/drustvo/kostt-sistem-stabilizovan-nakon-povratka-bloka-b2-21-1-2026",
+        "data": "2026-01-21"
+      },
+      {
+        "emri": "Telegrafi",
+        "faqja": "https://telegrafi.com/problemet-e-kosoves-b-shkaktojne-cekuilibra-kostt-nen-presion-evropian/",
+        "data": null
+      }
+    ]
+  },
+  {
+    "id": "2026-12-10-reduktime",
+    "lloji": "reduktime",
+    "nga": {
+      "data": "2026-12-10",
+      "ora": "11:00"
+    },
+    "deri": {
+      "data": "2026-12-11",
+      "ora": "19:26"
+    },
+    "kerkuar_nga": "KOSTT",
+    "rajonet": [
+      "Prishtinë",
+      "Pejë",
+      "Prizren",
+      "Ferizaj",
+      "Mitrovicë",
+      "Gjakovë",
+      "Gjilan"
+    ],
+    "pershkrimi": "KOSTT-i e udhëzoi KEDS-in ta ulte ngarkesën në mbarë vendin, sepse energjia e siguruar nuk e mbulonte konsumin. Rryma ndalej me radhë, rreth dy orë në ditë për zonë. Ndërprerje u raportuan edhe para e pas këtyre orëve; ato që vazhduan, KOSTT-i i lidhi me probleme lokale në rrjetin e shpërndarjes.",
+    "burimet": [
+      {
+        "emri": "N1",
+        "faqja": "https://n1info.rs/vesti/kostt-objavio-da-su-pocele-restrikcije-struje-na-kosovu/",
+        "data": "2026-12-10"
+      },
+      {
+        "emri": "Radio Evropa e Lirë",
+        "faqja": "https://www.evropaelire.org/a/kosova-pa-rryme-kush-mban-pergjegjesi/33917907.html",
+        "data": "2026-12-11"
+      },
+      {
+        "emri": "Koha",
+        "faqja": "https://www.koha.net/arberi/hiqen-reduktimet-nje-ore-e-gjysme-pas-ndaljes-se-bllokut-b2",
+        "data": "2026-12-12"
+      }
+    ]
+  }
+]

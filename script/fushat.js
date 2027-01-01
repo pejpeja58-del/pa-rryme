@@ -3,18 +3,22 @@
 import { VEREJTJE } from './ndarja.js';
 import { mbuloEmrat, ndajVendet } from './vendet.js';
 
-const ORARI = /(\d{1,2})\s*[:.]\s*(\d{2})\s*\)?\s*(?:deri|-|–)\s*(?:(?:n[eë]|te)\s+)?(?:or[aëe]s?n?\s+)?(\d{1,2})\s*[:.]\s*(\d{2})/g;
+// "16:0" është 16:00 me një zero të harruar.
+const ORARI = /(\d{1,2})\s*[:.]\s*(\d{2}|0(?!\d))\s*\)?\s*(?:deri|-|–)\s*(?:(?:n[eë]|te)\s+)?(?:or[aëe]s?n?\s+)?(\d{1,2})\s*[:.]\s*(\d{2}|0(?!\d))/g;
 const NISJA_E_ORARIT = /\(?(?:\bn[eë] dy \w+,?\s*)?\b(?:(?:nga|prej)\s+(?:or[aëe]s?n?\b|\(?\d{1,2}[:.])|ora\s+\d)/i;
 const TENSIONI = /(\d{1,3})\s*(\(\s*\d{2}\s*\))?\s*[[(]?\s*kV\s*[\])]?/i;
 const DALJA = /\b(?:dalj(?:a|en|ja|ës)?|L\.?\s?P\.?|furnizuesi)\s*(?=(?:nr|J\s?\d{1,2}\b|[^\n(]{1,30}\(\s*(?:me )?kodi?\s*:?\s*\d{8}(?!\d)|\d{1,3}\s*(?:\(\s*\d{2}\s*\))?\s*[[(]?\s*kV))/i;
 const TRAFO = /^(?:\S{1,3}\s+)?(?:(?:TS|NS|S)\s*:?\s*(?:10|20|35)\s*(?:\(\d+\)\s*)?(?:[[(]?kV[\])]?\s*)?\/\s*0?\s*[.,]?\s*0?4|\d{11}\s*[-–])/;
 const KODI = /(?:\bkod(?:i|in|et)?\b\s*:?\s*\(?\s*|[-–]\s*(?=\d{8}(?!\d)))(\d{4,13})/i;
 
+// "(kodi: 11112222 & 11113333)": dy dalje me një emër
+const KODET_TJERA = /(?<=\d{8}\s*(?:&|dhe|,|\/)\s*)\d{8}(?!\d)/g;
+
 const dy = (n) => String(n).padStart(2, '0');
 
 /** Të gjitha oraret e një teksti, si [{ nga: "09:00", deri: "09:15" }]. */
 export function oraret(teksti) {
-  return [...teksti.matchAll(ORARI)].map(([, a, b, c, d]) => ({ nga: `${dy(a)}:${b}`, deri: `${dy(c)}:${d}` }));
+  return [...teksti.matchAll(ORARI)].map(([, a, b, c, d]) => ({ nga: `${dy(a)}:${b.padEnd(2, '0')}`, deri: `${dy(c)}:${d.padEnd(2, '0')}` }));
 }
 
 const iMundshem = ({ nga, deri }) => nga < deri && deri < '24:00' && nga.slice(3) < '60' && deri.slice(3) < '60';
@@ -90,10 +94,11 @@ function pjesaESiperme(rreshtat) {
       njesite.push({ trafo: true, kodet, shifrat: KODI.exec(r)?.[1] ?? null, oraret: o });
     } else if (DALJA.test(r) || /^\p{Lu}[^:\n]{2,40}\bme kod\s*:?\s*\d{8}(?!\d)/u.test(r)) {
       const d = dalja(r.slice(DALJA.exec(r)?.index ?? 0));
+      const daljet = [d, ...(d.kodi ? (r.match(KODET_TJERA) ?? []) : []).map((kodi) => ({ ...d, kodi, shifrat: kodi }))];
       if (koke) {
-        koka.daljet.push(d);
+        koka.daljet.push(...daljet);
         koka.oraret.push(...o);
-      } else njesite.push({ dalja: d, oraret: o });
+      } else njesite.push(...daljet.map((dalja) => ({ dalja, oraret: o })));
       if (kodet.length) njesite.push({ trafo: true, kodet, oraret: o });
     } else if (o.length) {
       const pa = njesite.filter((n) => !n.oraret.length);

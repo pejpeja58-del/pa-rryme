@@ -67,26 +67,42 @@ export function mungesat(teksti, rekordet) {
   const pa = teksti
     .split('\n')
     .filter((r) => !VEREJTJE.test(r))
-    .flatMap((r) => r.match(/(?<!\d)(?:\d{8}|\d{11})(?!\d)/g) ?? [])
+    .flatMap((r) =>
+      (r.match(/(?<!\d)(?:\d{8}|\d{11})(?!\d)/g) ?? [])
+        // "Arsyeja: Energjizimi i TS 11112222003": trafostacioni vetëm përmendet, kur dalja e tij është te rekordet
+        .filter((k) => !(k.length === 11 && /^Arsy/.test(r) && gjetur.includes(`"${k.slice(0, 8)}"`))),
+    )
     .filter((k) => kodRrjeti(k) && !gjetur.includes(k));
   return [...new Set(pa)].map((k) => `kodi ${k} është në njoftim, por jo te rekordet`);
 }
 
+/** Vetëm këto mund t'i pranojë dikush. Arsyet që i mbrojnë të dhënat private nuk hapen me vendim. */
+const PRANOHEN = ['pa orar', 'orar i dyshimtë'];
+
 /**
- * `tekstet`: { Prishtinë: teksti i versionit të fundit }, vetëm për rajonet që kanë njoftim.
- * Kthen ditën me rekordet që kaluan dhe `dyshimta`: [{ rajoni, arsyet, rekordi? }].
+ * `njoftimet`: { Prishtinë: teksti i versionit të fundit }, vetëm për rajonet që kanë njoftim.
+ * `shqyrtuar`: { celesi: { pse, prano? } } për çka e ka parë dikush. Me `prano` rekordi hyn te lista me shënimin e vet,
+ * pa të mbetet jashtë. Në të dyja rastet nuk pret më kontroll.
+ * Kthen ditën me rekordet që kaluan dhe `dyshimta`: [{ celesi, rajoni, arsyet, rekordi? }].
  */
-export function kontrollo(dita, njoftimet, skema) {
+export function kontrollo(dita, njoftimet, skema, shqyrtuar = {}) {
   const dyshimta = [];
   const nderprerjet = [];
+  const ndal = (rajoni, arsyet, rekordi) => {
+    // Arsyet janë pjesë e çelësit: kur del një arsye e re, vendimi i vjetër nuk vlen.
+    const celesi = `${rekordi?.id ?? `${dita.data} ${rajoni}`}: ${arsyet.join(', ')}`;
+    const vendimi = shqyrtuar[celesi];
+    if (vendimi?.prano && arsyet.every((a) => PRANOHEN.includes(a))) nderprerjet.push(meShenime(rekordi));
+    else if (!vendimi || vendimi.prano) dyshimta.push({ celesi, rajoni, arsyet, ...(rekordi && { rekordi }) });
+  };
   for (const r of dita.nderprerjet) {
     const arsyet = arsyetENdaljes(r, skema);
-    if (arsyet.length) dyshimta.push({ rajoni: r.rajoni, arsyet, rekordi: r });
+    if (arsyet.length) ndal(r.rajoni, arsyet, r);
     else nderprerjet.push(meShenime(r));
   }
   for (const [rajoni, teksti] of Object.entries(njoftimet)) {
     const arsyet = mungesat(teksti, dita.nderprerjet);
-    if (arsyet.length) dyshimta.push({ rajoni, arsyet });
+    if (arsyet.length) ndal(rajoni, arsyet);
   }
   return { dita: { ...dita, ne_kontroll: dyshimta.length, nderprerjet }, dyshimta };
 }

@@ -55,6 +55,22 @@ const STACIONI = new RegExp(
 );
 const HAPESI = /^(?:N ?ga|N[eë])\s+(?:dalj|LP|linj)|^Dalj|^(?:TS|NS|TSSH|NSSH)\b|^L\.?P\.?\s*\d|^TR\s?\d|^Furnizuesi|^Do të ndër|^Degëzimi/i;
 const ANGLISHT = /^(?:ENGLISH\b|English version|From (?:TS|NS)\b|The following\b|Works (?:by|on)\b|Locations?:|Reason:)/i;
+// Disa njoftime përsëriten në anglisht, kurse ndonjë ndërprerje del vetëm aty. Me këto fjalë blloku anglisht
+// lexohet si të tjerët. Arsyeja mbetet ashtu si është shkruar.
+const NGA_ANGLISHTJA = [
+  [/^Works\b.*\bthird\b.*/i, 'Punime nga pala e tretë'],
+  [/^Works\b.*\b(?:invest|project).*/i, 'Punime në projekte investive'],
+  [/^From (?=(?:TS|NS)\b)/i, 'Nga '],
+  [/,?\s*(?:the following )?will be (?:switched off|disconnected)/gi, ' do të ndërprehet'],
+  [/\b(\d{2}\s*\[?kV\]?)\s+feeder\b/gi, 'Dalja $1'],
+  [/,?\s*(\(?)\bcode\b/gi, ' $1kodi'],
+  [/\bfrom (?=\d{1,2}[:.]\d{2})/gi, 'nga ora '],
+  [/(?<=\d) to (?=\d{1,2}[:.]\d{2})/gi, ' deri në ora '],
+  [/\bLocations?:/gi, 'Vendet:'],
+  [/\bReason:/gi, 'Arsyeja:'],
+  [/([:,]\s*)([^:,\s][^:,]*?) Street\b/g, '$1Rr. $2'],
+  [/\(Businesses\)/gi, '(Bizneset)'],
+];
 const SHTESE = /^Shtes[eë]\W*$/i;
 // "Vërejtje! Dalja ka BRRE" është shënim për centralet, jo pjesë e ndërprerjes. Kur BRRE del vetëm në fund të një
 // rreshti tjetër, rreshti duhet: "Vendet: Alfa, Beta si dhe BRRE Filani".
@@ -72,31 +88,19 @@ export function llojiITitullit(rreshti) {
   return /siguri/.test(t) ? 'siguria' : null;
 }
 
-/**
- * Kthen blloqet sipas radhës: { lloji, stacioni, rreshtat }.
- * `stacioni` ka vlerë vetëm kur blloku nuk e përmend vetë stacionin dhe e merr nga blloku para tij.
- */
-export function ndaj(html) {
+const eshteStacion = (rreshti) => STACIONI.test(rreshti) && !TRAFO.test(rreshti);
+
+function neBlloqe(rreshtat) {
   const blloqet = [];
   let lloji = null;
   let blloku = null;
-  let ndarje = false; // pas arsyes erdhi një numër ose vijë ndarëse
-  let anglisht = false;
   let stacioniIFundit = null;
 
-  for (const origjinali of rreshtat(html)) {
-    if (VETEM_SHENJA.test(origjinali)) {
-      ndarje = true;
-      continue;
-    }
+  for (const origjinali of rreshtat) {
+    if (VETEM_SHENJA.test(origjinali)) continue;
     const rreshti = origjinali.replace(NUMRI, '');
     const titulli = llojiITitullit(rreshti);
-    const stacion = STACIONI.test(rreshti) && !TRAFO.test(rreshti);
-
-    // Disa njoftime përsëriten në anglisht. Teksti shqip mjafton.
-    if (ANGLISHT.test(rreshti)) anglisht = true;
-    else if (titulli || stacion) anglisht = false;
-    if (anglisht) continue;
+    const stacion = eshteStacion(rreshti);
 
     if (titulli) {
       lloji = titulli;
@@ -122,7 +126,35 @@ export function ndaj(html) {
     if (/^Vend/.test(rreshti)) blloku.vendet = true;
     if (/^Arsy/.test(rreshti)) blloku.arsyeja = true;
     blloku.rreshtat.push(pasArsyes || stacion ? rreshti : origjinali);
-    ndarje = false;
   }
   return blloqet.map(({ lloji, stacioni = null, rreshtat }) => ({ lloji, stacioni, rreshtat }));
+}
+
+/** Kodet e daljeve. Te trafostacioni janë tetë shifrat e para. */
+const kodet = (rreshtat) => (rreshtat.join('\n').match(/(?<!\d)(?:\d{8}|\d{11})(?!\d)/g) ?? []).map((k) => k.slice(0, 8));
+
+/**
+ * Kthen blloqet sipas radhës: { lloji, stacioni, rreshtat }.
+ * `stacioni` ka vlerë vetëm kur blloku nuk e përmend vetë stacionin dhe e merr nga blloku para tij.
+ */
+export function ndaj(html) {
+  const shqip = [];
+  const anglisht = [];
+  let pjesa = shqip;
+  for (const origjinali of rreshtat(html)) {
+    const rreshti = origjinali.replace(NUMRI, '');
+    if (ANGLISHT.test(rreshti)) pjesa = anglisht;
+    else if (llojiITitullit(rreshti) || eshteStacion(rreshti)) pjesa = shqip;
+    pjesa.push(pjesa === anglisht ? rreshti : origjinali);
+    // titulli shqip vlen edhe për bllokun anglisht që e pason
+    if (pjesa === shqip && llojiITitullit(rreshti)) anglisht.push(rreshti);
+  }
+  // Nga pjesa në anglisht merret vetëm blloku me kode që teksti shqip nuk i ka fare. Pa kod nuk dihet a është përsëritje.
+  const teNjohur = new Set(kodet(shqip));
+  const neShqip = anglisht.flatMap((r) => NGA_ANGLISHTJA.reduce((t, [para, pas]) => t.replace(para, pas), r).split(PJESET)).map((r) => r.trim());
+  const teRi = neBlloqe(neShqip).filter((b) => {
+    const k = kodet(b.rreshtat);
+    return k.length && k.every((kodi) => !teNjohur.has(kodi));
+  });
+  return [...neBlloqe(shqip), ...teRi];
 }

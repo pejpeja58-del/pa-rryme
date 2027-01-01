@@ -90,6 +90,19 @@ test('përsëritja në anglisht kapërcehet', () => {
   assert.deepEqual(shkurt(r), [['siguria', 4], ['siguria', 4]]);
 });
 
+test('ndërprerja që del vetëm në anglisht merret prej aty', () => {
+  const anglisht = ['From TS 35/10 kV Gama will be disconnected:', '10 kV feeder Lugu (Businesses) (code: 51113333) from 07:30 to 08:30.', 'Locations: Kodra Street, Alfa.', 'Reason: Testing.'];
+  const pritet = ['Nga TS 35/10 kV Gama do të ndërprehet:', 'Dalja 10 kV Lugu (Bizneset) (kodi: 51113333) nga ora 07:30 deri në ora 08:30.', 'Vendet: Rr. Kodra, Alfa.', 'Arsyeja: Testing.'];
+  const r = ndaj(html(TITULLI, ...A, 'Works by third party', '1.', ...anglisht));
+  assert.deepEqual(shkurt(r), [['siguria', 4], ['pala_e_trete', 4]]);
+  assert.deepEqual(r[1].rreshtat, pritet);
+  // Në një rresht të vetëm, nën titullin shqip.
+  const [, e] = ndaj(html(TITULLI, 'From TS Gama 35/10(20) [kV], the following will be switched off: 10 kV feeder J21 Lugu, Code 51113333 from 11:00 to 15:00 Locations: Alfa Reason: Testing.', ...A));
+  assert.deepEqual([e.lloji, e.rreshtat], ['siguria', ['Nga TS Gama 35/10(20) [kV] do të ndërprehet: Dalja 10 kV J21 Lugu kodi 51113333 nga ora 11:00 deri në ora 15:00', 'Vendet: Alfa', 'Arsyeja: Testing.']]);
+  // Pa kod nuk dihet a është përsëritje, prandaj nuk merret.
+  assert.equal(ndaj(html(TITULLI, ...A, anglisht[0], '10 kV feeder Lugu from 07:30 to 08:30.', ...anglisht.slice(2))).length, 1);
+});
+
 test('njoftimi i zbrazët nuk jep asnjë bllok', () => {
   assert.deepEqual(ndaj('<p>&nbsp;</p>\r\n\r\n<p>&nbsp;</p>'), []);
 });
