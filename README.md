@@ -4,7 +4,7 @@
 
 [Faqja e KEDS-it](https://www.keds-energy.com/shq/punime-ne-rrjet/njoftime-per-punime-ne-rrjet/) i shfaq njoftimet vetëm për pesë ditë. Pa Rrymë i ruan, që secili të mund ta shohë lagjen e vet ndër muaj dhe vite.
 
-> **Gjendja:** në ndërtim, faza 5 nga 30. Këtu janë rregullat, modeli i të dhënave dhe një ditë e plotë si shembull. Skripti, arkivi dhe faqja ende nuk janë gati.
+> **Gjendja:** në ndërtim, faza 6 nga 30. Këtu janë rregullat, modeli i të dhënave, një ditë e plotë si shembull dhe komanda që i merr njoftimet. Kthimi në JSON, arkivi dhe faqja ende nuk janë gati.
 
 ## Si do të punojë
 
@@ -15,7 +15,7 @@
 ## Rruga
 
 - [x] **Themeli:** rregullat, modeli i të dhënave dhe shembujt e parë
-- [ ] **Skripti:** njoftimi kthehet vetë në JSON (hapi i ardhshëm)
+- [ ] **Skripti:** njoftimi kthehet vetë në JSON (jemi këtu)
 - [ ] **Automatizimi:** arkivi mbushet çdo ditë
 - [ ] **Faqja:** kërkim sipas lagjes
 - [ ] **Shifrat:** statistika, hartë dhe shkarkim
@@ -50,4 +50,4 @@ Projekti është i pavarur dhe nuk ka lidhje me KEDS-in, KESCO-n, KOSTT-in ose Z
 
 Pa Rrymë ("without power" in Albanian) is an open archive of planned power outages in Kosovo. It collects the notices published by KEDS, the distribution operator, removes any personal data, and will let anyone look up their neighbourhood and download the records.
 
-The project is at an early stage: the rules, the data model and one full example day are here, the scraper and the website come next. Issues in Albanian, Serbian or English are welcome.
+The project is at an early stage: the rules, the data model, one full example day and the command that fetches the notices are here, the parser and the website come next. Issues in Albanian, Serbian or English are welcome.
