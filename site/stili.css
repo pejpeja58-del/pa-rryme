@@ -19,6 +19,58 @@
   src: url(shkronjat/sofia-sans-extra-condensed-800.woff2) format('woff2');
 }
 
+/* Shkronjat e serbishtes janë në skedarë të vegjël, që merren vetëm kur dalin te teksti. */
+@font-face {
+  font-family: 'Sofia Sans';
+  font-weight: 400;
+  font-display: swap;
+  src: url(shkronjat/sofia-sans-400-sr.woff2) format('woff2');
+  unicode-range: U+106-107, U+10C-10D, U+110-111, U+160-161, U+17D-17E;
+}
+@font-face {
+  font-family: 'Sofia Sans';
+  font-weight: 700;
+  font-display: swap;
+  src: url(shkronjat/sofia-sans-700-sr.woff2) format('woff2');
+  unicode-range: U+106-107, U+10C-10D, U+110-111, U+160-161, U+17D-17E;
+}
+@font-face {
+  font-family: 'Sofia Sans Extra Condensed';
+  font-weight: 800;
+  font-display: swap;
+  src: url(shkronjat/sofia-sans-extra-condensed-800-sr.woff2) format('woff2');
+  unicode-range: U+106-107, U+10C-10D, U+110-111, U+160-161, U+17D-17E;
+}
+
+/* Derisa të arrijnë shkronjat, teksti del me ato të telefonit, të sjella në të njëjtën gjerësi. Kështu faqja nuk lëviz. */
+@font-face {
+  font-family: 'Rezerva';
+  font-weight: 400;
+  src: local('Arial'), local('Roboto'), local('Liberation Sans');
+  size-adjust: 94.2%;
+  ascent-override: 95.5%;
+  descent-override: 31.8%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'Rezerva';
+  font-weight: 700;
+  src: local('Arial Bold'), local('Roboto Bold'), local('Liberation Sans Bold');
+  size-adjust: 90.5%;
+  ascent-override: 99.4%;
+  descent-override: 33.1%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'Rezerva e ngushtë';
+  font-weight: 800;
+  src: local('Arial Bold'), local('Roboto Bold'), local('Liberation Sans Bold');
+  size-adjust: 65.7%;
+  ascent-override: 137%;
+  descent-override: 45.7%;
+  line-gap-override: 0%;
+}
+
 :root {
   color-scheme: light dark;
   --verdhe: #ffd400;
@@ -28,7 +80,7 @@
   --hiri: #50555f;
   --vija: #15171c;
   --zbehte: #d9dce1;
-  --ngushte: 'Sofia Sans Extra Condensed', 'Arial Narrow', 'Roboto Condensed', sans-serif;
+  --ngushte: 'Sofia Sans Extra Condensed', 'Rezerva e ngushtë', 'Arial Narrow', 'Roboto Condensed', sans-serif;
 }
 @media (prefers-color-scheme: dark) {
   :root {
@@ -50,7 +102,8 @@ body {
   margin: 0;
   background: var(--letra);
   color: var(--boja);
-  font: 1.0625rem/1.35 'Sofia Sans', 'Helvetica Neue', Arial, sans-serif;
+  font: 1.0625rem/1.35 'Sofia Sans', Rezerva, 'Helvetica Neue', Arial, sans-serif;
+  overflow-wrap: break-word;
 }
 a {
   color: inherit;
@@ -92,9 +145,29 @@ a[href^='tel:'] {
   border-radius: 12px;
   padding: 0.75rem 0.875rem 1rem;
 }
+.koka {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+}
 .emri {
   margin: 0;
   font: 800 1.7rem/1.2 var(--ngushte);
+}
+/* Linqet janë 44 pikë të larta për gishtin, por nuk e rrisin tabelën. */
+.gjuhet {
+  display: flex;
+  flex-wrap: wrap;
+  margin: -0.5rem;
+}
+.gjuhet a {
+  padding: 0.75rem 0.5rem;
+  text-decoration: none;
+}
+.gjuhet [aria-current] {
+  font-weight: 700;
+  text-decoration: underline;
 }
 .emri a {
   text-decoration: none;
@@ -159,7 +232,6 @@ h1 {
 #propozimet b,
 #propozimet span {
   display: block;
-  overflow-wrap: break-word;
 }
 #propozimet b {
   font-size: 1.125rem;
@@ -299,6 +371,7 @@ main:focus {
   outline: 0; /* merr fokusin vetëm që leximi të vazhdojë te lista */
 }
 #mesazhet:not(:empty),
+#pa-internet,
 #vjeter {
   margin: 1.25rem 0 0;
   padding: 0.75rem 0.875rem;
@@ -367,7 +440,6 @@ summary::-webkit-details-marker {
 .vendi {
   flex: 1 1 8rem;
   min-width: 0;
-  overflow-wrap: break-word;
 }
 .rreshti::after {
   content: '';
@@ -403,7 +475,6 @@ summary::-webkit-details-marker {
 }
 .me-shume {
   padding: 0 0 0.875rem clamp(0rem, (100% - 17rem) * 999, 7.125rem);
-  overflow-wrap: break-word;
 }
 .me-shume p {
   margin: 0 0 0.5rem;
@@ -474,7 +545,6 @@ figcaption {
 }
 .dita > span {
   flex: 0 0 100%;
-  overflow-wrap: break-word;
 }
 .viti .me-shume {
   padding-left: 0;
@@ -585,7 +655,6 @@ dd {
 .shkarko span {
   flex: 1 1 10.5rem;
   min-width: 0;
-  overflow-wrap: break-word;
 }
 .kolonat {
   margin-bottom: 1.25rem;
@@ -776,6 +845,25 @@ footer p {
   margin: 0 0 0.6rem;
 }
 
+/* Derisa nisin butonat del vetëm lista e sotme, sepse atë e tregojnë edhe ata. Kështu faqja nuk lëviz para syve. */
+.js #lista > .neser {
+  display: none;
+}
+/* Kush vjen me link të një vendi e pret vendin e vet. Lista e krejt Kosovës nuk i del as për një çast. */
+#pritja {
+  display: none;
+  margin: 0;
+  padding: 1.25rem;
+}
+.vend #pritja {
+  display: block;
+}
+.vend main,
+.vend footer,
+.vend .majtas section {
+  display: none;
+}
+
 /* Kompjuteri: tabela dhe rajonet majtas, lista djathtas */
 @media (min-width: 56rem) {
   body {
@@ -813,7 +901,8 @@ footer p {
     grid-template-columns: repeat(4, 1fr);
   }
   #vjeter,
-  #vjeter[hidden] + #mesazhet,
+  #pa-internet,
+  #vjeter[hidden] + #pa-internet[hidden] + #mesazhet,
   #mesazhet:empty ~ #lista > :first-child h2,
   #mesazhet:empty ~ #lista:empty ~ #historia .para,
   .sqarimi section:first-child h2,

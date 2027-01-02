@@ -10,12 +10,20 @@ function meKujtese(f) {
   };
 }
 
-/** Për krahasim: pa ë e ç, pa shkronja dyfishe. "Vragolli" dhe "vragoli" bëhen njësoj. */
-export const celesi = meKujtese((t) =>
+const CIRILICA = Object.fromEntries('а=a б=b в=v г=g д=d ђ=dj е=e ж=z з=z и=i ј=j к=k л=l љ=lj м=m н=n њ=nj о=o п=p р=r с=s т=t ћ=c у=u ф=f х=h ц=c ч=c џ=dz ш=s'.split(' ').map((x) => x.split('=')));
+
+/** Me shkronja të vogla, pa shenja. Serbishtja gjendet edhe me cirilicë: "Чаглавица", "Čaglavica" dhe "caglavica" janë njësoj. */
+const thjesht = (t) =>
   t
     .normalize('NFKD')
     .replace(/\p{M}/gu, '')
     .toLowerCase()
+    .replace(/[\u0430-\u045f]/g, (c) => CIRILICA[c] ?? c)
+    .replace(/đ/g, 'dj');
+
+/** Për krahasim: pa ë e ç, pa shkronja dyfishe. "Vragolli" dhe "vragoli" bëhen njësoj. */
+export const celesi = meKujtese((t) =>
+  thjesht(t)
     .replace(/(\p{L})\1/gu, '$1')
     .replace(/[^\p{L}\d]+/gu, ' ')
     .trim(),
@@ -28,11 +36,7 @@ const ROMAKE = { I: 1, II: 2, III: 3, IV: 4, V: 5, VI: 6, VII: 7, VIII: 8, IX: 9
  * "Vragoli" dhe "Vragolli", "Gramaçel" dhe "Gramaqeli", "Prugoc" dhe "Prugovc", "i Ulët" dhe "i Poshtëm".
  */
 export const celesiIVendit = meKujtese((v) =>
-  v
-    .replace(/([\p{Ll}\s.])(IX|IV|V?I{1,3}|V|X)$/u, (e, para, numri) => `${para} ${ROMAKE[numri]}`)
-    .normalize('NFKD')
-    .replace(/\p{M}/gu, '')
-    .toLowerCase()
+  thjesht(v.replace(/([\p{Ll}\s.])(IX|IV|V?I{1,3}|V|X)$/u, (e, para, numri) => `${para} ${ROMAKE[numri]}`))
     .replace(/(\p{L})\1+/gu, '$1')
     .replace(/[^\p{L}\d]+/gu, ' ')
     .replace(/ [ie](?= )/g, ' ')
@@ -58,16 +62,16 @@ export const paPjese = (v) => v.replace(' (një pjesë)', '');
 export const stacioniI = (r) => r.stacioni?.replace(/^TS (?:[\d/()]+ kV )?/, '');
 
 // "Lagjja e Spitalit" kërkohet edhe si "spitali", dhe "Rr. Adem Jashari" edhe pa "Rr.".
-const LLOJI = /^(?:rr(?:ug\p{L}{1,2})?\.?|lagj\p{L}{0,4}\.?|mahall\p{L}{1,2}|fsh(?:at\p{L}{0,2})?\.?|komun\p{L}{1,2})\s+(?:[ie]\s+)?(?=\S)/iu;
+const LLOJI = /^(?:rr(?:ug\p{L}{1,2})?\.?|lagj\p{L}{0,4}\.?|mahall\p{L}{1,2}|fsh(?:at\p{L}{0,2})?\.?|komun\p{L}{1,2}|ul(?:ica)?\.?|op[sš]tin\p{L})\s+(?:[ie]\s+)?(?=\S)/iu;
 
 /**
  * Format me të cilat krahasohet një emër: { s, l, prapa, shkrimi, meKomune }. `s` dhe `l` janë dy çelësat, kurse `prapa`
- * sa prapa del. Me komunën pas emrit gjendet edhe "Dardania Pejë".
+ * sa prapa del. Me komunën pas emrit gjendet edhe "Dardania Pejë". Emri serbisht vlen sa ai shqip.
  */
-function format(emri, tjera, komunat, krejt) {
-  return [emri, ...tjera].flatMap((shkrimi, i) => {
+function format(emri, tjera, serbisht, komunat, krejt) {
+  return [emri, ...serbisht, ...tjera].flatMap((shkrimi, i) => {
     const pa = shkrimi.replace(LLOJI, '');
-    const prapa = i && !krejt ? 0.5 : 0;
+    const prapa = i > serbisht.length && !krejt ? 0.5 : 0;
     return [[shkrimi, prapa], ...(pa === shkrimi ? [] : [[pa, prapa + 0.25]])].flatMap(([x, n]) => [
       { s: celesi(x), l: celesiIVendit(x), prapa: n, shkrimi },
       ...(krejt ? [] : komunat.map((k) => ({ s: celesi(`${x} ${k}`), l: celesiIVendit(`${x} ${k}`), prapa: n + 0.6, shkrimi, meKomune: true }))),
@@ -76,13 +80,34 @@ function format(emri, tjera, komunat, krejt) {
 }
 
 /**
- * Lista ku kërkohet. `fjalori`: { komunat, vendet, lagjet } nga data/, dhe { rruget: { komuna: [emrat] } } nga historia.
+ * Lista ku kërkohet. `fjalori`: { komunat, vendet, lagjet, serbisht? } nga data/, dhe { rruget: { komuna: [emrat] } } nga
+ * historia. `serbisht` i ka emrat serbisht të fshatrave, dhe vlen vetëm për kërkimin, jo për lidhjen me njoftimet.
  * `ditet`: ditët e faqes, prej nga vijnë vendet që fjalori nuk i ka. Një hyrje: { emri, komunat, tjera, krejt?, lagje?,
  * vetem?, paNjoftim }. `krejt` është komuna vetë, `vetem` është fshati që emrin e ka vetëm një komunë, dhe `paNjoftim` e
  * ka vendi i një komune që njoftimet nuk e përmendin kurrë.
  */
-export function ndertoIndeksin(fjalori, ditet = []) {
-  const { komunat = {}, vendet = {}, lagjet = {}, rruget = {} } = fjalori ?? {};
+export function ndertoIndeksin(fjalori, ditet) {
+  const hapat = hapatEIndeksit(fjalori, ditet);
+  let hapi = hapat.next();
+  while (!hapi.done) hapi = hapat.next();
+  return hapi.value;
+}
+
+/** E njëjta listë, e ndërtuar me pushime të shkurtra, që telefoni i dobët të mos ngrijë derisa bëhet gati. */
+export async function ndertoIndeksinPakNgaPak(fjalori, ditet) {
+  const hapat = hapatEIndeksit(fjalori, ditet);
+  let hapi = hapat.next();
+  for (let nisi = Date.now(); !hapi.done; hapi = hapat.next()) {
+    if (Date.now() - nisi < 15) continue;
+    await new Promise((vazhdo) => setTimeout(vazhdo));
+    nisi = Date.now();
+  }
+  return hapi.value;
+}
+
+/** Hapat e ndërtimit: pas secilit `yield` mund të bëhet pushim. */
+function* hapatEIndeksit(fjalori, ditet = []) {
+  const { komunat = {}, vendet = {}, lagjet = {}, rruget = {}, serbisht = {} } = fjalori ?? {};
   const radhaEKomunes = Object.keys(komunat);
   const hyrjet = [];
   const shkrimet = new Map();
@@ -92,12 +117,13 @@ export function ndertoIndeksin(fjalori, ditet = []) {
   const brendaVendeve = [];
 
   const shto = (emri, tjera, teKomunat, ndryshe = {}, lista = hyrjet) => {
+    const sr = ndryshe.krejt ? [] : teKomunat.flatMap((k) => serbisht[k]?.[emri] ?? []);
     lista.push({
       emri,
       tjera,
       komunat: teKomunat,
-      format: format(emri, tjera, teKomunat, ndryshe.krejt),
-      fjalet: ` ${[emri, ...tjera].map(celesiIVendit).join(' ')} `,
+      format: format(emri, tjera, sr, teKomunat, ndryshe.krejt),
+      fjalet: ` ${[emri, ...sr, ...tjera].map(celesiIVendit).join(' ')} `,
       fjaletEKomunes: ` ${teKomunat.map(celesiIVendit).join(' ')} `,
       rajoni: komunat[teKomunat[0]]?.rajoni,
       paNjoftim: teKomunat.length > 0 && teKomunat.every((k) => komunat[k]?.pa_njoftim),
@@ -113,6 +139,7 @@ export function ndertoIndeksin(fjalori, ditet = []) {
   }
   for (const lista of [vendet, lagjet]) {
     for (const [k, emrat] of Object.entries(lista)) {
+      yield;
       for (const [emri, tjera] of Object.entries(emrat)) {
         for (const x of [emri, ...tjera]) {
           ku.set(celesiIVendit(x), new Set([...(ku.get(celesiIVendit(x)) ?? []), k]));
@@ -125,6 +152,7 @@ export function ndertoIndeksin(fjalori, ditet = []) {
   }
   for (const h of hyrjet) h.vetem = !h.krejt && !h.lagje && ku.get(celesiIVendit(h.emri))?.size === 1;
   for (const [k, emrat] of Object.entries(rruget)) {
+    yield;
     for (const emri of emrat) {
       for (const x of [emri, emri.replace(RRUGA_E, '')]) njihen.add(`${k} ${celesi(x)}`);
       shto(emri, [], [k]);
@@ -135,6 +163,7 @@ export function ndertoIndeksin(fjalori, ditet = []) {
   // shkruhet e plotë.
   const emratEDites = new Set();
   for (const r of ditet.flatMap((d) => d.nderprerjet)) {
+    yield;
     for (const emri of r.vendet.map(paPjese)) {
       const k = `${r.komunat.join()} ${celesiIVendit(emri)}`;
       if (emratEDites.has(k) || celesi(emri).length < 3) continue;
@@ -219,8 +248,9 @@ export function kerko(indeksi, pyetja, { rajoni = null, peshaE = () => 0, sa = 1
       const meSeShumti = s.length > 7 ? 2 : s.length > 3 ? 1 : 0;
       if (!meSeShumti) continue;
       for (const h of indeksi.hyrjet) {
-        const n = Math.min(...h.format.flatMap((f) => f.s.split(' ').map((e, i, pjeset) => largesia(s, pjeset.slice(i).join(' '), meSeShumti))));
-        if (n < Infinity) gjetur.push({ h, n: 8 + n, shkrimi: h.emri, afer: true });
+        const larg = (f) => Math.min(...f.s.split(' ').map((e, i, pjeset) => largesia(s, pjeset.slice(i).join(' '), meSeShumti)));
+        const [n, shkrimi] = h.format.map((f) => [larg(f), f.shkrimi]).reduce((a, b) => (b[0] < a[0] ? b : a));
+        if (n < Infinity) gjetur.push({ h, n: 8 + n, shkrimi, afer: true });
       }
     }
   }

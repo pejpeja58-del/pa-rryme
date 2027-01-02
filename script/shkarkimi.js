@@ -1,6 +1,6 @@
 // Ndërprerjet e një viti si tabelë për Excel dhe CSV, dhe si një skedar JSON. Skedarët i shkruan site/ndertoj.js.
 
-import { ARSYET } from '../site/lagjja.js';
+import { ARSYET } from '../site/faqja.js';
 import { zgjatja } from './statistikat.js';
 import { xlsx } from './xlsx.js';
 
@@ -31,7 +31,7 @@ export const KOLONAT = [
   { emri: 'shtrirja', gjeresia: 20, shpjegimi: '„krejt dalja“, „një pjesë e daljes“ kur ndalen vetëm disa trafostacione, ose „stacioni“ kur njoftimi nuk përmend dalje.', vlera: shtrirja },
   { emri: 'oraret', gjeresia: 26, shpjegimi: 'Prej kur deri kur. Disa ndërprerje kanë dy orare.', vlera: (r) => bashkuar(r.oraret.map((o) => `${o.nga}-${o.deri}`)) },
   { emri: 'minuta', gjeresia: 9, tipi: 'numri', shpjegimi: 'Sa zgjat ndërprerja, sipas orareve.', vlera: (r) => (r.oraret.length ? zgjatja(r.oraret) : null) },
-  { emri: 'lloji', gjeresia: 19, shpjegimi: '„siguria e sistemit“, „investime“, „pala e tretë“ ose „KOSTT-i“, ashtu si i ndan KEDS-i.', vlera: (r) => ARSYET[r.lloji] ?? null },
+  { emri: 'lloji', gjeresia: 19, shpjegimi: '„siguria e sistemit“, „investime“, „pala e tretë“ ose „KOSTT-i“, ashtu si i ndan KEDS-i.', vlera: (r) => ARSYET[r.lloji]?.() ?? null },
   { emri: 'arsyeja', gjeresia: 50, shpjegimi: 'Arsyeja ashtu si e shkruan njoftimi.', vlera: (r) => r.arsyeja },
   { emri: 'vendet', gjeresia: 70, shpjegimi: 'Fshatra, lagje, rrugë dhe pika orientuese.', vlera: (r) => bashkuar(r.vendet) },
   { emri: 'gjendja', gjeresia: 13, shpjegimi: '„planifikuar“, ose „hequr“ kur KEDS-i e hoqi para se të kalonte dita. Të hequrat nuk numërohen te faqja.', vlera: (r) => r.gjendja },

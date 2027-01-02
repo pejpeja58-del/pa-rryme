@@ -6,7 +6,7 @@
 
 [Faqja e KEDS-it](https://www.keds-energy.com/shq/punime-ne-rrjet/njoftime-per-punime-ne-rrjet/) i shfaq njoftimet vetëm për pesë ditë. Pa Rrymë i ruan, që secili të mund ta shohë lagjen e vet ndër muaj dhe vite.
 
-> **Gjendja:** në ndërtim, faza 24 nga 30. Këtu janë rregullat, modeli i të dhënave, një ditë e plotë si shembull, fjalori i vendeve me komunat e tyre, komandat që i marrin njoftimet dhe i kthejnë në JSON, dhe faqja: lista "Sot dhe nesër", kërkimi, faqja e secilit vend me sa herë, sa orë e pse ka mbetur pa rrymë, shpjegimi si numërohet, viti me numra e me hartën e komunave, dhe të dhënat për shkarkim si Excel, CSV dhe JSON. Arkivi e ka krejt vitin 2026, me 3.520 ndërprerje. Leximi automatik dy herë në ditë është në provë. Arkivi dhe faqja ende nuk janë publikë.
+> **Gjendja:** në ndërtim, faza 25 nga 30. Këtu janë rregullat, modeli i të dhënave, një ditë e plotë si shembull, fjalori i vendeve me komunat e tyre, komandat që i marrin njoftimet dhe i kthejnë në JSON, dhe faqja: lista "Sot dhe nesër", kërkimi, faqja e secilit vend me sa herë, sa orë e pse ka mbetur pa rrymë, shpjegimi si numërohet, viti me numra e me hartën e komunave, dhe të dhënat për shkarkim si Excel, CSV dhe JSON. Faqja është në shqip, serbisht dhe anglisht. Arkivi e ka krejt vitin 2026, me 3.520 ndërprerje. Leximi automatik dy herë në ditë është në provë. Arkivi dhe faqja ende nuk janë publikë.
 
 ## Si do të punojë
 
@@ -41,7 +41,7 @@
 
 ## Kontribuo
 
-Nuk duhet të dish kod. Hap një issue me pyetje, ide ose gabim që ke parë. Mos shkruaj aty shifra konsumatori, emra ose adresa, sepse issue-t i sheh kushdo.
+Nuk duhet të dish kod. Hap një issue me pyetje, ide ose gabim që ke parë. Edhe [përkthimi serbisht](site/README.md#gjuhët) pret dikë që e ka gjuhë të nënës. Mos shkruaj aty shifra konsumatori, emra ose adresa, sepse issue-t i sheh kushdo.
 
 ## Licenca
 
@@ -53,4 +53,10 @@ Projekti është i pavarur dhe nuk ka lidhje me KEDS-in, KESCO-n, KOSTT-in ose Z
 
 Pa Rrymë ("without power" in Albanian) is an open archive of planned power outages in Kosovo. It collects the notices published by KEDS, the distribution operator, removes any personal data, and will let anyone look up their neighbourhood and download the records.
 
-The project is at an early stage: the rules, the data model, one full example day, a dictionary of places with their municipalities, the commands that fetch the notices and turn them into JSON, and the site itself are here: the "today and tomorrow" list, the search, a page for each place showing how often, how long and why its power was cut, an explanation of how the numbers are counted, a page with the year in figures, including a map by municipality, and a download page with the records as Excel, CSV and JSON. The municipal boundaries are © OpenStreetMap contributors, ODbL. The archive and the live site are not public yet. Issues in Albanian, Serbian or English are welcome.
+The project is at an early stage: the rules, the data model, one full example day, a dictionary of places with their municipalities, the commands that fetch the notices and turn them into JSON, and the site itself are here: the "today and tomorrow" list, the search, a page for each place showing how often, how long and why its power was cut, an explanation of how the numbers are counted, a page with the year in figures, including a map by municipality, and a download page with the records as Excel, CSV and JSON. The site is in Albanian, Serbian and English. The municipal boundaries are © OpenStreetMap contributors, ODbL. The archive and the live site are not public yet. Issues in Albanian, Serbian or English are welcome.
+
+## Na srpskom
+
+Pa Rrymë („bez struje“ na albanskom) je otvorena arhiva planiranih isključenja struje na Kosovu. Prikuplja obaveštenja KEDS-a, uklanja lične podatke i pokazuje za svako mesto koliko puta, koliko sati i zašto je ostalo bez struje. Stranica je na albanskom, srpskom i engleskom.
+
+Projekat je u izradi, a arhiva i stranica još nisu javne. Srpski prevod još nije pregledao niko kome je to maternji jezik. Ako nađete grešku, otvorite issue na srpskom.

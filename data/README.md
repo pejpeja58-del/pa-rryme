@@ -9,6 +9,7 @@ Tani këtu janë:
 - [`ngjarjet.json`](ngjarjet.json), reduktimet e vitit 2026, me burime
 - [`komunat.json`](komunat.json), 38 komunat me rajonin e KEDS-it, përafërsisht nga më e madhja te më e vogla
 - [`vendet.json`](vendet.json), fshatrat dhe lagjet sipas komunave, me shkrimet e tjera që u takojnë
+- [`vendet-sr.json`](vendet-sr.json), emrat serbisht të fshatrave
 - [`lagjet.json`](lagjet.json), lagje të tjera të qyteteve
 - [`rruget.json`](rruget.json), rrugët dhe lagjet që i kanë shumë qytete
 - [`stacionet.json`](stacionet.json), komunat që i furnizon secili stacion
@@ -65,6 +66,8 @@ KEDS-i të njëjtin vend e shkruan në shumë mënyra: `Vragoli`, `Vragolli`, `V
 Komuna dihet për 94% të ndërprerjeve të vitit 2026. Gjysma e të tjerave nuk kanë asnjë vend të shkruar.
 
 **Burimet.** Komunat dhe zonat kadastrale janë nga shtojca 1 e [Ligjit nr. 03/L-041 për kufijtë administrativë të komunave](https://vushtrri.rks-gov.net/wp-content/uploads/2019/02/Ligji-per-Kufijte-Administrativ.pdf) (Gazeta Zyrtare nr. 26/2008). Lagjet dhe fshatrat që ligji nuk i ka janë shtuar nga njoftimet, sipas stacionit dhe fshatrave përreth. Shkabaj është Orlloviqi i ligjit, dhe [Prishtina e ka ndër lagjet e veta](https://prishtinaonline.com/uploads/draft_rregullorja_per_bashkesi_lokale.pdf). Për disa vende komuna ende nuk është e qartë, si Albana e Madhe, prandaj ato nuk janë te fjalori.
+
+**Emrat serbisht.** `vendet-sr.json` i ka emrat serbisht të 1.291 fshatrave, sipas komunave. Janë nga shtojca 1 e [të njëjtit ligj në serbisht](https://mapl.rks-gov.net/wp-content/uploads/2017/10/Zakon-o-Administrativnim-Granicama-Opstina.pdf). Gabimet e shtypit u ndreqën sipas listës së zonave kadastrale dhe drejtshkrimit, dhe nga çifti `Gornje Dobrevo` e `Donje Dobrevo` del edhe emri i atij që ligji nuk e ka. Emri që shkruhet njësoj në të dyja gjuhët nuk përsëritet. Këta emra i përdorin vetëm faqja serbisht dhe kërkimi, jo skripti.
 
 **Lagjet e qyteteve.** `Dardania` është në dhjetë komuna, prandaj emri i saj vetë nuk e tregon komunën e një ndërprerjeje; atë e thotë stacioni. Për lagjet e tilla është `lagjet.json`: me të gjendet lagjja te kërkimi, edhe kur KEDS-i nuk e përmend, dhe me të skripti e di se `Kurila 2` nga një stacion i Prizrenit është në Prizren. Emrat janë nga njoftimet dhe nga dokumentet e komunave: [Prishtina](https://prishtinaonline.com/uploads/draft_rregullorja_per_bashkesi_lokale.pdf), [Gjakova](https://gjakova.rks-gov.net/wp-content/uploads/2025/01/Investimet-Kapitale-2026.pdf), [Ferizaji](https://ferizaj.rks-gov.net/wp-content/uploads/2024/08/Procesverbali-i-pergjithshem-per-mbajtjen-e-9-degjimeve-buxhetore-per-buxhetin-e-vitit-2025.docx), [Mitrovica](https://mitroviceejugut.rks-gov.net/wp-content/uploads/2024/11/NJOFTIM-PER-VOTUESIT-E-LAGJES-BAIR.pdf), [Vushtrria](https://vushtrri.rks-gov.net/wp-content/uploads/2022/03/Draft-RREGULLORE-PER-ORGANIZIMIN-FUNKSIONIMIN-DHE-BASHKEPUNIMIN-E-KOMUNES-ME-FSHATRAT-VENDBANIMET-DHE-LAGJET-URBANE.pdf). Për [Prizrenin](https://ecmandryshe.org/repository/docs/170209170458_08_12_2016_RBASHA_Analiza_5_Planifikimi_Urban_per_Qytetare_Final.pdf) dhe [Pejën](https://www.ecmandryshe.org/repository/docs/a4_hapesirat_publike_gjelberuese_ne_peje.pdf) edhe nga analizat e EC Ma Ndryshe. Lista nuk është e plotë: kush nuk e gjen lagjen e vet, le ta shtojë.
 

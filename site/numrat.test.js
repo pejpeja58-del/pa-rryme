@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
-import { kaNumra, linketEViteve, numri, vitiMeNumra } from './numrat.js';
+import { kaNumra, linketEViteve, vitiMeNumra } from './numrat.js';
 
 const x = (emri, nderprerje, minuta, mesatarja, ...dalje) => ({ emri, nderprerje, minuta, mesatarja, ...(dalje.length && { dalje: dalje[0], minuta_per_dalje: dalje[1] }) });
 const KUFIJTE = JSON.parse(await readFile(new URL('../data/kufijte.json', import.meta.url), 'utf8'));
@@ -81,7 +81,7 @@ test('vijat dhe shtyllat janë aq të gjata sa numrat e tyre, dhe e verdha ësht
 test('viti që nuk ka mbaruar e thotë deri kur janë numrat', () => {
   const teGjitha = Object.keys(KUFIJTE.komunat).map((emri) => x(emri, 20, 600, 60, 2, 300));
   const v = vitiMeNumra({ ...S, nga: '2027-01-01', deri: '2027-09-14', pa_lexuar: [], komunat: teGjitha }, ['2026', '2027'], KUFIJTE);
-  assert.equal(v.titulli, 'viti 2027 me numra');
+  assert.deepEqual([v.titulli, v.h1], ['Pa Rrymë: viti 2027 me numra', 'Viti 2027 me numra']);
   assert.equal(v.permbledhja, 'Deri më 14 shtator KEDS-i njoftoi 1.200 ndërprerje të planifikuara, në 300 ditë.');
   assert.match(pa(v.permbajtja), / Deri tani një linjë u ndal .* Deri tani, në shtator pati më së shumti ndërprerje /);
   assert.doesNotMatch(v.permbajtja, /mungojnë njoftimet|asnjë ndërprerje në|pak ose aspak/);
@@ -101,5 +101,4 @@ test('faqe marrin vetëm vitet që kanë çka të krahasohet', () => {
   assert.ok(!kaNumra({ ...S, gjithsej: { ...S.gjithsej, dalje: 0 } }));
   assert.ok(!kaNumra({ ...S, llojet: S.llojet.slice(2) }));
   assert.equal(linketEViteve([]), '');
-  assert.deepEqual([7, 999, 3520, 1027050].map(numri), ['7', '999', '3.520', '1.027.050']);
 });

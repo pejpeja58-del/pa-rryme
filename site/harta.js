@@ -15,6 +15,6 @@ function trego({ target }) {
   rrethi.setAttribute('d', komuna.getAttribute('d'));
 }
 
-teksti.textContent = 'Prek një komunë për t’i parë numrat e saj.';
+teksti.textContent = harta.dataset.prek;
 harta.addEventListener('click', trego);
 harta.addEventListener('pointerover', (e) => e.pointerType === 'mouse' && trego(e));

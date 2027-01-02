@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
 import { RAJONET as RAJONET_E_KEDSIT } from '../script/keds.js';
-import { RAJONET, eRadhes, esc, etiketa, grupet, kurU, listaHtml, meFjale, mesazhet, neKosove, pershkruaj, propozimi, rreshti, shtoDite } from './faqja.js';
+import { RAJONET, eRadhes, esc, etiketa, grupet, kurU, listaHtml, mesazhet, neKosove, pershkruaj, propozimi, rreshti, shtoDite } from './faqja.js';
 
 const nderprerja = (ndryshe = {}) => ({
   id: '2027-03-12-51112222-0900',
@@ -31,7 +31,6 @@ test('ora është ajo e Kosovës, dimër e verë, edhe kur ndërrohet viti', () 
   assert.deepEqual(neKosove(new Date('2027-07-01T10:05:00Z')), { data: '2027-07-01', ora: '12:05' });
   assert.equal(shtoDite('2026-12-31', 1), '2027-01-01');
   assert.equal(shtoDite('2028-02-28', 1), '2028-02-29');
-  assert.equal(meFjale('2027-02-03'), '3 shkurt');
 });
 
 test('ndërprerja e njëjtë thotë tjetër gjë para, gjatë dhe pas orarit', () => {
@@ -177,6 +176,8 @@ test('leximi i paplotë tregohet, edhe kur ka ndërprerje të tjera', () => {
   assert.doesNotMatch(t, /nuk ka njoftuar/);
   assert.doesNotMatch(m(vonuar, { gjetur: 0, tani }), /nuk ka njoftuar/);
   assert.match(m(vonuar, { gjetur: 0, rajoni: 'Gjilan', tani }), /nuk ka njoftuar asnjë ndërprerje për sot në rajonin Gjilan/);
+  // Faqja e ruajtur para disa ditësh nuk e di çka doli më vonë.
+  for (const rajoni of [null, 'Gjilan']) assert.match(m({ ...krejtLexuar(), vjeter: true }, { gjetur: 0, rajoni }), /^<p><b>Këtu nuk del asnjë ndërprerje për sot, por lista nuk është e plotë\.<\/b><\/p>$/);
 });
 
 test('koha e leximit thuhet si e thonë njerëzit', () => {
@@ -188,8 +189,8 @@ test('koha e leximit thuhet si e thonë njerëzit', () => {
 });
 
 test('skripti hapet edhe në telefona të vjetër', async () => {
-  for (const emri of ['kerkimi.js', 'faqja.js', 'lagjja.js', 'butonat.js', 'harta.js']) {
+  for (const emri of ['gjuha.js', 'kerkimi.js', 'faqja.js', 'lagjja.js', 'butonat.js', 'harta.js', 'sw.js']) {
     const kodi = (await readFile(new URL(emri, import.meta.url), 'utf8')).replace(/^\s*\/\/.*$/gm, '');
-    assert.doesNotMatch(kodi, /\(\?<[=!]|\.at\(|findLast|toSorted|structuredClone|Object\.groupBy/, emri);
+    assert.doesNotMatch(kodi, /\(\?<[=!]|\.at\(|findLast|toSorted|structuredClone|Object\.groupBy|\?\?=|\|\|=|&&=/, emri);
   }
 });

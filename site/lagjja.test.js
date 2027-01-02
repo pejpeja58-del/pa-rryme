@@ -5,6 +5,7 @@ import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
 import { RAJONET } from './faqja.js';
 import { bashko, ditetHtml, gjendjaSot, historia, kohezgjatja, mbaroi, tabelaHtml, vitiHtml } from './lagjja.js';
+import { mbush } from './ndertoj.js';
 
 const alfa = { emri: 'Alfa', tjera: ['Alfova'], komunat: ['Istog'], rajoni: 'Pejë' };
 const nderprerja = (data, oraret, ndryshe = {}) => ({
@@ -101,6 +102,8 @@ test('tabela e thotë gjendjen e sotme dhe kurrë që rryma ka', () => {
   assert.equal(thote([], '12:00'), 'Për sot nuk ka ndërprerje të njoftuar.');
   // Kur rajoni nuk u lexua, ose kur njoftimi nuk e tregon komunën, nuk bëhet sikur dihet.
   assert.equal(thote([], '12:00', { rajonet: { ...dita().rajonet, Pejë: 'gabim' } }), 'Për sot nuk del asnjë ndërprerje, por lista nuk është e plotë.');
+  assert.equal(thote([], '12:00', { vjeter: true }), 'Për sot nuk del asnjë ndërprerje, por lista nuk është e plotë.');
+  assert.doesNotMatch(tabelaHtml([dita([], { vjeter: true })], alfa, '2027-03-12', '12:00'), /nuk ka ndërprerje/);
   assert.equal(thote([sot('10:00-15:00', { komunat: [] })], '12:00'), 'Një njoftim për sot e ka këtë emër, por nuk dihet a është ky vend.');
   assert.equal(gjendjaSot(undefined, alfa, '12:00').fjalia, 'Për sot nuk kemi të dhëna.');
   const paNjoftim = { ...alfa, paNjoftim: true };
@@ -163,7 +166,7 @@ test('muajt vizatohen vetëm kur ka çka të krahasohet', () => {
 // "Si numërohet?" e shpjegon një ditë të vërtetë, prandaj numrat e saj duhet të dalin edhe nga programi.
 test('shembulli te si-numerohet.html del njësoj nga njoftimi', async () => {
   const lexo = (emri) => readFile(new URL(emri, import.meta.url), 'utf8');
-  const html = await lexo('si-numerohet.html');
+  const html = mbush(await lexo('si-numerohet.html'));
   const teksti = paHtml(html);
   const { data, nderprerjet } = JSON.parse(await lexo('../data/shembuj/2026-12-18.json'));
   const miradi = { emri: 'Miradi', tjera: [], komunat: ['Fushë Kosovë'], rajoni: 'Prishtinë' };

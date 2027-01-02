@@ -1,8 +1,9 @@
 // Lidh butonat, kërkimin dhe linkun me faqen. Punon vetëm te shfletuesi; tekstet dhe renditja janë te faqja.js, lagjja.js
 // dhe kerkimi.js.
 
-import { adresa, celesi, eKerkuar, filtro, iTakon, kaKerkim, kerko, ndertoIndeksin, ngaAdresa, perLink, pershtatet } from './kerkimi.js';
-import { RAJONET, eRadhes, eSigurt, esc, etiketa, grupet, kurU, listaHtml, meFjale, mesazhet, neKosove, paralajmerimet, propozimi, shtoDite } from './faqja.js';
+import { GJUHA, komuna, meFjale, t, vendi as emriIVendit } from './gjuha.js';
+import { adresa, celesi, eKerkuar, filtro, iTakon, kaKerkim, kerko, ndertoIndeksinPakNgaPak, ngaAdresa, perLink, pershtatet } from './kerkimi.js';
+import { RAJONET, eRadhes, eSigurt, esc, etiketa, grupet, kurU, listaHtml, mesazhet, neKosove, paralajmerimet, propozimi, shtoDite } from './faqja.js';
 import { ditetHtml, mbaroi, tabelaHtml, vitiHtml } from './lagjja.js';
 
 const ORE = 3_600_000;
@@ -14,9 +15,11 @@ const fusha = $('kerko');
 const ngushte = matchMedia('(max-width: 55.99rem)');
 const titulli = document.title;
 let T = JSON.parse($('te-dhenat').textContent);
+if (T.emrat) GJUHA.vendet = T.emrat;
 const gjendja = { dita: 0, rajoni: null, kerkimi: '', vendi: null };
 // Te faqja e provës ora është e ngrirë.
 const tani = () => (T.prova ? new Date(T.prova) : new Date());
+let paPergjigje = false; // kur të dhënat e reja u kërkuan dhe nuk erdhën
 
 // Zgjedhja e fundit ruhet vetëm në këtë shfletues. Te linku ndahet me #prizren, kurse vendi me #prizren/ortakoll.
 const rajoniNga = (t) => RAJONET.find((q) => celesi(q) === celesi(t ?? '')) ?? null;
@@ -51,20 +54,21 @@ function shkruaj(id, html) {
 let fjalori = null;
 let indeksi = null;
 async function merrFjalorin() {
-  fjalori = fjalori ?? (await merr('kerkimi.json'));
-  indeksi = ndertoIndeksin(fjalori, T.ditet);
+  fjalori = fjalori ?? (await merr(`kerkimi.json?v=${T.fjalori}`));
+  if (T.emrat && fjalori?.serbisht) GJUHA.vendet = fjalori.serbisht;
+  indeksi = await ndertoIndeksinPakNgaPak(fjalori, T.ditet);
 }
 
-// Historia merret vetëm kur hapet një vend: për çdo vit, skedari i komunës së tij.
+// Historia merret vetëm kur hapet një vend: për çdo vit, skedari i komunës së tij. Është e njëjtë për të gjitha gjuhët.
 const skedaret = new Map();
+const skedari = (viti, k) => `${T.rrenja ?? ''}historia/${viti}/${perLink(k)}.json?v=${T.vitet[viti]}`;
 function merrHistorine(h) {
-  for (const [viti, versioni] of Object.entries(T.vitet ?? {})) {
-    for (const k of h.komunat) {
-      const skedari = `historia/${viti}/${perLink(k)}.json?v=${versioni}`;
-      if (skedaret.get(skedari)) continue;
-      skedaret.set(skedari, 'pritet');
-      merr(skedari).then((x) => {
-        skedaret.set(skedari, x ?? 'gabim');
+  for (const viti of Object.keys(T.vitet ?? {})) {
+    for (const s of h.komunat.map((k) => skedari(viti, k))) {
+      if (skedaret.get(s)) continue;
+      skedaret.set(s, 'pritet');
+      merr(s).then((x) => {
+        skedaret.set(s, x ?? 'gabim');
         vizato();
       });
     }
@@ -73,12 +77,12 @@ function merrHistorine(h) {
 
 /** Vitet nga më i riu, secili me nga një titull. Ditët e faqes që kanë mbaruar hyjnë te viti i vet. */
 function historiaHtml(h, sot, ora) {
-  const vitet = Object.entries(T.vitet ?? {}).sort(([a], [b]) => b - a);
+  const vitet = Object.keys(T.vitet ?? {}).sort((a, b) => b - a);
   if (!vitet.length || !h.komunat.length) return '';
-  const pjeset = vitet.map(([viti, versioni]) => [viti, h.komunat.map((k) => skedaret.get(`historia/${viti}/${perLink(k)}.json?v=${versioni}`))]);
+  const pjeset = vitet.map((viti) => [viti, h.komunat.map((k) => skedaret.get(skedari(viti, k)))]);
   const krejt = pjeset.flatMap(([, lista]) => lista);
-  if (krejt.includes('gabim')) return '<p>Historia e këtij vendi nuk u ngarkua.</p><button type="button" id="prape">Provo prapë</button>';
-  if (krejt.some((x) => !x || x === 'pritet')) return '<p>Po ngarkohet historia e këtij vendi…</p>';
+  if (krejt.includes('gabim')) return `<p>${t('Historia e këtij vendi nuk u ngarkua.')}</p><button type="button" id="prape">${t('Provo prapë')}</button>`;
+  if (krejt.some((x) => !x || x === 'pritet')) return `<p>${t('Po ngarkohet historia e këtij vendi…')}</p>`;
   const teFaqes = T.ditet.flatMap((d) => d.nderprerjet.map((r) => ({ ...r, data: d.data }))).filter((r) => mbaroi(r, sot, ora));
   return pjeset
     .map(([viti, lista]) => {
@@ -93,7 +97,7 @@ function historiaHtml(h, sot, ora) {
 function vizatoVendin(h, koha, sot, ora) {
   const dita = T.ditet.find((d) => d.data === sot);
   const neKomune = (dita?.nderprerjet ?? []).filter((r) => r.komunat.includes(h.komunat[0])).length;
-  shkruaj('vendi-emri', esc(h.emri));
+  shkruaj('vendi-emri', esc(emriIVendit(h.emri, h.komunat)));
   shkruaj('vendi-tani', tabelaHtml(T.ditet, h, sot, ora, neKomune));
   shkruaj('mesazhet', dita ? paralajmerimet(dita, koha).join('') : mesazhet(null, { eshteSot: true }).join(''));
   shkruaj('lista', ditetHtml(T.ditet, h, sot, ora));
@@ -120,7 +124,7 @@ function vizatoDiten(koha, sot, ora) {
   if (vendi) gjetur = lista.filter((r) => iTakon(r, vendi));
 
   for (const [i, b] of [...$('ditet').children].entries()) {
-    b.textContent = `${i ? 'Nesër' : 'Sot'}, ${meFjale(ditet[i])}`;
+    b.textContent = `${i ? t('Nesër') : t('Sot')}, ${meFjale(ditet[i], 'S')}`;
     b.setAttribute('aria-pressed', i === gjendja.dita);
   }
   for (const b of $('rajonet').children) {
@@ -131,12 +135,12 @@ function vizatoDiten(koha, sot, ora) {
     b.lastElementChild.textContent = padijtur ? '?' : teTij.filter((r) => r.gjendja !== 'hequr').length;
   }
   const teNesermen = eshteSot ? (neDite(1)?.nderprerjet ?? []) : [];
-  const pastaj = vendi ? eRadhes(T.ditet.filter((d) => d.data > ditet[gjendja.dita]), vendi, sot, ora)?.teksti : filtro(teNesermen, rajoni, kerkimi, indeksi).length ? 'nesër' : null;
+  const pastaj = vendi ? eRadhes(T.ditet.filter((d) => d.data > ditet[gjendja.dita]), vendi, sot, ora)?.teksti : filtro(teNesermen, rajoni, kerkimi, indeksi).length ? t('nesër') : null;
   const neKomune = vendi && !vendi.krejt && vendi.komunat.length ? lista.filter((r) => r.komunat.includes(vendi.komunat[0])).length : 0;
   shkruaj('mesazhet', mesazhet(dita, { rajoni, kerkimi, vendi, eshteSot, gjetur: gjetur.length, pastaj, neKomune, tani: koha }).join(''));
   const teKerkuara = vendi ? (v) => eKerkuar(v, vendi) : kerkuar ? (v) => pershtatet(v, kerkimi, indeksi) : undefined;
   shkruaj('lista', listaHtml(grupet(gjetur, eshteSot, ora), { kerkuar: teKerkuara, meRajon: kerkuar || !rajoni }));
-  shkruaj('sa', `${vendi ? `${esc(etiketa(vendi))}: ` : ''}${gjetur.length} ndërprerje`);
+  shkruaj('sa', `${vendi ? `${esc(etiketa(vendi))}: ` : ''}${t('{n} ndërprerje', { n: gjetur.length })}`);
 }
 
 function vizato() {
@@ -144,15 +148,24 @@ function vizato() {
   const { data: sot, ora } = neKosove(koha);
   const { vendi } = gjendja;
   const faqeEVendit = !!vendi && !vendi.krejt;
+  // KEDS-i mund të ketë njoftuar diçka pas leximit të fundit. Kur ai është i vjetër, faqja nuk thotë që nuk ka ndërprerje.
+  const vjeter = !T.prova && eVjeter(T.lexuar, koha);
+  for (const d of T.ditet) d.vjeter = vjeter;
   for (const id of ['kryefaqja', 'ditet', 'rajonet']) $(id).hidden = faqeEVendit;
   for (const id of ['vendi', 'tjeter', 'historia']) $(id).hidden = !faqeEVendit;
   // Kush vjen me link të një vendi pret fjalorin, prandaj nuk i shfaqet lista e krejt Kosovës.
-  $('permbajtja').hidden = !indeksi && lidhja().includes('/');
+  document.documentElement.classList.toggle('vend', !indeksi && lidhja().includes('/'));
   if (faqeEVendit) vizatoVendin(vendi, koha, sot, ora);
   else vizatoDiten(koha, sot, ora);
-  document.title = vendi ? `${etiketa(vendi)}: kur kthehet rryma?` : titulli;
+  // Fundi i faqes del pasi të vijë historia, që të mos kërcejë poshtë para syve.
+  $('fundi').hidden = faqeEVendit && [...skedaret.values()].includes('pritet');
+  for (const a of document.querySelectorAll('.gjuhet a')) a.hash = location.hash;
+  document.title = vendi ? t('{vendi}: kur kthehet rryma?', { vendi: etiketa(vendi) }) : titulli;
   shkruaj('lexuar', kurU(T.lexuar, koha));
-  $('vjeter').hidden = !!T.prova || !eVjeter(T.lexuar, koha);
+  const paInternet = paPergjigje || navigator.onLine === false;
+  $('pa-internet').hidden = !paInternet;
+  shkruaj('ruajtur', t('Këto të dhëna janë lexuar {kur}.', { kur: kurU(T.lexuar, koha) }));
+  $('vjeter').hidden = paInternet || !vjeter;
 }
 
 // Propozimet nën fushë. I pari është i zgjedhur vetë, që Enter ta marrë, përveç kur shkrimi është vetëm i përafërt.
@@ -165,7 +178,7 @@ function shfaqPropozimet(lista) {
   const teSotmet = T.ditet.find((d) => d.data === sot)?.nderprerjet ?? [];
   const radha = (h) => {
     const sa = h.krejt && teSotmet.filter((r) => iTakon(r, h)).length;
-    return sa ? `sot ${sa} ndërprerje` : eRadhes(T.ditet, h, sot, ora)?.teksti;
+    return sa ? t('sot {n} ndërprerje', { n: sa }) : eRadhes(T.ditet, h, sot, ora)?.teksti;
   };
   $('propozimet').innerHTML = lista.map((h, n) => propozimi(h, n, n === shenuar, radha(h))).join('');
   $('propozimet').hidden = !lista.length;
@@ -197,7 +210,7 @@ function shkoTeLista() {
 /** Hap faqen e vendit ose listën e komunës. Pa `h` kthehet te kryefaqja. */
 function zgjidh(h, ngaLinku = false) {
   gjendja.vendi = h;
-  gjendja.kerkimi = fusha.value = !h ? '' : h.krejt ? h.emri : etiketa(h);
+  gjendja.kerkimi = fusha.value = !h ? '' : h.krejt ? komuna(h.emri) : etiketa(h);
   shfaqPropozimet([]);
   if (!ngaLinku) ruaj(true);
   if (h && !h.krejt) merrHistorine(h);
@@ -295,23 +308,26 @@ $('forma').addEventListener('submit', (e) => {
 });
 
 // Skeda mund të rrijë hapur me orë. Ora ecën vetë, kurse të dhënat merren prapë kur kthehet njeriu. Kur nuk ka
-// internet, mbetet ajo që është: pa rrymë shpesh nuk ka as internet.
-let marre = Date.now();
+// internet, mbetet ajo që është dhe provohet prapë: pa rrymë shpesh nuk ka as internet.
+// KEDS-i lexohet dy herë në ditë. Kur të dhënat janë më të vjetra, faqja mund të ketë dalë nga telefoni, prandaj pyetet rrjeti.
+let marre = tani() - new Date(T.lexuar) > 13 * ORE ? 0 : Date.now();
 async function rifresko() {
   if (T.prova || document.hidden) return;
   if (Date.now() - marre > ORE) {
     marre = Date.now();
     const e = await merr('te-dhenat.json', { cache: 'no-cache' });
+    paPergjigje = !e;
     if (e) {
       T = e;
       await merrFjalorin();
       if (gjendja.vendi && !gjendja.vendi.krejt) merrHistorine(gjendja.vendi);
-    }
+    } else marre = 0;
   }
   // Rreshti i hapur nuk mbyllet vetë ndërsa dikush po e lexon.
   if (!document.querySelector('#permbajtja details[open]')) vizato();
 }
 document.addEventListener('visibilitychange', rifresko);
+for (const e of ['online', 'offline']) window.addEventListener(e, rifresko);
 setInterval(rifresko, 60_000);
 
 /** Linku "#prizren/ortakoll" e hap faqen te ai vend. Edhe butoni "mbrapa" vjen këtu. */
@@ -325,4 +341,15 @@ vizato();
 merrFjalorin().then(() => {
   if (lidhja().includes('/')) hapLidhjen();
   else if (document.activeElement === fusha) propozo();
+  rifresko();
 });
+
+/** E ruan faqen në telefon, që të hapet edhe pa internet: skedarët që ka marrë deri tani dhe ata që i merr më vonë. */
+async function ruajFaqen() {
+  await navigator.serviceWorker.register(`${T.rrenja ?? ''}sw.js`);
+  const { active } = await navigator.serviceWorker.ready;
+  active.postMessage([location.href]);
+  new PerformanceObserver((lista) => active.postMessage(lista.getEntries().map((r) => r.name))).observe({ type: 'resource', buffered: true });
+}
+// Kur shfletuesi nuk e lejon, faqja punon si më parë.
+ruajFaqen().catch(() => {});

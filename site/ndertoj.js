@@ -8,14 +8,15 @@ import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { skedaret } from '../script/shkarkimi.js';
 import { komunatPaNderprerje, statistikat } from '../script/statistikat.js';
-import { RAJONET, esc, grupet, kurU, meFjale, mesazhet, neKosove, rreshti, shtoDite } from './faqja.js';
+import { RAJONET, esc, grupet, kurU, mesazhet, neKosove, rreshti, shtoDite } from './faqja.js';
+import { GJUHA, komuna, meFjale, meLink, rajoni, t, vendosGjuhen } from './gjuha.js';
 import { celesiIVendit, paPjese, perLink } from './kerkimi.js';
 import { kaNumra, linketEViteve, vitiMeNumra } from './numrat.js';
 import { kolonatHtml, skedari, vitetHtml } from './shkarko.js';
 
 const BURIMI = fileURLToPath(new URL('.', import.meta.url));
-const MODULET = ['kerkimi.js', 'faqja.js', 'lagjja.js', 'butonat.js']; // secili i merr vetëm ata para tij
-const KOPJOHEN = ['stili.css', 'pa-js.css', 'ikona.svg', 'shkronjat', 'harta.js', ...MODULET];
+const MODULET = ['gjuha.js', 'kerkimi.js', 'faqja.js', 'lagjja.js', 'butonat.js', 'harta.js']; // secili i merr vetëm ata para tij
+const TE_PERBASHKETA = ['stili.css', 'pa-js.css', 'ikona.svg', 'shkronjat', 'sw.js'];
 const DITE = 5; // aq sa i jep KEDS-i përpara; kështu faqja vlen edhe kur një lexim dështon
 
 /** Vetëm fushat që i duhen faqes, që ajo të hapet shpejt edhe me internet të dobët. */
@@ -68,11 +69,13 @@ export function rrugetNga(nderprerjet) {
   return Object.fromEntries(Object.entries(rruget).map(([k, emrat]) => [k, shkurto(emrat).sort((a, b) => a.localeCompare(b, 'sq'))]));
 }
 
-/** Sa ndërprerje nuk hyjnë te asnjë vend, sepse nuk e kanë vendin ose komunën: "Rreth 7% e ndërprerjeve". */
+/** Sa ndërprerje nuk hyjnë te asnjë vend, sepse nuk e kanë vendin ose komunën. */
 export function paVend(nderprerjet) {
   const krejt = nderprerjet.filter((r) => r.gjendja !== 'hequr');
   const perqindja = Math.round((100 * krejt.filter((r) => !r.vendet.length || !r.komunat.length).length) / krejt.length);
-  return perqindja ? `Rreth ${perqindja}% e ndërprerjeve` : 'Disa ndërprerje';
+  return perqindja
+    ? t('Rreth {pjesa} e ndërprerjeve nuk hyjnë te asnjë vend, sepse njoftimi nuk e shkruan vendin, ose nuk dihet në cilën komunë është.', { pjesa: `${perqindja}%` })
+    : t('Disa ndërprerje nuk hyjnë te asnjë vend, sepse njoftimi nuk e shkruan vendin, ose nuk dihet në cilën komunë është.');
 }
 
 /** Faqja pa JavaScript: dy ditët njëra pas tjetrës, me orarin e plotë. */
@@ -84,30 +87,58 @@ function listaPaJs(T, tani) {
       const g = grupet(dita?.nderprerjet ?? [], false, '');
       const rreshtat = g.flatMap((x) => x.rreshtat).map((x) => rreshti(x, { meRajon: true }));
       const m = mesazhet(dita, { eshteSot: i === 0, gjetur: rreshtat.length, tani });
-      return `<section><h2>${i ? 'Nesër' : 'Sot'}, ${meFjale(data)}</h2>${m.join('')}<ul>${rreshtat.join('')}</ul></section>`;
+      return `<section${i ? ' class="neser"' : ''}><h2>${i ? t('Nesër') : t('Sot')}, ${meFjale(data)}</h2>${m.join('')}<ul>${rreshtat.join('')}</ul></section>`;
     })
     .join('');
 }
 
-/** I mbush vendet si `<!-- emri -->`. Ato që nuk janë te `vlerat` mbeten siç janë. */
-const mbush = (shablloni, vlerat) => shablloni.replace(/<!-- ([\w-]+) -->/g, (e, emri) => vlerat[emri] ?? e);
+/**
+ * E mbush një shabllon. `{{Shikoje edhe [faqen e KEDS-it].|https://…}}` përkthehet, dhe fjalët mes kllapave bëhen link.
+ * `<!-- emri -->` merret nga `vlerat`; ajo që nuk është aty mbetet siç është.
+ */
+export const mbush = (shablloni, vlerat = {}) =>
+  shablloni
+    .replace(/\{\{([^}|]+)((?:\|[^}|]+)*)\}\}/g, (e, teksti, adresat) => adresat.split('|').slice(1).reduce(meLink, t(teksti)))
+    .replace(/<!-- ([\w-]+) -->/g, (e, emri) => vlerat[emri] ?? e);
 
-/** `T`: { lexuar, ditet, prova? }. `linket` janë linket e faqeve të tjera, në fund. Kthen HTML-në e plotë. */
-export function faqja(shablloni, T, tani, linket = '') {
-  const { data: sot } = neKosove(tani);
-  return mbush(shablloni, {
-    prova: T.prova ? `<p class="prova">Provë me një ditë të kaluar: ${meFjale(sot)} ${sot.slice(0, 4)}, ora ${neKosove(tani).ora}.</p>` : '',
-    ditet: [0, 1].map((i) => `<button type="button" aria-pressed="${!i}">${i ? 'Nesër' : 'Sot'}, ${meFjale(shtoDite(sot, i))}</button>`).join(''),
-    rajonet: [null, ...RAJONET].map((q) => `<button type="button" aria-pressed="${!q}"${q ? ` data-rajoni="${esc(q)}"` : ''}><b>${esc(q ?? 'Krejt')}</b><span>–</span></button>`).join(''),
+/** Modulet e shfletuesit marrin tekstet e përkthyera vetë te kodi, prandaj askush nuk e shkarkon gjuhën që nuk e lexon. */
+export const perktheModulin = (kodi, { kodi: k, tekstet = {}, ...gjuha }) =>
+  kodi
+    .replace(/export const GJUHA = \{[^]*?\n\};/, () => `export const GJUHA = ${JSON.stringify({ kodi: k, ...gjuha, vendet: {}, tekstet: {} })};`)
+    .replace(/\bt\('((?:[^'\\]|\\.)+)'/g, (e, teksti) => `t(${JSON.stringify(tekstet[teksti] ?? teksti)}`);
+
+/** Linqet e gjuhëve te koka: e njëjta faqe në secilën gjuhë. */
+function gjuhetHtml(gjuhet, skedari) {
+  const [kjo] = gjuhet.filter((g) => (g.kodi ?? 'sq') === GJUHA.kodi);
+  const linku = (g) => `<a href="${kjo.dosja && '../'}${g.dosja}${skedari}" lang="${g.kodi}" hreflang="${g.kodi}"${g === kjo ? ' aria-current="true"' : ''}>${g.emri}</a>`;
+  return `<nav class="gjuhet" aria-label="${t('Gjuha')}">${gjuhet.map(linku).join(' ')}</nav>`;
+}
+
+/** Çka hyn te shablloni `index.html`. `T`: { lexuar, ditet, prova? }. */
+export function kryefaqja(T, tani) {
+  const { data: sot, ora } = neKosove(tani);
+  return {
+    prova: T.prova ? `<p class="prova">${t('Provë me një ditë të kaluar: {data} {viti}, ora {ora}.', { data: meFjale(sot), viti: sot.slice(0, 4), ora })}</p>` : '',
+    ditet: [0, 1].map((i) => `<button type="button" aria-pressed="${!i}">${i ? t('Nesër') : t('Sot')}, ${meFjale(shtoDite(sot, i), 'S')}</button>`).join(''),
+    rajonet: [null, ...RAJONET].map((q) => `<button type="button" aria-pressed="${!q}"${q ? ` data-rajoni="${esc(q)}"` : ''}><b>${esc(q ? rajoni(q) : t('Krejt'))}</b><span>–</span></button>`).join(''),
     lista: listaPaJs(T, tani),
     lexuar: kurU(T.lexuar, tani),
-    linket,
     'te-dhenat': JSON.stringify(T).replaceAll('<', '\\u003c'),
-  });
+  };
 }
+
+/** Rregullat e sigurisë së faqes e lejojnë vetëm skriptin e shkurtër që është brenda saj, sipas shumës së tij. */
+const lejaESkriptit = (html) => `'sha256-${createHash('sha256').update(/<script>([^<]*)<\/script>/.exec(html)?.[1] ?? '').digest('base64')}'`;
 
 const versioni = (teksti) => createHash('sha256').update(teksti).digest('hex').slice(0, 8);
 const lexoJson = async (rruga) => JSON.parse(await readFile(rruga, 'utf8'));
+
+/** Gjuhët e faqes, e para shqipja, secila me dosjen e vet. Emrat serbisht të fshatrave janë te data/. */
+export async function lexoGjuhet() {
+  const lexo = async (dosja) => ({ dosja: `${dosja}/`, ...(await lexoJson(join(BURIMI, `gjuhet/${dosja}.json`))) });
+  const [sr, en] = await Promise.all(['sr', 'en'].map(lexo));
+  return [{ dosja: '', kodi: GJUHA.kodi, emri: GJUHA.emri }, { ...sr, vendet: await lexoJson(join(BURIMI, '../data/vendet-sr.json')) }, en];
+}
 
 /** Koha e leximit të fundit që dha diçka, nga ditari i kalimeve. Ditët para tij e kanë vetëm datën. */
 async function leximiIFundit(dosja, ditet) {
@@ -180,29 +211,57 @@ async function main() {
   // Kjo thuhet vetëm kur arkivi ka së paku një vit të plotë. Te pak ditë mungojnë edhe komuna që njoftohen rregullisht.
   const paNjoftim = Object.values(meNumra).some((s) => s.deri.endsWith('-12-31')) ? komunatPaNderprerje(neHistori) : [];
   for (const k of paNjoftim) fjalori.komunat[k].pa_njoftim = true;
-  await writeFile(join(o.dalja, 'kerkimi.json'), JSON.stringify({ ...fjalori, rruget: rrugetNga(neHistori) }) + '\n');
+  fjalori.rruget = rrugetNga(neHistori);
 
-  const T = { lexuar: await leximiIFundit(o.dosja, ditet), ...(o.prova && { prova: tani.toISOString() }), vitet, ditet: ditet.map(perFaqen) };
-  for (const emri of KOPJOHEN) await cp(join(BURIMI, emri), join(o.dalja, emri), { recursive: true });
-  // Me versionin te adresa, shfletuesi nuk i përzien skedarët e vjetër me të rinjtë. Modulet e marrin njëri-tjetrin vetë.
-  const meVersion = async (teksti, emri) => teksti.replace(new RegExp(`(?<=["'](?:\\./)?)${emri}(?=["'])`), `${emri}?v=${versioni(await readFile(join(o.dalja, emri)))}`);
-  const meVersione = async (teksti, emrat) => {
-    for (const emri of emrat) teksti = await meVersion(teksti, emri);
-    return teksti;
-  };
-  for (const [i, emri] of MODULET.entries()) await writeFile(join(o.dalja, emri), await meVersione(await readFile(join(BURIMI, emri), 'utf8'), MODULET.slice(0, i)));
-  const shablloni = await meVersione(await readFile(join(BURIMI, 'index.html'), 'utf8'), ['stili.css', ...MODULET]);
-  const linket = linketEViteve(Object.keys(meNumra)) + (shkarkimet.length ? '<p><a href="shkarko.html">Merri të dhënat</a> për Excel, si CSV ose JSON.</p>' : '');
-  await writeFile(join(o.dalja, 'index.html'), faqja(shablloni, T, tani, linket));
-  const shkruaj = async (burimi, emri, vlerat) => writeFile(join(o.dalja, emri), mbush(await meVersione(await readFile(join(BURIMI, burimi), 'utf8'), ['stili.css', 'harta.js']), vlerat));
-  await shkruaj('si-numerohet.html', 'si-numerohet.html', {
-    'pa-vend': paVend(neHistori),
-    'pa-komuna': paNjoftim.length ? `<li>Njoftimet nuk i përmendin kurrë këto komuna: ${paNjoftim.join(', ')}. Për to nuk dimë gjë.</li>` : '',
-  });
-  if (shkarkimet.length) await shkruaj('shkarko.html', 'shkarko.html', { vitet: vitetHtml(shkarkimet), kolonat: kolonatHtml() });
+  const gjuhet = await lexoGjuhet();
+  // Komuna gjendet me emrin e secilës gjuhë: kush shkruan "Peć" e gjen Pejën edhe te faqja shqip.
+  for (const [k, x] of Object.entries(fjalori.komunat)) x.tjera = [...new Set([...(x.tjera ?? []), ...gjuhet.flatMap((g) => g.komunat?.[k] ?? [])])];
+  for (const emri of TE_PERBASHKETA) await cp(join(BURIMI, emri), join(o.dalja, emri), { recursive: true });
   const [, kufijte] = await lexoFjalorin('kufijte');
-  for (const [viti, s] of Object.entries(meNumra)) await shkruaj('viti.html', `viti-${viti}.html`, vitiMeNumra(s, Object.keys(meNumra), kufijte));
-  await writeFile(join(o.dalja, 'te-dhenat.json'), JSON.stringify(T) + '\n');
+  const T = { lexuar: await leximiIFundit(o.dosja, ditet), ...(o.prova && { prova: tani.toISOString() }), vitet, ditet: ditet.map(perFaqen) };
+
+  for (const gjuha of gjuhet) {
+    const { dosja, ...g } = gjuha;
+    const rrenja = dosja && '../';
+    const shkruaj = async (emri, permbajtja) => writeFile(join(o.dalja, dosja, emri), permbajtja);
+    await mkdir(join(o.dalja, dosja), { recursive: true });
+    vendosGjuhen(dosja ? g : {});
+
+    // Me versionin te adresa, shfletuesi nuk i përzien skedarët e vjetër me të rinjtë.
+    const versionet = { 'stili.css': versioni(await readFile(join(BURIMI, 'stili.css'))) };
+    const meVersione = (teksti) => teksti.replace(/(?<=["'](?:\.\/)?)([\w-]+\.(?:js|css))(?=["'])/g, (e) => (versionet[e] ? `${e}?v=${versionet[e]}` : e));
+    for (const emri of MODULET) {
+      const burimi = await readFile(join(BURIMI, emri), 'utf8');
+      const kodi = meVersione(dosja ? perktheModulin(burimi, g) : burimi);
+      versionet[emri] = versioni(kodi);
+      await shkruaj(emri, kodi);
+    }
+    const nga = async (shablloni, emri, vlerat) => {
+      const teksti = await readFile(join(BURIMI, shablloni), 'utf8');
+      const html = mbush(teksti, { gjuha: GJUHA.kodi, gjuhet: gjuhetHtml(gjuhet, emri), skripti: lejaESkriptit(teksti), ...vlerat });
+      await shkruaj(emri, meVersione(html).replace(/(?<= href=")(?=(?:stili\.css|pa-js\.css|ikona\.svg|shkronjat\/))/g, rrenja));
+    };
+
+    // Te serbishtja edhe fshatrat dalin me emrin e tyre serbisht. Faqja i merr me vete vetëm ata të këtyre ditëve.
+    const emrat = {};
+    for (const r of g.vendet ? T.ditet.flatMap((d) => d.nderprerjet) : []) {
+      for (const k of r.komunat) for (const v of r.vendet.map(paPjese)) if (g.vendet[k]?.[v]) (emrat[k] ??= {})[v] = g.vendet[k][v];
+    }
+    const kerkimi = JSON.stringify({ ...fjalori, ...(rrenja && { serbisht: gjuhet.find((x) => x.vendet).vendet }) }) + '\n';
+    const Tg = { ...T, fjalori: versioni(kerkimi), ...(rrenja && { rrenja }), ...(g.vendet && { emrat }) };
+    await shkruaj('kerkimi.json', kerkimi);
+    await shkruaj('te-dhenat.json', JSON.stringify(Tg) + '\n');
+
+    const linket = linketEViteve(Object.keys(meNumra)) + (shkarkimet.length ? `<p>${meLink(t('[Merri të dhënat] për Excel, si CSV ose JSON.'), 'shkarko.html')}</p>` : '');
+    await nga('index.html', 'index.html', { ...kryefaqja(Tg, tani), linket });
+    await nga('si-numerohet.html', 'si-numerohet.html', {
+      'pa-vend': paVend(neHistori),
+      'pa-komuna': paNjoftim.length ? `<li>${t('Njoftimet nuk i përmendin kurrë këto komuna: {komunat}. Për to nuk dimë gjë.', { komunat: paNjoftim.map(komuna).join(', ') })}</li>` : '',
+    });
+    if (shkarkimet.length) await nga('shkarko.html', 'shkarko.html', { vitet: vitetHtml(shkarkimet, rrenja), kolonat: kolonatHtml() });
+    for (const [viti, s] of Object.entries(meNumra)) await nga('viti.html', `viti-${viti}.html`, vitiMeNumra(s, Object.keys(meNumra), kufijte));
+  }
+  vendosGjuhen();
   console.log(`Faqja u ndërtua për ${sot}: ${T.ditet.length} ditë me ${T.ditet.reduce((n, d) => n + d.nderprerjet.length, 0)} ndërprerje, dhe ${neHistori.length} te historia.`);
 }
 

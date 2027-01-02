@@ -1,17 +1,20 @@
 <!doctype html>
-<html lang="sq">
+<html lang="<!-- gjuha -->">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
-<title>Pa Rrymë: kur kthehet rryma?</title>
-<meta name="description" content="Ndërprerjet e planifikuara të rrymës në Kosovë për sot dhe nesër, sipas njoftimeve të KEDS-it.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' <!-- skripti -->; style-src 'self'; font-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>{{Pa Rrymë: kur kthehet rryma?}}</title>
+<meta name="description" content="{{Ndërprerjet e planifikuara të rrymës në Kosovë për sot dhe nesër, sipas njoftimeve të KEDS-it.}}">
 <meta name="theme-color" content="#ffd400">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="ikona.svg" type="image/svg+xml">
 <link rel="preload" href="shkronjat/sofia-sans-extra-condensed-800.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="shkronjat/sofia-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+<script>var h=document.documentElement;h.className=/\//.test(location.hash)?'js vend':'js';setTimeout(function(){h.className=''},15000)</script>
 <link rel="stylesheet" href="stili.css">
 <noscript><link rel="stylesheet" href="pa-js.css"></noscript>
+<link rel="modulepreload" href="gjuha.js">
 <link rel="modulepreload" href="kerkimi.js">
 <link rel="modulepreload" href="faqja.js">
 <link rel="modulepreload" href="lagjja.js">
@@ -21,13 +24,13 @@
 <!-- prova -->
 <div class="majtas">
 <header class="tabela"><div>
-<p id="emri" class="emri"><a href="#">Pa Rrymë</a></p>
+<div class="koka"><p id="emri" class="emri"><a lang="sq" href="#">Pa Rrymë</a></p><!-- gjuhet --></div>
 <div id="kryefaqja">
-<h1>Kur kthehet rryma?</h1>
+<h1>{{Kur kthehet rryma?}}</h1>
 <form id="forma" class="me-js" role="search">
-<label for="kerko">Fshati, lagjja, rruga ose komuna</label>
-<input id="kerko" type="search" placeholder="p.sh. Komoran" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false" enterkeyhint="search" role="combobox" aria-expanded="false" aria-controls="propozimet" aria-autocomplete="list">
-<ul id="propozimet" role="listbox" aria-label="Vendet" hidden></ul>
+<label for="kerko">{{Fshati, lagjja, rruga ose komuna}}</label>
+<input id="kerko" type="search" placeholder="{{p.sh. Komoran}}" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false" enterkeyhint="search" role="combobox" aria-expanded="false" aria-controls="propozimet" aria-autocomplete="list">
+<ul id="propozimet" role="listbox" aria-label="{{Vendet}}" hidden></ul>
 </form>
 </div>
 <div id="vendi" hidden>
@@ -35,26 +38,30 @@
 <div id="vendi-tani"></div>
 </div>
 </div></header>
-<p id="tjeter" hidden><a href="#">Kërko vend tjetër</a></p>
-<div id="ditet" class="me-js" role="group" aria-label="Dita"><!-- ditet --></div>
-<div id="rajonet" class="me-js" role="group" aria-label="Rajoni"><!-- rajonet --></div>
+<section class="me-js" aria-label="{{Ndërro ditën, rajonin ose vendin}}">
+<p id="tjeter" hidden><a href="#">{{Kërko vend tjetër}}</a></p>
+<div id="ditet" role="group" aria-label="{{Dita}}"><!-- ditet --></div>
+<div id="rajonet" role="group" aria-label="{{Rajoni}}"><!-- rajonet --></div>
+</section>
 </div>
+<p id="pritja">{{Po hapet faqja e vendit…}}</p>
 <main id="permbajtja" tabindex="-1">
-<p id="vjeter" hidden><b>Këto të dhëna janë të vjetra.</b> Leximi automatik është ndalur. Shikoje edhe <a href="https://www.keds-energy.com/shq/punime-ne-rrjet/njoftime-per-punime-ne-rrjet/">faqen e KEDS-it</a>.</p>
+<p id="vjeter" hidden><b>{{Këto të dhëna janë të vjetra.}}</b> {{Leximi automatik është ndalur. Shikoje edhe [faqen e KEDS-it].|https://www.keds-energy.com/shq/punime-ne-rrjet/njoftime-per-punime-ne-rrjet/}}</p>
+<p id="pa-internet" hidden><b>{{Nuk ka internet.}}</b> <span id="ruajtur"></span></p>
 <div id="mesazhet" aria-live="polite"></div>
 <p id="sa" class="fshehur" role="status"></p>
 <div id="lista"><!-- lista --></div>
 <div id="historia" hidden>
-<p class="para"><b>Defektet nuk janë këtu.</b> Në vitin 2025, rreth 60% e orëve pa rrymë në Kosovë ishin të paplanifikuara. <a href="si-numerohet.html">Si numërohet?</a></p>
+<p class="para"><b>{{Defektet nuk janë këtu.}}</b> {{Në vitin 2025, rreth 60% e orëve pa rrymë në Kosovë ishin të paplanifikuara. [Si numërohet?]|si-numerohet.html}}</p>
 <div id="vitet"></div>
 </div>
 </main>
-<footer>
-<p>Orët janë sipas <a href="https://www.keds-energy.com/shq/punime-ne-rrjet/njoftime-per-punime-ne-rrjet/">njoftimeve të KEDS-it</a>, të lexuara <span id="lexuar"><!-- lexuar --></span>. Puna mund të zgjasë më shumë.</p>
-<p><b>Mos prek tela vetëm sepse këtu shkruan që rryma është ndalur.</b> Mund të kthehet edhe më herët.</p>
-<p>Defektet nuk janë në këtë listë. Te disa njoftime lista e vendeve nuk është e plotë. <a href="si-numerohet.html">Lexo si numërohet.</a></p>
+<footer id="fundi">
+<p>{{Orët janë sipas [njoftimeve të KEDS-it], të lexuara|https://www.keds-energy.com/shq/punime-ne-rrjet/njoftime-per-punime-ne-rrjet/}} <span id="lexuar"><!-- lexuar --></span>. {{Puna mund të zgjasë më shumë.}}</p>
+<p><b>{{Mos prek tela vetëm sepse këtu shkruan që rryma është ndalur.}}</b> {{Mund të kthehet edhe më herët.}}</p>
+<p>{{Defektet nuk janë në këtë listë. Te disa njoftime lista e vendeve nuk është e plotë. [Lexo si numërohet.]|si-numerohet.html}}</p>
 <!-- linket -->
-<p>Pa Rrymë është projekt i pavarur, <a href="https://github.com/pejpeja58-del/pa-rryme">me kod të hapur</a>. Nuk ka lidhje me KEDS-in.</p>
+<p>{{Pa Rrymë është projekt i pavarur, [me kod të hapur]. Nuk ka lidhje me KEDS-in.|https://github.com/pejpeja58-del/pa-rryme}}</p>
 </footer>
 <script type="application/json" id="te-dhenat"><!-- te-dhenat --></script>
 </body>

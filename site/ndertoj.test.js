@@ -2,15 +2,16 @@
 
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { access, mkdir, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { test } from 'node:test';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { promisify } from 'node:util';
 import { RAJONET } from './faqja.js';
 import { lexoVitin, statistikat } from '../script/statistikat.js';
-import { historiaEVitit, paVend, perFaqen, rrugetNga } from './ndertoj.js';
+import { historiaEVitit, mbush, paVend, perFaqen, perktheModulin, rrugetNga } from './ndertoj.js';
 import { vitiMeNumra } from './numrat.js';
 import { vitetHtml } from './shkarko.js';
 
@@ -87,9 +88,20 @@ test('për kërkimin merren vetëm rrugët, jo emrat që mund të jenë njerëz'
 
 test('thuhet sa ndërprerje nuk e kanë vendin ose komunën', () => {
   const r = (si) => ({ vendet: ['Alfa'], komunat: ['Istog'], gjendja: 'planifikuar', ...si });
-  assert.equal(paVend([r(), r({ vendet: [] }), r({ komunat: [] }), r(), r({ komunat: [], gjendja: 'hequr' })]), 'Rreth 50% e ndërprerjeve');
-  assert.equal(paVend([r()]), 'Disa ndërprerje');
-  assert.equal(paVend([]), 'Disa ndërprerje');
+  assert.match(paVend([r(), r({ vendet: [] }), r({ komunat: [] }), r(), r({ komunat: [], gjendja: 'hequr' })]), /^Rreth 50% e ndërprerjeve nuk hyjnë te asnjë vend, /);
+  assert.match(paVend([r()]), /^Disa ndërprerje nuk hyjnë /);
+  assert.match(paVend([]), /^Disa ndërprerje nuk hyjnë /);
+});
+
+test('shablloni mbushet me tekste, linqe dhe vlera', () => {
+  const html = '<p title="{{Dita}}">{{Shikoje [faqen] ose [kodin].|a.html|https://b.test/?x=1}} <!-- vlera --></p><!-- tjeter -->';
+  assert.equal(mbush(html, { vlera: '7 $& {{Dita}}' }), '<p title="Dita">Shikoje <a href="a.html">faqen</a> ose <a href="https://b.test/?x=1">kodin</a>. 7 $& {{Dita}}</p><!-- tjeter -->');
+});
+
+test('te moduli i shfletuesit tekstet hyjnë të përkthyera, dhe lista e tyre jo', () => {
+  const kodi = "export const GJUHA = {\n  kodi: 'sq',\n  tekstet: {},\n};\nconst x = [t('{n} ditë', { n }), t('Pa përkthim'), nt('Dita')];\n";
+  const gjuha = { kodi: 'en', muajt: ['January'], vendet: { Deçan: { Alfa: 'A' } }, tekstet: { '{n} ditë': { one: '{n} day', other: '{n} days' }, Dita: 'Day' } };
+  assert.equal(perktheModulin(kodi, gjuha), `export const GJUHA = {"kodi":"en","muajt":["January"],"vendet":{},"tekstet":{}};\nconst x = [t({"one":"{n} day","other":"{n} days"}, { n }), t("Pa përkthim"), nt('Dita')];\n`);
 });
 
 test('faqja ndërtohet me të gjitha pjesët dhe me listën e gatshme', async (t) => {
@@ -121,7 +133,7 @@ test('faqja ndërtohet me të gjitha pjesët dhe me listën e gatshme', async (t
   for (const k of kerkohen) await access(join(f.dalja, k.replace(/\?.*/, '')));
 
   // Modulet e marrin njëri-tjetrin me të njëjtin version si faqja, që shfletuesi të mos i marrë dy herë.
-  for (const [emri, sa] of [['faqja.js', 1], ['lagjja.js', 2], ['butonat.js', 3]]) {
+  for (const [emri, sa] of [['faqja.js', 2], ['lagjja.js', 3], ['butonat.js', 4]]) {
     const importet = [...(await f.lexo(emri)).matchAll(/from '\.\/([^']+)'/g)].map((m) => m[1]);
     assert.equal(importet.length, sa, emri);
     for (const i of importet) assert.ok(/\?v=[0-9a-f]{8}$/.test(i) && kerkohen.includes(i), `${emri}: ${i}`);
@@ -136,6 +148,9 @@ test('faqja ndërtohet me të gjitha pjesët dhe me listën e gatshme', async (t
   assert.equal(html.match(/href="si-numerohet\.html"/g).length, 2);
   assert.doesNotMatch(sqarimi, /<!-- |<script/);
   assert.match(sqarimi, /<li>Disa ndërprerje nuk hyjnë te asnjë vend/);
+  // Kodi brenda faqes lejohet vetëm me shumën e vet.
+  const [, skripti] = html.match(/<script>([^<]+)<\/script>/);
+  assert.ok(html.includes(`script-src 'self' 'sha256-${createHash('sha256').update(skripti).digest('base64')}'; `));
   assert.doesNotMatch(sqarimi, /nuk i përmendin kurrë/); // me kaq pak ditë nuk dihet
   assert.ok(sqarimi.includes(html.match(/stili\.css\?v=[0-9a-f]{8}/)[0]));
 
@@ -168,6 +183,59 @@ test('viti që ka mjaft ditë e merr faqen me numra, të tjerët jo', async (t) 
   assert.ok(viti.includes(html.match(/stili\.css\?v=[0-9a-f]{8}/)[0]));
   assert.match(viti, /<script type="module" src="harta\.js\?v=[0-9a-f]{8}"><\/script>/);
   assert.match(await f.lexo('harta.js'), /addEventListener/);
+});
+
+test('faqja del edhe serbisht dhe anglisht, me të njëjtët numra dhe të njëjtët skedarë', async (t) => {
+  const fshati = { ...nderprerja('f', ['Çagllavicë', 'Rr. Filan Fisteku']), rajoni: 'Prishtinë', komunat: ['Graçanicë'] };
+  const f = await nderto(t, {
+    'pastruar/2026/2026-01-01.json': dita('2026-01-01'),
+    'pastruar/2026/2026-06-10.json': dita('2026-06-10', [...'abcdefghijk'].map((id) => nderprerja(id, ['Alfa']))),
+    'pastruar/2026/2026-12-31.json': dita('2026-12-31', [nderprerja('l', ['Alfa'])]),
+    'pastruar/2027/2027-03-12.json': dita('2027-03-12', [fshati]),
+  });
+  const faqet = ['index.html', 'si-numerohet.html', 'shkarko.html', 'viti-2026.html'];
+  const qelizat = (html) => [...html.matchAll(/<td>([^<]*)<\/td>/g)].map(([, x]) => x.replace(/[.,]/, ''));
+  const shqip = Object.fromEntries(await Promise.all(faqet.map(async (emri) => [emri, await f.lexo(emri)])));
+  assert.ok(qelizat(shqip['viti-2026.html']).length > 100);
+
+  for (const [dosja, kodi, tjetra] of [['sr/', 'sr-Latn', 'en/'], ['en/', 'en', 'sr/']]) {
+    for (const emri of faqet) {
+      const html = await f.lexo(dosja + emri);
+      assert.ok(html.includes(`<html lang="${kodi}">`), dosja + emri);
+      assert.ok(shqip[emri].includes(`<a href="${dosja}${emri}" lang="${kodi}" hreflang="${kodi}">`), emri);
+      assert.ok(html.includes(`<a href="../${emri}" lang="sq" hreflang="sq">Shqip</a> `) && html.includes(`<a href="../${tjetra}${emri}" `), dosja + emri);
+      assert.match(html, new RegExp(`<a href="\\.\\./${dosja}${emri}" [^>]* aria-current="true">`));
+      assert.deepEqual(qelizat(html), qelizat(shqip[emri]), dosja + emri);
+      assert.doesNotMatch(html, /<!-- |\{\{|undefined|NaN| style=/);
+      // Çdo skedar që e kërkon faqja është aty: të vetët te dosja e saj, të përbashkëtit te dosja kryesore.
+      for (const [, skedari] of html.matchAll(/ (?:href|src)="(?!https:|tel:|#)([^"]+)"/g)) await access(join(f.dalja, dosja, skedari.replace(/[?#].*/, '')));
+      const teksti = html.replace(/<script.*?<\/script>|<(\w+)[^>]* lang="sq".*?<\/\1>|<[^>]+>/gs, ' ').replaceAll('Pa Rrymë', '');
+      assert.doesNotMatch(teksti, /(?<!\p{L})(?:dhe|nuk|është|për|rryma|rrymë|ndërprerje|njoftimi|komuna|orë|ditë|vendi|rajoni)(?!\p{L})/iu, dosja + emri);
+    }
+    const fjalori = JSON.parse(await f.lexo(`${dosja}kerkimi.json`));
+    assert.equal(fjalori.serbisht.Graçanicë.Çagllavicë, 'Čaglavica');
+    assert.ok(fjalori.komunat.Pejë.tjera.includes('Peć') && fjalori.komunat.Pejë.tjera.includes('Peja'));
+  }
+  assert.ok(!(await readdir(join(f.dalja, 'sr'))).some((s) => /\.css$|^historia$|^shkarko$|^shkronjat$|^sw\.js$/.test(s)));
+  assert.match(await f.lexo('sr/index.html'), /nestaje<\/span> <b>09:00.*<b>Čaglavica, Rr\. Filan Fisteku<\/b>.*Opština: Gračanica.*Razlog: sigurnost sistema\. .*<span lang="sq">Punime/);
+  assert.match(await f.lexo('en/index.html'), /<b>Çagllavicë, Rr\. Filan Fisteku<\/b>.*Municipality: Graçanica/);
+  const teDhenat = async (dosja) => JSON.parse(await f.lexo(`${dosja}te-dhenat.json`));
+  const [sq, sr, en] = await Promise.all(['', 'sr/', 'en/'].map(teDhenat));
+  assert.deepEqual(sr, { ...sq, fjalori: en.fjalori, rrenja: '../', emrat: { Graçanicë: { Çagllavicë: 'Čaglavica' } } });
+  assert.deepEqual(en, { ...sq, fjalori: en.fjalori, rrenja: '../' });
+  assert.notEqual(sq.fjalori, en.fjalori); // shqipja nuk i merr emrat serbisht
+
+  // Te shfletuesi modulet e përkthyera e vizatojnë listën njësoj si faqja e gatshme.
+  await writeFile(join(f.dalja, 'package.json'), '{ "type": "module" }');
+  for (const dosja of ['', 'sr/', 'en/']) {
+    const merr = (emri) => import(pathToFileURL(join(f.dalja, dosja, emri)).href);
+    const [{ GJUHA }, { grupet, mesazhet, rreshti }] = [await import(`${pathToFileURL(join(f.dalja, dosja, 'gjuha.js')).href}?v=${(await f.lexo(`${dosja}faqja.js`)).match(/gjuha\.js\?v=(\w+)/)[1]}`), await merr('faqja.js')];
+    const { ditet, emrat = {} } = await teDhenat(dosja);
+    GJUHA.vendet = emrat;
+    const html = await f.lexo(`${dosja}index.html`);
+    for (const { rreshtat } of grupet(ditet[0].nderprerjet, false, '')) for (const x of rreshtat) assert.ok(html.includes(rreshti(x, { meRajon: true })), dosja);
+    assert.ok(html.includes(mesazhet(null, { eshteSot: false }).join('')), dosja);
+  }
 });
 
 test('të dhënat shkarkohen për secilin vit, pa ditën e sotme', async (t) => {

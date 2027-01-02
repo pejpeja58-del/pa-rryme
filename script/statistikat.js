@@ -6,13 +6,14 @@ import { readFile, readdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
-import { MUAJT, RAJONET, meFjale, neKosove, shtoDite } from '../site/faqja.js';
+import { RAJONET, neKosove, shtoDite } from '../site/faqja.js';
+import { meFjale, muaji, numri } from '../site/gjuha.js';
 import { bashko, kohezgjatja } from '../site/lagjja.js';
-import { numri } from '../site/numrat.js';
 
 export const LLOJET = ['siguria', 'investimi', 'pala_e_trete', 'kostt', null];
 const KOMUNAT = Object.keys(JSON.parse(await readFile(new URL('../data/komunat.json', import.meta.url), 'utf8')));
 const GJATE = 8 * 60;
+const MUAJT = Array.from({ length: 12 }, (_, i) => String(i + 1).padStart(2, '0'));
 
 const mblidh = (lista, f) => lista.reduce((n, x) => n + f(x), 0);
 /** Gjysma e vlerave janë aq ose më pak. */
@@ -127,12 +128,12 @@ export function statistikat(ditet) {
       gjate: zgjatjet.filter((m) => m >= GJATE).length,
       mesorja_e_daljes: mesorja(krejtDaljet.map((d) => d.minuta)),
     },
-    muajt: ndaj(MUAJT.map((_, i) => String(i + 1).padStart(2, '0')), (r) => r.muaji),
+    muajt: ndaj(MUAJT, (r) => r.muaji),
     rajonet: ndaj(RAJONET, (r) => r.rajoni).map((x) => meDalje(x, krejtDaljet.filter((d) => d.rajoni === x.emri))),
     komunat: KOMUNAT.map(komuna),
     llojet: ndaj(LLOJET, (r) => r.lloji ?? null),
     // Pjesët më të vogla, nga të cilat mblidhen të gjitha shumat.
-    pjeset: MUAJT.flatMap((_, i) => RAJONET.flatMap((rajoni) => LLOJET.map((lloji) => ({ muaji: String(i + 1).padStart(2, '0'), rajoni, lloji }))))
+    pjeset: MUAJT.flatMap((muaji) => RAJONET.flatMap((rajoni) => LLOJET.map((lloji) => ({ muaji, rajoni, lloji }))))
       .map((p) => ({ ...p, ...shuma(rekordet.filter((r) => r.muaji === p.muaji && r.rajoni === p.rajoni && (r.lloji ?? null) === p.lloji)) }))
       .filter((p) => p.nderprerje),
   };
@@ -161,7 +162,7 @@ export function teksti(s) {
   const pa = s.komunat.filter((x) => !x.nderprerje).map((x) => x.emri);
   return [
     `Viti ${s.nga.slice(0, 4)}, ${meFjale(s.nga)} deri ${meFjale(s.deri)}: ${numri(g.nderprerje)} ndërprerje në ${s.dite_me_nderprerje} nga ${s.dite} ditë.`,
-    `${tabela(['Muaji', ...KOKAT], [...s.muajt.map((x) => [MUAJT[Number(x.emri) - 1], ...baza(x)]), ['Gjithsej', ...baza(g)]])}`,
+    `${tabela(['Muaji', ...KOKAT], [...s.muajt.map((x) => [muaji(x.emri), ...baza(x)]), ['Gjithsej', ...baza(g)]])}`,
     `${tabela(['Rajoni', ...KOKAT, 'Dalje', 'Orë për një dalje'], [...s.rajonet, { ...g, emri: 'Gjithsej' }].map(meDalje))}`,
     `${tabela(['Komuna', ...KOKAT, 'Dalje', 'Orë për një dalje'], komunat.map(meDalje))}\nTe ${numri(g.pa_komune)} ndërprerje njoftimi nuk e tregon komunën.`,
     `${tabela(['Lloji', ...KOKAT], s.llojet.map((x) => [x.emri ?? 'pa lloj', ...baza(x)]))}`,

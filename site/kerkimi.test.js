@@ -78,6 +78,32 @@ test('shkrimi që u gjet tregohet vetëm kur nuk është vetë emri', () => {
   assert.equal(kerko(FJALORI, 'llapllasella')[0].shkrimi, null);
 });
 
+test('fshati gjendet edhe me emrin serbisht, me latinicë, pa shenja dhe me cirilicë', async () => {
+  const serbisht = await lexo('vendet-sr');
+  const sr = ndertoIndeksin({ komunat: { ...komunat, Gjakovë: { ...komunat.Gjakovë, tjera: ['Đakovica'] } }, vendet, lagjet, serbisht });
+  const provat = {
+    Čaglavica: 'Çagllavicë, Prishtinë',
+    caglavica: 'Çagllavicë, Prishtinë',
+    Чаглавица: 'Çagllavicë, Prishtinë',
+    'Dobrevo, Kosovo Polje': 'Miradi, Fushë Kosovë',
+    Dobrevo: 'Miradi, Fushë Kosovë',
+    dobrevu: 'Miradi, Fushë Kosovë',
+    'Gornje Gadimlje': 'Gadime e Epërme, Lipjan',
+    'горње гадимље': 'Gadime e Epërme, Lipjan',
+    Đakovica: 'Gjakovë, krejt',
+    djakovica: 'Gjakovë, krejt',
+    Ђаковица: 'Gjakovë, krejt',
+    'opština Đakovica': 'Gjakovë, krejt',
+  };
+  for (const [q, pritet] of Object.entries(provat)) assert.equal(emri(kerko(sr, q)[0]), pritet, q);
+  assert.equal(kerko(sr, 'Dobrevo')[0].shkrimi, 'Dobrevo');
+  // Emri serbisht vlen vetëm për kërkimin: linqet dhe ndërprerjet e vendit mbeten ato të emrit të njoftimit.
+  assert.deepEqual(sr.hyrjet.map(adresa), FJALORI.hyrjet.map(adresa));
+  assert.deepEqual(kerko(sr, 'Dobrevo')[0].tjera, kerko(FJALORI, 'Miradi')[0].tjera);
+  const iHumbur = sr.hyrjet.filter((h) => !h.krejt && serbisht[h.komunat[0]]?.[h.emri] && !kerko(sr, serbisht[h.komunat[0]][h.emri]).some((x) => emri(x) === emri(h)));
+  assert.deepEqual(iHumbur.map(emri), []);
+});
+
 test('rruga dhe vendet jashtë fjalorit vijnë nga ndërprerjet e ditëve', () => {
   const dita = { data: '2027-03-12', nderprerjet: [nderprerja({ vendet: ['Rr. Filan Fisteku', 'Te Ura', 'Vrellë te xhamia', 'Vrellë'] }), nderprerja({ vendet: ['Te Ura'], komunat: [] })] };
   const indeksi = ndertoIndeksin({ komunat, vendet, lagjet }, [dita]);

@@ -2,7 +2,7 @@
 
 Faqja e projektit: ku nuk ka rrymë tani, kur kthehet, dhe sa herë, sa orë e pse ka mbetur pa rrymë secili vend. Punon, por ende nuk është publike. Kur del, e thotë [`RREGULLAT.md`](../RREGULLAT.md).
 
-Është faqe statike: nuk ka server, nuk merr asgjë nga faqe të tjera dhe nuk mbledh asgjë për ata që e hapin. Rajoni i zgjedhur ruhet vetëm në shfletuesin e vizitorit. Krejt bashkë peshon rreth 95 KB, që të hapet edhe me internet të dobët. Historia e një vendi merret vetëm kur hapet ai: më së shumti 40 KB, sipas komunës.
+Është faqe statike: nuk ka server, nuk merr asgjë nga faqe të tjera dhe nuk mbledh asgjë për ata që e hapin. Rajoni i zgjedhur ruhet vetëm në shfletuesin e vizitorit. Krejt bashkë peshon rreth 90 KB, që të hapet edhe me internet të dobët. Historia e një vendi merret vetëm kur hapet ai: më së shumti 40 KB, sipas komunës.
 
 ## Si ndërtohet
 
@@ -26,6 +26,8 @@ npx serve ../faqja
 | `viti.html` | Shablloni i faqes „Viti me numra“ |
 | `shkarko.html` | Shablloni i faqes „Merri të dhënat“ |
 | `stili.css` | Pamja, për telefon dhe kompjuter, e çelët dhe e errët |
+| `gjuha.js` | Përkthimi, shumësi, numrat, datat dhe emrat e vendeve |
+| `gjuhet` | Përkthimet në [serbisht](gjuhet/sr.json) dhe [anglisht](gjuhet/en.json) |
 | `kerkimi.js` | Cilat shkrime janë i njëjti vend, cili vend del i pari dhe cilat ndërprerje i takojnë. Rregullën e shkrimeve e përdor edhe fjalori i skriptit |
 | `faqja.js` | Renditja dhe tekstet e listës "Sot dhe nesër" |
 | `lagjja.js` | Faqja e një vendi: gjendja tani, ditët dhe orët, muajt dhe arsyet |
@@ -34,6 +36,7 @@ npx serve ../faqja
 | `shkarko.js` | Linket e skedarëve për shkarkim dhe shpjegimi i kolonave. Përdoret vetëm kur ndërtohet faqja |
 | `harta.js` | Kur prek një komunë te harta, numrat e saj dalin mbi të |
 | `ndertoj.js` | Komanda që e ndërton faqen, skedarët e historisë dhe ata për shkarkim nga ditët e pastruara |
+| `sw.js` | E ruan në telefon faqen e hapur herën e fundit, që të dalë edhe pa internet |
 | `pa-js.css` | I fsheh butonat kur shfletuesi nuk ka JavaScript |
 | `shkronjat` | Sofia Sans, me licencën [OFL](shkronjat/OFL.txt) |
 
@@ -42,8 +45,39 @@ npx serve ../faqja
 - **Nuk thotë kurrë që rryma ka.** Kur orari mbaron, shkruan "Orari mbaroi", sepse puna mund të zgjasë.
 - **E thotë kur nuk di.** Rajoni që nuk u lexua, njoftimi bosh, ndërprerja që pret kontrollin dhe lista e paplotë tregohen me fjalë.
 - **E thotë kur njoftimet nuk e përmendin një komunë.** Për Leposaviqin, për shembull, shkruan se nuk dihet kur ndalet rryma, jo se nuk ka ndërprerje. Kjo del nga arkivi vetë, pasi të ketë së paku një vit të plotë.
-- **E thotë kur është e vjetër.** Pas 30 orësh pa lexim të ri del një paralajmërim në krye.
+- **E thotë kur është e vjetër.** Pas 30 orësh pa lexim të ri del një paralajmërim në krye, dhe faqja nuk thotë më se për sot nuk ka ndërprerje, sepse ndërkohë mund të ketë dalë një njoftim.
 - **Punon edhe pa JavaScript.** Lista e të dy ditëve është në vetë HTML-në.
+
+## Gjuhët
+
+Faqja del në shqip, në serbisht te `sr/` dhe në anglisht te `en/`. Kush e ndërron gjuhën mbetet te i njëjti vend.
+
+- **Tekstet shkruhen shqip te vetë kodi:** `t('Tani pa rrymë')` te skedarët `.js` dhe `{{Tani pa rrymë}}` te shabllonet. Përkthimet janë te `gjuhet`, me tekstin shqip si çelës. Kush e ndryshon tekstin shqip e ndryshon edhe çelësin; testet e tregojnë tekstin që mbeti pa përkthim.
+- **Përkthimi ndreqet te rreshti i vet.** Vendet si `{ora}` mbushen vetë dhe duhet të mbeten. Fjalët mes `[ ]` bëhen link.
+- **Fjala ndjek numrin.** Serbishtja thotë `1 sat`, `3 sata` dhe `5 sati`, prandaj tekste të tilla kanë `one`, `few` dhe `other`.
+- **Askush nuk e shkarkon gjuhën që nuk e lexon.** Përkthimet hyjnë te skedarët kur ndërtohet faqja.
+- **Arsyeja mbetet ashtu si te njoftimi,** shqip. Te gjuhët e tjera para saj del lloji i punimeve.
+- **Komunat** dalin me emrin e secilës gjuhë. Fshatrat te serbishtja dalin me [emrin e tyre serbisht](../data/README.md#vendet-dhe-komunat), kur e kemi, kurse rrugët dhe lagjet mbeten si te njoftimi.
+
+Përkthimin serbisht ende nuk e ka lexuar dikush që e ka gjuhë të nënës. Kush gjen gabim, le ta ndreqë ose le të hapë një issue.
+
+## Pa internet
+
+Kur ndalet rryma, shpesh ndalet edhe interneti. Prandaj faqja që u hap një herë hapet edhe pa të, bashkë me historinë e vendeve që u panë. Ajo i ka edhe katër ditët në vijim, kështu që edhe faqja e djeshme e tregon ndërprerjen e sotme.
+
+- **Kur ka internet, vlejnë gjithmonë të dhënat e reja.** Kur ai është shumë i dobët, pas katër sekondash del faqja e ruajtur.
+- **Pa internet del një shënim në krye,** me kohën kur janë lexuar njoftimet.
+- **Shkarkimet nuk ruhen,** sepse janë të mëdha.
+
+## Shpejtësia dhe qasja
+
+Faqja matet me [Lighthouse](https://developer.chrome.com/docs/lighthouse), si me telefon mesatar dhe internet 4G të ngadaltë. Te matja e fundit, më 2 janar 2027, secila faqe në të tri gjuhët mori 96 deri 100 pikë për shpejtësi dhe 100 për qasje. Nën 90 nuk duhet të bjerë.
+
+- **Faqja nuk lëviz derisa hapet.** Shkronjat e telefonit e zënë vendin e shkronjave tona derisa të arrijnë ato, dhe kush vjen me link të një vendi e pret vendin e vet, jo listën e krejt Kosovës.
+- **Kërkimi gatitet pak nga pak,** që telefoni i dobët të mos ngrijë.
+- **Çdo gjë bëhet me tastierë,** dhe lexuesi i ekranit e dëgjon sa ndërprerje dalin pas çdo zgjedhjeje.
+- **Ngjyra nuk është kurrë e vetmja shenjë.** Edhe numrat e hartës janë te tabela.
+- **Shkronjat mund të dyfishohen** dhe asgjë nuk del jashtë ekranit.
 
 ## Kërkimi
 
@@ -52,10 +86,11 @@ Te fusha shkruhet fshati, lagjja, rruga ose komuna, dhe nën të dalin vendet, i
 - **Shkrimi nuk ka rëndësi.** Pa `ë` e `ç`, me mbaresë ose me emrin tjetër: `peje`, `Pejës`, `qagllavice`, `Laplje Selo`, `Dragodan`. Kur ka një gabim, del emri i përafërt, por merret vetëm kur njeriu e pranon.
 - **Emri që është në disa komuna** del për secilën. I pari është ai i rajonit të zgjedhur, pastaj ku ndalet rryma sot, pastaj komuna më e madhe. `dardania peje` e gjen drejt.
 - **Më mirë një rresht më shumë.** Kur njoftimi shkruan vetëm `Stanoc`, ndërprerja del edhe te Stanoci i Poshtëm. Kur komuna e saj nuk dihet, mjafton emri.
+- **Emri serbisht** gjen të njëjtin vend, me latinicë, pa shenja ose me cirilicë: `Čaglavica`, `djakovica`, `Добрево`. Fshatrat i gjen kështu te faqja serbisht dhe anglisht, komunat te të tria.
 - **Edhe rrugët gjenden,** kur i ka përmendur së paku një njoftim. Në qytete KEDS-i shpesh i shkruan vetëm ato.
 - **Linku ndahet.** `#prizren/ortakoll` e hap faqen e asaj lagjeje, `#komuna/prizren` listën e krejt komunës.
 
-Fjalori (`kerkimi.json`, rreth 16 KB) merret pasi faqja të jetë hapur. Kur nuk arrin, kërkohet vetëm te ndërprerjet e këtyre ditëve.
+Fjalori (`kerkimi.json`, rreth 16 KB, me emrat serbisht 27 KB) merret pasi faqja të jetë hapur. Kur nuk arrin, kërkohet vetëm te ndërprerjet e këtyre ditëve.
 
 Te viti 2026, rreth 28.900 emra nga 3.520 ndërprerje u kërkuan pa `ë` e `ç` dhe pa komunë: te 99,9% ndërprerja u gjet përmes propozimeve, te 90% me të parin. Pjesa tjetër janë zakonisht emra që i kanë disa qytete, si `Rr. Adem Jashari`.
 
