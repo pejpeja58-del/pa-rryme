@@ -6,7 +6,7 @@
 
 [Faqja e KEDS-it](https://www.keds-energy.com/shq/punime-ne-rrjet/njoftime-per-punime-ne-rrjet/) i shfaq njoftimet vetëm për pesë ditë. Pa Rrymë i ruan, që secili të mund ta shohë lagjen e vet ndër muaj dhe vite.
 
-> **Gjendja:** në ndërtim, faza 26 nga 30. Këtu janë rregullat, [udhëzuesi për kontribues](CONTRIBUTING.md), modeli i të dhënave, një ditë e plotë si shembull, fjalori i vendeve me komunat e tyre, komandat që i marrin njoftimet dhe i kthejnë në JSON, dhe faqja: lista "Sot dhe nesër", kërkimi, faqja e secilit vend me sa herë, sa orë e pse ka mbetur pa rrymë, shpjegimi si numërohet, viti me numra e me hartën e komunave, dhe të dhënat për shkarkim si Excel, CSV dhe JSON. Faqja është në shqip, serbisht dhe anglisht. Arkivi e ka krejt vitin 2026, me 3.520 ndërprerje. Leximi automatik dy herë në ditë është në provë. Arkivi dhe faqja ende nuk janë publikë.
+> **Gjendja:** në ndërtim, faza 27 nga 30. Këtu janë rregullat, [udhëzuesi për kontribues](CONTRIBUTING.md), modeli i të dhënave, një ditë e plotë si shembull, fjalori i vendeve me komunat e tyre, komandat që i marrin njoftimet dhe i kthejnë në JSON, dhe faqja: lista "Sot dhe nesër", kërkimi, faqja e secilit vend me sa herë, sa orë e pse ka mbetur pa rrymë, shpjegimi si numërohet, viti me numra e me hartën e komunave, dhe të dhënat për shkarkim si Excel, CSV dhe JSON. Është gati edhe formulari për ndërprerjet që KEDS-i nuk i lajmëroi, por hapet bashkë me faqen. Faqja është në shqip, serbisht dhe anglisht. Arkivi e ka krejt vitin 2026, me 3.520 ndërprerje. Leximi automatik dy herë në ditë është në provë. Arkivi dhe faqja ende nuk janë publikë.
 
 ## Si do të punojë
 
@@ -30,13 +30,14 @@
 | [`data`](data) | Modeli i të dhënave, skema, fjalori i vendeve dhe rekordet e pastruara |
 | [`script`](script) | Programi që i merr dhe i pastron njoftimet |
 | [`site`](site) | Faqja publike |
+| [`kutia`](kutia) | Programi ku bien raportet e njerëzve |
 | [`RREGULLAT.md`](RREGULLAT.md) | Çka marrim, çka heqim dhe kur bëhet publik arkivi |
 | [`CONTRIBUTING.md`](CONTRIBUTING.md) | Si të ndihmosh, me kod dhe pa kod |
 
 ## Çka duhet ta dish për të dhënat
 
 - **Arkivi ende nuk është publik.** Del kur KEDS-i jep pëlqimin, ose kur një jurist konfirmon se pëlqimi nuk duhet.
-- **Mbulon vetëm ndërprerjet e planifikuara.** Ndërprerjet e paplanifikuara ishin rreth 60% e orëve pa rrymë për konsumator në vitin 2025, sipas [raportit vjetor të ZRRE-së](https://www.ero-ks.org/zrre/sites/default/files/Publikimet/Raportet%20Vjetor/Raporti%20vjetor%202025.pdf) (f. 131), dhe ato nuk janë këtu.
+- **Mbulon vetëm ndërprerjet e planifikuara.** Ndërprerjet e paplanifikuara ishin rreth 60% e orëve pa rrymë për konsumator në vitin 2025, sipas [raportit vjetor të ZRRE-së](https://www.ero-ks.org/zrre/sites/default/files/Publikimet/Raportet%20Vjetor/Raporti%20vjetor%202025.pdf) (f. 131), dhe ato nuk janë këtu. Njerëzit do të mund t'i raportojnë te faqja, por raportet dalin veçmas, si të paverifikuara, dhe [nuk hyjnë te asnjë numër](RREGULLAT.md#raportet-e-njerëzve).
 - **Orët janë sipas njoftimit,** jo të matura në terren.
 - **Veriu mungon.** Te njoftimet e vitit 2026 nuk ka asnjë ndërprerje për Leposaviqin, Zubin Potokun dhe Mitrovicën e Veriut, kurse nga Zveçani dalin vetëm disa fshatra. Kjo nuk do të thotë që atje rryma nuk u ndal.
 
@@ -56,7 +57,7 @@ Projekti është i pavarur dhe nuk ka lidhje me KEDS-in, KESCO-n, KOSTT-in ose Z
 
 Pa Rrymë ("without power" in Albanian) is an open archive of planned power outages in Kosovo. It collects the notices published by KEDS, the distribution operator, removes any personal data, and will let anyone look up their neighbourhood and download the records.
 
-The project is at an early stage: the rules, the data model, one full example day, a dictionary of places with their municipalities, the commands that fetch the notices and turn them into JSON, and the site itself are here: the "today and tomorrow" list, the search, a page for each place showing how often, how long and why its power was cut, an explanation of how the numbers are counted, a page with the year in figures, including a map by municipality, and a download page with the records as Excel, CSV and JSON. The site is in Albanian, Serbian and English. The municipal boundaries are © OpenStreetMap contributors, ODbL. The archive and the live site are not public yet.
+The project is at an early stage: the rules, the data model, one full example day, a dictionary of places with their municipalities, the commands that fetch the notices and turn them into JSON, and the site itself are here: the "today and tomorrow" list, the search, a page for each place showing how often, how long and why its power was cut, an explanation of how the numbers are counted, a page with the year in figures, including a map by municipality, and a download page with the records as Excel, CSV and JSON. A form for unannounced cuts is ready too; such reports are shown separately as unverified and never enter the statistics. The site is in Albanian, Serbian and English. The municipal boundaries are © OpenStreetMap contributors, ODbL. The archive and the live site are not public yet.
 
 You can help in Albanian, Serbian or English, with or without code: see [how to contribute](CONTRIBUTING.md#in-english).
 

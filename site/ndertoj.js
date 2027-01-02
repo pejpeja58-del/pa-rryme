@@ -7,16 +7,18 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { siKomande } from '../script/nisja.js';
+import { lexoRaportet, ngjarjet } from '../script/raportet.js';
 import { skedaret } from '../script/shkarkimi.js';
 import { komunatPaNderprerje, statistikat } from '../script/statistikat.js';
 import { RAJONET, esc, grupet, kurU, mesazhet, neKosove, rreshti, shtoDite } from './faqja.js';
 import { GJUHA, komuna, meFjale, meLink, rajoni, t, vendosGjuhen } from './gjuha.js';
-import { celesiIVendit, paPjese, perLink } from './kerkimi.js';
+import { celesiIVendit, ndertoIndeksin, paPjese, perLink } from './kerkimi.js';
 import { kaNumra, linketEViteve, vitiMeNumra } from './numrat.js';
+import { DALIN } from './raporti.js';
 import { kolonatHtml, skedari, vitetHtml } from './shkarko.js';
 
 const BURIMI = fileURLToPath(new URL('.', import.meta.url));
-const MODULET = ['gjuha.js', 'kerkimi.js', 'faqja.js', 'lagjja.js', 'butonat.js', 'harta.js']; // secili i merr vetëm ata para tij
+const MODULET = ['gjuha.js', 'kerkimi.js', 'faqja.js', 'lagjja.js', 'raporti.js', 'butonat.js', 'harta.js']; // secili i merr vetëm ata para tij
 const TE_PERBASHKETA = ['stili.css', 'pa-js.css', 'ikona.svg', 'shkronjat', 'sw.js'];
 const DITE = 5; // aq sa i jep KEDS-i përpara; kështu faqja vlen edhe kur një lexim dështon
 
@@ -58,13 +60,13 @@ export function historiaEVitit(viti, ditet, komunat, sot) {
 }
 
 /**
- * Rrugët që i përmend historia, për kërkimin: { Pejë: ["Rr. …"] }. Emri pa "Rr." nuk merret, sepse mund të jetë njeri.
- * "Rr. Alfa te shkolla" gjendet te "Rr. Alfa", prandaj mbetet vetëm emri më i shkurtër.
+ * Rrugët që i përmend historia, për kërkimin: { Pejë: ["Rr. …"] }. Emri pa "Rr." nuk merret, sepse mund të jetë njeri, dhe
+ * ai shumë i gjatë është listë vendesh. "Rr. Alfa te shkolla" gjendet te "Rr. Alfa", prandaj mbetet vetëm më i shkurtri.
  */
 export function rrugetNga(nderprerjet) {
   const rruget = {};
   for (const r of nderprerjet) {
-    for (const v of r.vendet.map(paPjese)) if (r.komunat.length && /^(?:Rr\.|Rruga|Bulevardi|Sheshi)\s/.test(v)) (rruget[r.komunat[0]] ??= new Map()).set(celesiIVendit(v), v);
+    for (const v of r.vendet.map(paPjese)) if (r.komunat.length && v.length < 60 && /^(?:Rr\.|Rruga|Bulevardi|Sheshi)\s/.test(v)) (rruget[r.komunat[0]] ??= new Map()).set(celesiIVendit(v), v);
   }
   const shkurto = (emrat) => [...emrat].filter(([k]) => ![...emrat.keys()].some((x) => k.startsWith(`${x} `))).map(([, v]) => v);
   return Object.fromEntries(Object.entries(rruget).map(([k, emrat]) => [k, shkurto(emrat).sort((a, b) => a.localeCompare(b, 'sq'))]));
@@ -153,9 +155,9 @@ async function leximiIFundit(dosja, ditet) {
 }
 
 async function main() {
-  const { values: o } = parseArgs({ options: { dosja: { type: 'string' }, dalja: { type: 'string' }, prova: { type: 'string' } } });
-  if (!o.dosja || !o.dalja || (o.prova && !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(o.prova))) {
-    console.error('Përdorimi: node site/ndertoj.js --dosja ../pa-rryme-arkiv --dalja ../faqja [--prova 2026-12-18T12:20]');
+  const { values: o } = parseArgs({ options: { dosja: { type: 'string' }, dalja: { type: 'string' }, prova: { type: 'string' }, raporto: { type: 'string' } } });
+  if (!o.dosja || !o.dalja || (o.prova && !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(o.prova)) || (o.raporto && !/^(?:https:\/\/|\/)[\w./-]+$/.test(o.raporto))) {
+    console.error('Përdorimi: node site/ndertoj.js --dosja ../pa-rryme-arkiv --dalja ../faqja [--prova 2026-12-18T12:20] [--raporto https://…]');
     process.exit(2);
   }
   // Ora e provës jepet si në Kosovë. Zhvendosja merret nga vetë kalendari, sepse ndryshon verës dhe dimrit.
@@ -184,9 +186,11 @@ async function main() {
   const meNumra = {}; // vitet që kanë mjaft ditë për faqen „Viti me numra“
   const shkarkimet = [];
   const neHistori = [];
+  const teLajmeruara = new Map(); // ndërprerjet e secilës ditë, për t'i hequr nga raportet e njerëzve
   for (const viti of (await readdir(join(o.dosja, 'pastruar'))).filter((v) => /^\d{4}$/.test(v) && v <= sot.slice(0, 4)).sort()) {
     const emrat = (await readdir(join(o.dosja, 'pastruar', viti))).filter((s) => s.endsWith('.json')).sort();
     const ditetEVitit = await Promise.all(emrat.map((s) => lexoJson(join(o.dosja, 'pastruar', viti, s))));
+    for (const { data, nderprerjet } of ditetEVitit) teLajmeruara.set(data, nderprerjet.map((r) => ({ ...r, data })));
     if (sot <= `${viti}-01-01`) continue;
     const historia = historiaEVitit(viti, ditetEVitit, fjalori.komunat, sot);
     vitet[viti] = versioni(JSON.stringify(historia));
@@ -214,12 +218,18 @@ async function main() {
   for (const k of paNjoftim) fjalori.komunat[k].pa_njoftim = true;
   fjalori.rruget = rrugetNga(neHistori);
 
+  // Raportet e njerëzve dalin në një skedar të vetin dhe nuk prekin asgjë tjetër: as historinë, as numrat, as shkarkimin.
+  const raportet = (await lexoRaportet(o.dosja)).filter((r) => r.data <= sot && r.data >= shtoDite(sot, -DALIN));
+  const tePaverifikuara = raportet.length ? ngjarjet(raportet, ndertoIndeksin(fjalori), (data) => teLajmeruara.get(data) ?? []) : {};
+  const meRaporte = Object.keys(tePaverifikuara).length && JSON.stringify(tePaverifikuara) + '\n';
+  if (meRaporte) await writeFile(join(o.dalja, 'raportet.json'), meRaporte);
+
   const gjuhet = await lexoGjuhet();
   // Komuna gjendet me emrin e secilës gjuhë: kush shkruan "Peć" e gjen Pejën edhe te faqja shqip.
   for (const [k, x] of Object.entries(fjalori.komunat)) x.tjera = [...new Set([...(x.tjera ?? []), ...gjuhet.flatMap((g) => g.komunat?.[k] ?? [])])];
   for (const emri of TE_PERBASHKETA) await cp(join(BURIMI, emri), join(o.dalja, emri), { recursive: true });
   const [, kufijte] = await lexoFjalorin('kufijte');
-  const T = { lexuar: await leximiIFundit(o.dosja, ditet), ...(o.prova && { prova: tani.toISOString() }), vitet, ditet: ditet.map(perFaqen) };
+  const T = { lexuar: await leximiIFundit(o.dosja, ditet), ...(o.prova && { prova: tani.toISOString() }), ...(o.raporto && { raporto: o.raporto }), ...(meRaporte && { raportet: versioni(meRaporte) }), vitet, ditet: ditet.map(perFaqen) };
 
   for (const gjuha of gjuhet) {
     const { dosja, ...g } = gjuha;
@@ -254,7 +264,8 @@ async function main() {
     await shkruaj('te-dhenat.json', JSON.stringify(Tg) + '\n');
 
     const linket = linketEViteve(Object.keys(meNumra)) + (shkarkimet.length ? `<p>${meLink(t('[Merri të dhënat] për Excel, si CSV ose JSON.'), 'shkarko.html')}</p>` : '');
-    await nga('index.html', 'index.html', { ...kryefaqja(Tg, tani), linket });
+    const kutia = o.raporto?.startsWith('https://') ? ` ${new URL(o.raporto).origin}` : '';
+    await nga('index.html', 'index.html', { ...kryefaqja(Tg, tani), linket, kutia });
     await nga('si-numerohet.html', 'si-numerohet.html', {
       'pa-vend': paVend(neHistori),
       'pa-komuna': paNjoftim.length ? `<li>${t('Njoftimet nuk i përmendin kurrë këto komuna: {komunat}. Për to nuk dimë gjë.', { komunat: paNjoftim.map(komuna).join(', ') })}</li>` : '',

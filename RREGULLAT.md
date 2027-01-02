@@ -1,6 +1,6 @@
 # Rregullat e projektit Pa Rrymë
 
-Versioni i 30 dhjetorit 2026.
+Versioni i 2 janarit 2027.
 
 Pa Rrymë publikon fakte për ndërprerjet e rrymës në Kosovë. Nuk kërkon dhe nuk publikon të dhëna personale.
 
@@ -8,7 +8,7 @@ Pa Rrymë publikon fakte për ndërprerjet e rrymës në Kosovë. Nuk kërkon dh
 
 - Njoftimet për punime të planifikuara që KEDS-i i publikon në [faqen e vet](https://www.keds-energy.com/shq/punime-ne-rrjet/njoftime-per-punime-ne-rrjet/). Faqja lexohet dy herë në ditë, me më së shumti një kërkesë në sekondë.
 - Nga secili njoftim: data, rajoni, stacioni, dalja, kodi, oraret, vendet, arsyeja dhe lloji i punimeve.
-- Më vonë, raportet e njerëzve: vetëm lagjja, ora dhe kohëzgjatja. Askujt nuk i kërkohet emri, adresa ose shifra e konsumatorit.
+- Nga raportet e njerëzve për ndërprerjet e palajmëruara: vendi, dita dhe orët. Askujt nuk i kërkohet emri, adresa ose shifra e konsumatorit, dhe nuk ruhet as adresa e internetit.
 
 ## Çka heqim para publikimit
 
@@ -22,6 +22,16 @@ Asnjë rekord nuk del publik pa kaluar një kontroll për të dhëna personale.
 | Teksti i plotë i njoftimit | Faktet, me link te burimi |
 
 Kopja origjinale rri private te mbajtësi i projektit. Kush gjen në arkiv diçka për veten na shkruan, dhe ajo hiqet menjëherë. Adresa për këtë hapet para se arkivi të bëhet publik.
+
+## Raportet e njerëzve
+
+Defektet nuk dalin te njoftimet. Kur të hapet faqja, njerëzit do të mund t'i raportojnë vetë. Por një raport nuk e vërteton askush, dhe ai i rremi duket njësoj si i vërteti. Prandaj:
+
+- **Asnjë numër nuk llogaritet nga raportet:** as historia e një vendi, as viti me numra, as harta, as të dhënat për shkarkim.
+- Dalin veçmas, me titullin „Raporte të paverifikuara“.
+- Një raport i vetëm nuk del. Duhen së paku dy për të njëjtin vend dhe të njëjtën kohë.
+- Nga raporti hiqen orët që KEDS-i i kishte lajmëruar.
+- Te faqja dalin 30 ditët e fundit. Raporti që shihet se është i rremë hiqet.
 
 ## Kur bëhet publik arkivi
 

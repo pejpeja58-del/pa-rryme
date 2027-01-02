@@ -13,7 +13,7 @@ Projektin e bëjnë më të mirë edhe ata që nuk dinë kod: kush e njeh mirë 
 
 Kur gjen këtu diçka të tillë, ose një problem sigurie, mos hap issue. Përdor [raportin privat](SECURITY.md).
 
-Raporte për ndërprerjet që KEDS-i nuk i lajmëroi ende nuk mblidhen. Formulari i tyre vjen më vonë.
+Ndërprerjet që KEDS-i nuk i lajmëroi nuk shkruhen këtu. Për to është formulari te faqja e secilit vend, që hapet bashkë me faqen.
 
 ## Pa kod
 

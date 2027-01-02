@@ -12,6 +12,7 @@ import { promisify } from 'node:util';
 import { RAJONET } from './faqja.js';
 import { lexoVitin, statistikat } from '../script/statistikat.js';
 import { historiaEVitit, lexoGjuhet, mbush, paVend, perFaqen, perktheModulin, rrugetNga } from './ndertoj.js';
+import { perLink } from './kerkimi.js';
 import { vitiMeNumra } from './numrat.js';
 import { vitetHtml } from './shkarko.js';
 
@@ -42,7 +43,7 @@ const dita = (data, nderprerjet = []) => ({
 const kalimi = (koha, nga, gabim = 0) => JSON.stringify({ koha, nga, dite: 5, kerkesa: 35, gabim });
 
 /** Shkruan arkivin, e ndërton faqen për 12 mars 2027 në ora 10:00 dhe e kthen përgjigjen bashkë me dosjen e faqes. */
-async function nderto(t, skedaret) {
+async function nderto(t, skedaret, ...tjera) {
   const dosja = await mkdtemp(join(tmpdir(), 'faqja-'));
   t.after(() => rm(dosja, { recursive: true }));
   for (const [emri, teksti] of Object.entries(skedaret)) {
@@ -50,7 +51,7 @@ async function nderto(t, skedaret) {
     await writeFile(join(dosja, 'arkivi', emri), typeof teksti === 'string' ? teksti : JSON.stringify(teksti));
   }
   const dalja = join(dosja, 'faqja');
-  const p = await promisify(execFile)(process.execPath, [KOMANDA, '--dosja', join(dosja, 'arkivi'), '--dalja', dalja, '--prova', '2027-03-12T10:00']).catch((e) => e);
+  const p = await promisify(execFile)(process.execPath, [KOMANDA, '--dosja', join(dosja, 'arkivi'), '--dalja', dalja, '--prova', '2027-03-12T10:00', ...tjera]).catch((e) => e);
   return { ...p, dalja, lexo: (emri) => readFile(join(dalja, emri), 'utf8') };
 }
 
@@ -133,7 +134,7 @@ test('faqja ndërtohet me të gjitha pjesët dhe me listën e gatshme', async (t
   for (const k of kerkohen) await access(join(f.dalja, k.replace(/\?.*/, '')));
 
   // Modulet e marrin njëri-tjetrin me të njëjtin version si faqja, që shfletuesi të mos i marrë dy herë.
-  for (const [emri, sa] of [['faqja.js', 2], ['lagjja.js', 3], ['butonat.js', 4]]) {
+  for (const [emri, sa] of [['faqja.js', 2], ['lagjja.js', 3], ['raporti.js', 4], ['butonat.js', 5]]) {
     const importet = [...(await f.lexo(emri)).matchAll(/from '\.\/([^']+)'/g)].map((m) => m[1]);
     assert.equal(importet.length, sa, emri);
     for (const i of importet) assert.ok(/\?v=[0-9a-f]{8}$/.test(i) && kerkohen.includes(i), `${emri}: ${i}`);
@@ -264,6 +265,40 @@ test('të dhënat shkarkohen për secilin vit, pa ditën e sotme', async (t) => 
   assert.doesNotMatch(faqja, /<!-- |<script| style=|undefined|NaN/);
   assert.match(faqja, /<h2>Viti 2027<\/h2><p>Deri më 11 mars: 1 ndërprerje\.<\/p>.*\n.*<h2>Viti 2026<\/h2><p>2 ndërprerje, dhe një tjetër që KEDS-i e hoqi para kohe\.<\/p>/);
   for (const [, skedari] of faqja.matchAll(/ href="(?!https:)([^"]+)"/g)) await access(join(f.dalja, skedari.replace(/\?.*/, '')));
+});
+
+test('sado raporte të rreme të vijnë, asnjë numër i faqes nuk ndryshon', async (t) => {
+  const arkivi = {
+    'pastruar/2026/2026-01-01.json': dita('2026-01-01'),
+    'pastruar/2026/2026-07-02.json': dita('2026-07-02', [...'abcdefghij'].map((id) => nderprerja(id, ['Vrellë']))),
+    'pastruar/2026/2026-12-31.json': dita('2026-12-31', [nderprerja('k', ['Vrellë'])]),
+    'pastruar/2027/2027-03-11.json': dita('2027-03-11', [nderprerja('l', ['Vrellë', 'Rr. Filan Fisteku'])]),
+    'pastruar/2027/2027-03-12.json': dita('2027-03-12', [nderprerja('m', ['Vrellë'])]),
+  };
+  // Pesë raporte për çdo vend të Istogut, për çdo orë të dy ditëve. Njëra ditë ka edhe ndërprerje të lajmëruar.
+  const vendet = Object.keys(JSON.parse(await readFile(new URL('../data/vendet.json', import.meta.url), 'utf8')).Istog);
+  const teRreme = vendet.flatMap((v) =>
+    ['2027-03-10', '2027-03-11'].flatMap((data) => Array.from({ length: 24 * 5 }, (_, i) => ({ id: i, marre: '2027-03-12T08:00Z', vendi: v === 'Istog' ? 'komuna/istog' : `istog/${perLink(v)}`, data, nga: `${String(i % 24).padStart(2, '0')}:00`, deri: `${String(i % 24).padStart(2, '0')}:55` }))),
+  );
+  const [pa, me] = await Promise.all([arkivi, { ...arkivi, 'raporte/2027.jsonl': teRreme.map((r) => JSON.stringify(r)).join('\n') }].map((x) => nderto(t, x, '--raporto', 'https://kutia.test/')));
+
+  const skedaret = async (f) => (await readdir(f.dalja, { recursive: true, withFileTypes: true })).filter((s) => s.isFile()).map((s) => join(s.parentPath, s.name).slice(f.dalja.length + 1).replaceAll('\\', '/')).sort();
+  const [emratPa, emratMe] = [await skedaret(pa), await skedaret(me)];
+  assert.deepEqual(emratMe.filter((e) => !emratPa.includes(e)), ['raportet.json']);
+  for (const e of ['viti-2026.html', 'en/viti-2026.html', 'historia/2027/istog.json', 'shkarko/pa-rryme-2026.xlsx', 'te-dhenat.json']) assert.ok(emratPa.includes(e), e);
+  const paVersion = (teksti) => teksti.replace(/"raportet":"[0-9a-f]{8}",/, '');
+  for (const e of emratPa) assert.ok(paVersion(await me.lexo(e)) === (await pa.lexo(e)), e);
+
+  const raportet = JSON.parse(await me.lexo('raportet.json'));
+  assert.equal(Object.keys(raportet).length, vendet.length);
+  assert.ok(raportet['istog/vrelle'].every((r) => r.data !== '2027-03-11' || r.deri <= '09:00' || r.nga >= '12:00'));
+
+  // Faqja mund të lidhet vetëm me kutinë, dhe pa të nuk ka formular.
+  assert.ok((await me.lexo('index.html')).includes("connect-src 'self' https://kutia.test; "));
+  const paKuti = await nderto(t, arkivi);
+  assert.ok((await paKuti.lexo('index.html')).includes("connect-src 'self'; "));
+  assert.equal(JSON.parse(await paKuti.lexo('te-dhenat.json')).raporto, undefined);
+  for (const keq of ['http://kutia.test/', 'kutia', "https://kutia.test/'; script-src *"]) assert.equal((await nderto(t, arkivi, '--raporto', keq)).code, 2, keq);
 });
 
 test('te shkarkimi shihet madhësia e secilit skedar dhe çka mungon', () => {

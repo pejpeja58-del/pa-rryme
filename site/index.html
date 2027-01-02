@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' <!-- skripti -->; style-src 'self'; font-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' <!-- skripti -->; style-src 'self'; font-src 'self'; img-src 'self'; connect-src 'self'<!-- kutia -->; base-uri 'none'; form-action 'none'">
 <title>{{Pa Rrymë: kur kthehet rryma?}}</title>
 <meta name="description" content="{{Ndërprerjet e planifikuara të rrymës në Kosovë për sot dhe nesër, sipas njoftimeve të KEDS-it.}}">
 <meta name="theme-color" content="#ffd400">
@@ -18,6 +18,7 @@
 <link rel="modulepreload" href="kerkimi.js">
 <link rel="modulepreload" href="faqja.js">
 <link rel="modulepreload" href="lagjja.js">
+<link rel="modulepreload" href="raporti.js">
 <script type="module" src="butonat.js"></script>
 </head>
 <body>
@@ -51,8 +52,10 @@
 <div id="mesazhet" aria-live="polite"></div>
 <p id="sa" class="fshehur" role="status"></p>
 <div id="lista"><!-- lista --></div>
+<div id="raporto"></div>
+<div id="raportet"></div>
 <div id="historia" hidden>
-<p class="para"><b>{{Defektet nuk janë këtu.}}</b> {{Në vitin 2025, rreth 60% e orëve pa rrymë në Kosovë ishin të paplanifikuara. [Si numërohet?]|si-numerohet.html}}</p>
+<p class="para"><b>{{Defektet nuk hyjnë te numrat më poshtë.}}</b> {{Në vitin 2025, rreth 60% e orëve pa rrymë në Kosovë ishin të paplanifikuara. [Si numërohet?]|si-numerohet.html}}</p>
 <div id="vitet"></div>
 </div>
 </main>

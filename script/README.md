@@ -137,6 +137,22 @@ Komanda i kontrollon [listat e vendeve](../data/README.md#vendet-dhe-komunat) dh
 
 JSON-in komanda e lexon me lexuesin e vet, sepse `JSON.parse` nuk e jep gjithmonë rreshtin dhe nuk e vëren emrin që del dy herë. Testi e krahason me `JSON.parse` te mbi një mijë tekste të prishura.
 
+## Raportet e njerëzve
+
+```sh
+KUTIA_CELESI=… node script/raportet.js --dosja ../pa-rryme-arkiv --kutia https://…
+```
+
+Komanda i merr nga [kutia](../kutia/README.md) raportet që arkivi ende nuk i ka, dhe i shton te `raporte/2027.jsonl`, nga një rresht për secilin:
+
+```json
+{"id":12,"marre":"2027-03-12T18:05Z","vendi":"peje/vitomirice","data":"2027-03-12","nga":"18:30","deri":null}
+```
+
+`marre` është koha kur erdhi raporti, sipas orës botërore. `deri` është `null` kur ende nuk kishte rrymë.
+
+Si bëhen prej tyre ndërprerjet e paverifikuara, e thotë [faqja](../site/README.md#raportet-e-njerëzve). Kjo llogaritet prapë sa herë që ndërtohet ajo, prandaj asgjë nuk fshihet: kur një raport është i rremë, rreshtit i shtohet `"hequr":true`. Kështu ai nuk vjen prapë nga kutia.
+
 ## Shkarkimi
 
 [`shkarkimi.js`](shkarkimi.js) i bën tre skedarët e një viti: Excel, CSV dhe JSON. Nuk është komandë më vete; e thërret [ndërtuesi i faqes](../site/README.md#merri-të-dhënat).
@@ -163,13 +179,14 @@ JSON-in komanda e lexon me lexuesin e vet, sepse `JSON.parse` nuk e jep gjithmon
 | [`ktheje.js`](ktheje.js) | Komanda që e kthen arkivin në JSON |
 | [`skema.js`](skema.js) | Kontrolli sipas `data/skema.json` |
 | [`statistikat.js`](statistikat.js) | Numrat e një viti |
+| [`raportet.js`](raportet.js) | Raportet e njerëzve: marrja nga kutia dhe bashkimi në ndërprerje |
 | [`listat.js`](listat.js) | Gabimet e listave dhe të përkthimeve, me rreshtin |
 | [`shkarkimi.js`](shkarkimi.js) | Tabela me shpjegimin e kolonave, CSV-ja dhe JSON-i për shkarkim |
 | [`xlsx.js`](xlsx.js) | E shkruan skedarin Excel |
 | [`nisja.js`](nisja.js) | E dallon skedarin e nisur si komandë nga ai i marrë me `import` |
 | [`versioni.js`](versioni.js) | E thotë me fjalë kur Node-i është më i vjetër se ai që duhet |
 | [`kufijte.js`](kufijte.js) | E përgatit [`data/kufijte.json`](../data/README.md#kufijtë-e-komunave) për hartën. Niset vetëm kur ndryshojnë kufijtë |
-| [`merr.test.js`](merr.test.js), [`ndarja.test.js`](ndarja.test.js), [`fushat.test.js`](fushat.test.js), [`vendet.test.js`](vendet.test.js), [`fjalori.test.js`](fjalori.test.js), [`bashkimi.test.js`](bashkimi.test.js), [`kontrolli.test.js`](kontrolli.test.js), [`statistikat.test.js`](statistikat.test.js), [`listat.test.js`](listat.test.js), [`shkarkimi.test.js`](shkarkimi.test.js), [`kufijte.test.js`](kufijte.test.js) | Testet, me njoftime të shpikura |
+| [`merr.test.js`](merr.test.js), [`ndarja.test.js`](ndarja.test.js), [`fushat.test.js`](fushat.test.js), [`vendet.test.js`](vendet.test.js), [`fjalori.test.js`](fjalori.test.js), [`bashkimi.test.js`](bashkimi.test.js), [`kontrolli.test.js`](kontrolli.test.js), [`statistikat.test.js`](statistikat.test.js), [`raportet.test.js`](raportet.test.js), [`listat.test.js`](listat.test.js), [`shkarkimi.test.js`](shkarkimi.test.js), [`kufijte.test.js`](kufijte.test.js) | Testet, me njoftime të shpikura |
 
 [`shembuj.test.js`](shembuj.test.js) e shkruan [shembullin me dorë](../data/shembuj/2026-12-18.json) si njoftim dhe kërkon që skripti t'i nxjerrë prapë po ato 23 ndërprerje.
 

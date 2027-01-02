@@ -15,6 +15,7 @@ export const GJUHA = {
   tekstet: {
     'dhe {n} vende të tjera': { one: 'dhe {n} vend tjetër', other: 'dhe {n} vende të tjera' },
     '{n} minuta': { one: '{n} minutë', other: '{n} minuta' },
+    'Edhe {n} më të vjetra': { one: 'Edhe {n} më i vjetër', other: 'Edhe {n} më të vjetra' },
     ', dhe {n} të tjera që KEDS-i i hoqi para kohe': { one: ', dhe një tjetër që KEDS-i e hoqi para kohe', other: ', dhe {n} të tjera që KEDS-i i hoqi para kohe' },
   },
 };

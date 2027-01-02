@@ -8,7 +8,7 @@ import { celesiIVendit, iTakon, kaKerkim, stacioniI } from './kerkimi.js';
 export const RAJONET = ['Prishtinë', 'Pejë', 'Prizren', 'Ferizaj', 'Mitrovicë', 'Gjakovë', 'Gjilan'];
 /** Llojet e punimeve, siç i ndan KEDS-i. Janë funksione, që të dalin në gjuhën e faqes. */
 export const ARSYET = { siguria: () => t('siguria e sistemit'), investimi: () => t('investime'), pala_e_trete: () => t('pala e tretë'), kostt: () => t('KOSTT-i') };
-const KEDS = '<a href="tel:080079100">0800 791 00</a>';
+export const KEDS = '<a href="tel:080079100">0800 791 00</a>';
 export const FAQJA_E_KEDS = 'https://www.keds-energy.com/shq/punime-ne-rrjet/njoftime-per-punime-ne-rrjet/';
 
 export const esc = (t) => String(t).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);

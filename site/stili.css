@@ -560,6 +560,120 @@ figcaption {
   font-weight: 700;
 }
 
+/* Raportet e njerëzve: formulari i mbyllur duket si buton */
+#raporto > * {
+  margin-top: 1.75rem;
+}
+#raporto details {
+  border: 2px solid var(--boja);
+  border-radius: 4px;
+}
+#raporto summary {
+  position: relative;
+  padding: 0.8rem 2.25rem 0.8rem 0.75rem;
+  font-weight: 700;
+}
+#raporto summary::after {
+  content: '';
+  position: absolute;
+  top: 1.1rem;
+  right: 0.9rem;
+  width: 0.6rem;
+  height: 0.6rem;
+  border: solid var(--hiri);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+#raporto [open] summary::after {
+  top: 1.35rem;
+  transform: rotate(-135deg);
+}
+#raporto form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.875rem;
+  padding: 0 0.75rem 0.875rem;
+}
+#raporto form p,
+#raporto button {
+  flex: 1 1 100%;
+  min-width: 0;
+  margin: 0;
+}
+#raporto form .ora {
+  flex-basis: 8.5rem;
+}
+#raporto label {
+  display: block;
+  margin-bottom: 0.3rem;
+  font-weight: 700;
+}
+#raporto input,
+#raporto select {
+  display: block;
+  width: 100%;
+  height: 3.25rem;
+  padding: 0 0.75rem;
+  border: 2px solid var(--vija);
+  border-radius: 4px;
+  background: var(--letra);
+  color: inherit;
+  font: inherit;
+  font-size: 1.125rem;
+}
+#raporto select {
+  padding: 0 0.5rem; /* shfletuesi e shtyn vetë tekstin edhe pak */
+}
+/* Te iPhone-i fusha e orës përndryshe e ka gjerësinë e vet dhe e vë orën në mes */
+#raporto input {
+  -webkit-appearance: none;
+  appearance: none;
+}
+#raporto input::-webkit-date-and-time-value {
+  text-align: left;
+}
+#raporto .ora span {
+  display: block;
+  margin-top: 0.3rem;
+  color: var(--hiri);
+}
+#raporto button {
+  min-height: 3.25rem;
+  border: 2px solid var(--tabela);
+  border-radius: 4px;
+  background: var(--verdhe);
+  color: var(--tabela);
+  font: inherit;
+  font-weight: 700;
+}
+#raporto [role='status'] {
+  font-weight: 700;
+}
+#raporto [role='status']:empty {
+  display: none;
+}
+#raportet li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 0.75rem;
+  padding: 0.625rem 0;
+}
+#raportet li + li {
+  border-top: 1px solid var(--zbehte);
+}
+#raportet li b {
+  min-width: 5.5rem;
+}
+#raportet li b + span {
+  flex-grow: 1;
+}
+#raportet summary {
+  padding: 0.75rem 0;
+  border-top: 2px solid var(--vija);
+  font-weight: 700;
+}
+
 /* "Si numërohet?": teksti dhe dy vizatimet e tij */
 .tabela h1 + p {
   margin: 0;
@@ -904,7 +1018,9 @@ footer p {
   #pa-internet,
   #vjeter[hidden] + #pa-internet[hidden] + #mesazhet,
   #mesazhet:empty ~ #lista > :first-child h2,
-  #mesazhet:empty ~ #lista:empty ~ #historia .para,
+  #mesazhet:empty ~ #lista:empty ~ #raporto > *,
+  #mesazhet:empty ~ #lista:empty ~ #raporto:empty ~ #raportet > h2,
+  #mesazhet:empty ~ #lista:empty ~ #raporto:empty ~ #raportet:empty ~ #historia .para,
   .sqarimi section:first-child h2,
   .sqarimi .para {
     margin-top: 0;

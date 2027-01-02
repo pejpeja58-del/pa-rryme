@@ -2,7 +2,7 @@
 // Telefonat e vjetër (iPhone me iOS 15 e poshtë) nuk i njohin lookbehind-in, .at() dhe findLast(), prandaj këtu s'përdoren.
 
 /** E njëjta fjalë kërkohet shumë herë, prandaj përgjigjja mbahet mend. */
-function meKujtese(f) {
+export function meKujtese(f) {
   const kujtesa = new Map();
   return (t) => {
     if (!kujtesa.has(t)) kujtesa.set(t, f(t));
@@ -83,8 +83,8 @@ function format(emri, tjera, serbisht, komunat, krejt) {
  * Lista ku kërkohet. `fjalori`: { komunat, vendet, lagjet, serbisht? } nga data/, dhe { rruget: { komuna: [emrat] } } nga
  * historia. `serbisht` i ka emrat serbisht të fshatrave, dhe vlen vetëm për kërkimin, jo për lidhjen me njoftimet.
  * `ditet`: ditët e faqes, prej nga vijnë vendet që fjalori nuk i ka. Një hyrje: { emri, komunat, tjera, krejt?, lagje?,
- * vetem?, paNjoftim }. `krejt` është komuna vetë, `vetem` është fshati që emrin e ka vetëm një komunë, dhe `paNjoftim` e
- * ka vendi i një komune që njoftimet nuk e përmendin kurrë.
+ * vetem?, paNjoftim, ngaNjoftimi? }. `krejt` është komuna vetë, `vetem` është fshati që emrin e ka vetëm një komunë,
+ * `paNjoftim` e ka vendi i një komune që njoftimet nuk e përmendin kurrë, dhe `ngaNjoftimi` ai që fjalori nuk e njeh.
  */
 export function ndertoIndeksin(fjalori, ditet) {
   const hapat = hapatEIndeksit(fjalori, ditet);
@@ -170,7 +170,7 @@ function* hapatEIndeksit(fjalori, ditet = []) {
       emratEDites.add(k);
       const fjalet = celesi(emri).split(' ');
       const brenda = fjalet.some((e, i) => fjalet.slice(i, i + 4).some((e, n) => r.komunat.some((q) => njihen.has(`${q} ${fjalet.slice(i, i + n + 1).join(' ')}`))));
-      shto(emri, [], r.komunat, r.komunat.length ? {} : { rajoni: r.rajoni }, brenda ? brendaVendeve : hyrjet);
+      shto(emri, [], r.komunat, { ngaNjoftimi: true, ...(!r.komunat.length && { rajoni: r.rajoni }) }, brenda ? brendaVendeve : hyrjet);
     }
   }
   return { hyrjet, brendaVendeve, shkrimet };
@@ -342,7 +342,10 @@ export const perLink = (t) => t.normalize('NFKD').replace(/\p{M}/gu, '').toLower
 /** Pjesa e linkut pas #: "peje/dardania" për një vend, "komuna/peje" për krejt komunën. */
 export const adresa = (h) => `${h.krejt ? 'komuna' : perLink(h.komunat[0] ?? '')}/${perLink(h.emri)}`;
 
+/** Vendi i një linku. Kur emri i tij ndreqet te fjalori, vlen edhe linku i vjetër, sepse shkrimi i mëparshëm mbetet aty. */
 export function ngaAdresa(indeksi, a) {
   const [ku, emri] = a.split('/').map(celesi);
-  return (emri && indeksi?.hyrjet.find((h) => celesi(h.emri) === emri && (h.krejt ? 'komuna' : celesi(h.komunat[0] ?? '')) === ku)) || null;
+  if (!emri || !indeksi) return null;
+  const tijat = indeksi.hyrjet.filter((h) => (h.krejt ? 'komuna' : celesi(h.komunat[0] ?? '')) === ku);
+  return tijat.find((h) => celesi(h.emri) === emri) ?? tijat.find((h) => h.tjera.some((x) => celesi(x) === emri)) ?? null;
 }

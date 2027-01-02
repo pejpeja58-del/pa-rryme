@@ -204,6 +204,9 @@ test('linku i vendit kthehet te i njëjti vend', () => {
   assert.equal(adresa(kerko(FJALORI, 'bregu i diellit')[0]), 'prishtine/kodra-e-diellit');
   assert.equal(adresa(kerko(FJALORI, 'zabeli')[0]), 'gjilan/zabeli-i-sahit-ages');
   assert.equal(ngaAdresa(FJALORI, 'Prishtinë/Kodra e Diellit').emri, 'Kodra e Diellit'); // edhe kur e shkruan njeriu
+  // Kur ndreqet emri te fjalori, ai i mëparshmi mbetet si shkrim tjetër, dhe linku i vjetër e hap të njëjtin vend.
+  const pas = ndertoIndeksin({ komunat: { Istog: {} }, vendet: { Istog: { Alfa: ['Beta', 'Alfova'], Beta: [] } } });
+  assert.deepEqual(['istog/alfova', 'istog/beta'].map((a) => ngaAdresa(pas, a).emri), ['Alfa', 'Beta']); // emri i vet ka përparësi
   assert.equal(adresa(kerko(FJALORI, 'peja')[0]), 'komuna/peje');
   for (const a of ['', 'prizren', 'prizren/', 'prizren/nuk-ka', '/']) assert.equal(ngaAdresa(FJALORI, a), null, a);
 });

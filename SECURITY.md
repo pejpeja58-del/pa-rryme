@@ -3,7 +3,7 @@
 Issue-t i sheh kushdo. Për këto tri gjëra përdor [formularin privat](https://github.com/pejpeja58-del/pa-rryme/security/advisories/new), të cilin e lexon vetëm mbajtësi i projektit:
 
 - **E dhënë personale** te repoja ose te faqja: emër njeriu, telefon, shifër konsumatori ose numër shtëpie. Shkruaj vetëm ku është, pa e përsëritur. Ajo hiqet e para, pastaj flasim për të tjerat.
-- **Problem sigurie:** diçka që e rrezikon atë që e hap faqen, ose që lejon hyrje ku nuk duhet.
+- **Problem sigurie:** diçka që e rrezikon atë që e hap faqen, ose që lejon hyrje ku nuk duhet, si te [kutia e raporteve](kutia/README.md).
 - **Sjellje** që i shkel [rregullat](CODE_OF_CONDUCT.md).
 
 Formulari është i GitHub-it, prandaj duhet një llogari. Kur të dalë faqja, për ata që nuk kanë llogari do të ketë edhe një adresë emaili.

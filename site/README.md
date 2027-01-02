@@ -2,7 +2,7 @@
 
 Faqja e projektit: ku nuk ka rrymë tani, kur kthehet, dhe sa herë, sa orë e pse ka mbetur pa rrymë secili vend. Punon, por ende nuk është publike. Kur del, e thotë [`RREGULLAT.md`](../RREGULLAT.md).
 
-Është faqe statike: nuk ka server, nuk merr asgjë nga faqe të tjera dhe nuk mbledh asgjë për ata që e hapin. Rajoni i zgjedhur ruhet vetëm në shfletuesin e vizitorit. Krejt bashkë peshon rreth 90 KB, që të hapet edhe me internet të dobët. Historia e një vendi merret vetëm kur hapet ai: më së shumti 40 KB, sipas komunës.
+Është faqe statike: nuk ka server, nuk merr asgjë nga faqe të tjera dhe nuk mbledh asgjë për ata që e hapin. Jashtë del vetëm [raporti](#raportet-e-njerëzve) që e dërgon vetë njeriu. Rajoni i zgjedhur ruhet vetëm në shfletuesin e vizitorit. Krejt bashkë peshon rreth 90 KB, që të hapet edhe me internet të dobët. Historia e një vendi merret vetëm kur hapet ai: më së shumti 40 KB, sipas komunës.
 
 ## Si ndërtohet
 
@@ -36,6 +36,7 @@ Ajo del për sot dhe për katër ditët e ardhshme, me krejt historinë që ka a
 | `kerkimi.js` | Cilat shkrime janë i njëjti vend, cili vend del i pari dhe cilat ndërprerje i takojnë. Rregullën e shkrimeve e përdor edhe fjalori i skriptit |
 | `faqja.js` | Renditja dhe tekstet e listës "Sot dhe nesër" |
 | `lagjja.js` | Faqja e një vendi: gjendja tani, ditët dhe orët, muajt dhe arsyet |
+| `raporti.js` | Raportet e njerëzve: formulari, çka pranohet dhe lista „Raporte të paverifikuara“ |
 | `butonat.js` | Butonat, fusha e kërkimit dhe linket. Vetëm ky prek shfletuesin |
 | `numrat.js` | Titujt, harta, vizatimet dhe tabelat e faqes „Viti me numra“. Përdoret vetëm kur ndërtohet faqja |
 | `shkarko.js` | Linket e skedarëve për shkarkim dhe shpjegimi i kolonave. Përdoret vetëm kur ndërtohet faqja |
@@ -104,7 +105,7 @@ Te viti 2026, rreth 28.900 emra nga 3.520 ndërprerje u kërkuan pa `ë` e `ç` 
 
 Kush e zgjedh vendin e vet, e sheh a ka rrymë tani dhe kur kthehet, ndërprerjen e radhës, dhe për çdo vit sa ditë, sa orë e pse. Çdo ditë hapet, që të shihet prej nga vjen numri.
 
-Para numrave faqja e thotë gjithmonë se defektet nuk janë këtu, dhe sa ishin ato sipas ZRRE-së. Shpjegimin për lexuesit e ka `si-numerohet.html`. Rregullat e plota janë këto:
+Para numrave faqja e thotë gjithmonë se defektet nuk hyjnë te ata, dhe sa ishin ato sipas ZRRE-së. Shpjegimin për lexuesit e ka `si-numerohet.html`. Rregullat e plota janë këto:
 
 - **Numërohet njoftimi që e përmend vendin** ose një pjesë të tij, si `Barilevë te xhamia`, te komuna e vet. Njoftimi pa komunë të njohur nuk numërohet.
 - **Ngjashmëria nuk mjafton.** `Rruga e Talinocit` është rrugë e Ferizajt, jo fshati, dhe `Qendra Tregtare` nuk është qendra e qytetit.
@@ -115,6 +116,24 @@ Para numrave faqja e thotë gjithmonë se defektet nuk janë këtu, dhe sa ishin
 - **E thotë çka nuk di.** Te lagjet e qyteteve shkruan se KEDS-i shpesh i përmend vetëm rrugët, dhe për çdo vit tregon sa njoftime të rajonit nuk u lexuan ose dolën bosh.
 
 Rregullat u provuan duke i numëruar me dorë katër vende nga njoftimet e vitit 2026: një në Prishtinë, një në Prizren, një në Pejë dhe një në Drenas. Prova gjeti disa gabime të fjalorit, dhe pasi u ndreqën, çdo ditë dhe çdo orë doli njësoj.
+
+## Raportet e njerëzve
+
+Kush mbeti pa rrymë pa njoftim e raporton te faqja e vendit të vet: ditën, orën kur u ndal dhe orën kur u kthye. Formulari del vetëm kur faqja ndërtohet me adresën e [kutisë](../kutia/README.md), ku shkojnë raportet:
+
+```sh
+node site/ndertoj.js --dosja ../pa-rryme-arkiv --dalja ../faqja --raporto https://…
+```
+
+Te `npm run prova` ai punon pa kuti të vërtetë. Hape `#peje/vitomirice`: për 18 dhjetorin aty pret një raport i shpikur, 08:00 deri 09:30. Dërgoje edhe ti të njëjtin dhe rifreskoje faqen: ndërprerja del te lista.
+
+- **Asnjë numër nuk varet prej tyre.** Raportet dalin te një skedar i vetin, `raportet.json`, të cilin nuk e lexojnë as historia, as viti me numra, as shkarkimi. Testi e ndërton faqen me mijëra raporte të rreme, dhe kërkon që çdo skedar tjetër të mbetet i njëjtë.
+- **Një raport i vetëm nuk del.** Duhen së paku dy për të njëjtin vend, me më së shumti 90 minuta mes fillimeve. Ora që shfaqet është mesorja e tyre, prandaj një orë e shkruar gabim nuk e zhvendos. Mbi 20 raporte nuk numërohen më, që numri i madh të mos duket si provë.
+- **Hiqen orët që KEDS-i i kishte lajmëruar.** Kur puna zgjati më shumë se njoftimi, mbetet vetëm koha pas tij.
+- **Telefoni i mban mend raportet e veta,** që një njeri të mos numërohet si dy. Kush don vërtet, e anashkalon, dhe pikërisht për këtë raportet mbeten të paverifikuara.
+- **Nuk ka fushë për tekst,** që askush të mos shkruajë emra ose telefona.
+- **Te qyteti i madh kërkohet lagjja ose rruga,** sepse „Prishtinë“ nuk tregon se ku. Qyteti me më pak se pesë lagje te fjalori raportohet vetë, te faqja e komunës së tij.
+- **Dalin 30 ditët e fundit.** Si merren nga kutia dhe si hiqet një raport i rremë, e thotë [`script`](../script/README.md#raportet-e-njerëzve).
 
 ## Viti me numra
 

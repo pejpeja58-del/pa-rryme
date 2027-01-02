@@ -1,0 +1,11 @@
+{
+  "name": "pa-rryme-kutia",
+  "main": "kutia.js",
+  "compatibility_date": "2026-12-01",
+  // Asgjë për vizitorët nuk shkruhet në ditar.
+  "observability": { "enabled": false },
+  // Vetëm kjo faqe mund të dërgojë raporte. Çelësi i arkivit, CELESI, vendoset si sekret dhe jo këtu.
+  "vars": { "FAQJA": "https://pejpeja58-del.github.io" },
+  "d1_databases": [{ "binding": "DB", "database_name": "pa-rryme-kutia" }],
+  "ratelimits": [{ "name": "KUFIRI", "namespace_id": "1001", "simple": { "limit": 20, "period": 60 } }]
+}
