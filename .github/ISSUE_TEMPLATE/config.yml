@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Nuk kam rrymë tani / Nemam struje / My power is out
+    url: https://www.keds-energy.com/shq/sherbimet/si-te-na-kontaktoni/
+    about: "Këtu askush nuk mund ta kthejë. Thirre KEDS-in pa pagesë: 0800 791 00. / Pozovite KEDS besplatno. / Call KEDS, free of charge."
+  - name: E dhënë personale ose problem sigurie / Lični podatak / Personal data or security
+    url: https://github.com/pejpeja58-del/pa-rryme/security/advisories/new
+    about: Formular privat, që e lexon vetëm mbajtësi i projektit. / Privatni obrazac. / A private form that only the maintainer reads.

@@ -6,16 +6,21 @@ Faqja e projektit: ku nuk ka rrymë tani, kur kthehet, dhe sa herë, sa orë e p
 
 ## Si ndërtohet
 
-Arkivi nuk është publik, por faqja mund të shihet me ditën e shembullit:
+Arkivi nuk është publik, por faqja mund të shihet me [ditën e shembullit](../data/shembuj/2026-12-18.json) dhe me një vit histori të shpikur:
 
 ```sh
-mkdir -p ../prova/pastruar/2026
-cp data/shembuj/2026-12-18.json ../prova/pastruar/2026/
-node site/ndertoj.js --dosja ../prova --dalja ../faqja --prova 2026-12-18T12:20
-npx serve ../faqja
+npm run prova
 ```
 
-`--prova` e ndal orën te një ditë e kaluar, dhe faqja e thotë këtë në krye. Pa të, faqja ndërtohet për sot dhe për katër ditët e ardhshme, me krejt historinë që ka arkivi deri dje. Kur te arkivi mungon dita e sotme, komanda ndalet dhe nuk shkruan asgjë.
+Faqja hapet te `http://localhost:8026` dhe ndërtohet prapë sa herë që ruan një skedar. Kur te kodi ose te një listë ka gabim, mbetet ajo e fundit që punonte, dhe komanda e thotë çka duhet ndrequr. Pjesa pa internet provohet te veglat e shfletuesit: F12, „Network“, „Offline“, pastaj rifreskoje faqen.
+
+Kush e ka arkivin e ndërton faqen e vërtetë:
+
+```sh
+node site/ndertoj.js --dosja ../pa-rryme-arkiv --dalja ../faqja
+```
+
+Ajo del për sot dhe për katër ditët e ardhshme, me krejt historinë që ka arkivi deri dje. Kur te arkivi mungon dita e sotme, komanda ndalet dhe nuk shkruan asgjë. Me `--prova 2026-12-18T12:20` ora ndalet te një ditë e kaluar, dhe faqja e thotë këtë në krye.
 
 ## Çka ka këtu
 
@@ -36,6 +41,7 @@ npx serve ../faqja
 | `shkarko.js` | Linket e skedarëve për shkarkim dhe shpjegimi i kolonave. Përdoret vetëm kur ndërtohet faqja |
 | `harta.js` | Kur prek një komunë te harta, numrat e saj dalin mbi të |
 | `ndertoj.js` | Komanda që e ndërton faqen, skedarët e historisë dhe ata për shkarkim nga ditët e pastruara |
+| `prova.js` | Komanda që e hap faqen te kompjuteri yt, me ditën e shembullit dhe histori të shpikur |
 | `sw.js` | E ruan në telefon faqen e hapur herën e fundit, që të dalë edhe pa internet |
 | `pa-js.css` | I fsheh butonat kur shfletuesi nuk ka JavaScript |
 | `shkronjat` | Sofia Sans, me licencën [OFL](shkronjat/OFL.txt) |
@@ -53,13 +59,13 @@ npx serve ../faqja
 Faqja del në shqip, në serbisht te `sr/` dhe në anglisht te `en/`. Kush e ndërron gjuhën mbetet te i njëjti vend.
 
 - **Tekstet shkruhen shqip te vetë kodi:** `t('Tani pa rrymë')` te skedarët `.js` dhe `{{Tani pa rrymë}}` te shabllonet. Përkthimet janë te `gjuhet`, me tekstin shqip si çelës. Kush e ndryshon tekstin shqip e ndryshon edhe çelësin; testet e tregojnë tekstin që mbeti pa përkthim.
-- **Përkthimi ndreqet te rreshti i vet.** Vendet si `{ora}` mbushen vetë dhe duhet të mbeten. Fjalët mes `[ ]` bëhen link.
+- **Përkthimi ndreqet te rreshti i vet.** Vendet si `{ora}` mbushen vetë dhe duhet të mbeten. Fjalët mes `[ ]` bëhen link. Gabimin e shkrimit e tregon `npm run listat`, me rreshtin dhe në atë gjuhë.
 - **Fjala ndjek numrin.** Serbishtja thotë `1 sat`, `3 sata` dhe `5 sati`, prandaj tekste të tilla kanë `one`, `few` dhe `other`.
 - **Askush nuk e shkarkon gjuhën që nuk e lexon.** Përkthimet hyjnë te skedarët kur ndërtohet faqja.
 - **Arsyeja mbetet ashtu si te njoftimi,** shqip. Te gjuhët e tjera para saj del lloji i punimeve.
 - **Komunat** dalin me emrin e secilës gjuhë. Fshatrat te serbishtja dalin me [emrin e tyre serbisht](../data/README.md#vendet-dhe-komunat), kur e kemi, kurse rrugët dhe lagjet mbeten si te njoftimi.
 
-Përkthimin serbisht ende nuk e ka lexuar dikush që e ka gjuhë të nënës. Kush gjen gabim, le ta ndreqë ose le të hapë një issue.
+Përkthimin serbisht ende nuk e ka lexuar dikush që e ka gjuhë të nënës. Kush gjen gabim, [e ndreq vetë ose e thotë me një issue](../CONTRIBUTING.md#na-srpskom).
 
 ## Pa internet
 

@@ -6,7 +6,7 @@
 
 [Faqja e KEDS-it](https://www.keds-energy.com/shq/punime-ne-rrjet/njoftime-per-punime-ne-rrjet/) i shfaq njoftimet vetëm për pesë ditë. Pa Rrymë i ruan, që secili të mund ta shohë lagjen e vet ndër muaj dhe vite.
 
-> **Gjendja:** në ndërtim, faza 25 nga 30. Këtu janë rregullat, modeli i të dhënave, një ditë e plotë si shembull, fjalori i vendeve me komunat e tyre, komandat që i marrin njoftimet dhe i kthejnë në JSON, dhe faqja: lista "Sot dhe nesër", kërkimi, faqja e secilit vend me sa herë, sa orë e pse ka mbetur pa rrymë, shpjegimi si numërohet, viti me numra e me hartën e komunave, dhe të dhënat për shkarkim si Excel, CSV dhe JSON. Faqja është në shqip, serbisht dhe anglisht. Arkivi e ka krejt vitin 2026, me 3.520 ndërprerje. Leximi automatik dy herë në ditë është në provë. Arkivi dhe faqja ende nuk janë publikë.
+> **Gjendja:** në ndërtim, faza 26 nga 30. Këtu janë rregullat, [udhëzuesi për kontribues](CONTRIBUTING.md), modeli i të dhënave, një ditë e plotë si shembull, fjalori i vendeve me komunat e tyre, komandat që i marrin njoftimet dhe i kthejnë në JSON, dhe faqja: lista "Sot dhe nesër", kërkimi, faqja e secilit vend me sa herë, sa orë e pse ka mbetur pa rrymë, shpjegimi si numërohet, viti me numra e me hartën e komunave, dhe të dhënat për shkarkim si Excel, CSV dhe JSON. Faqja është në shqip, serbisht dhe anglisht. Arkivi e ka krejt vitin 2026, me 3.520 ndërprerje. Leximi automatik dy herë në ditë është në provë. Arkivi dhe faqja ende nuk janë publikë.
 
 ## Si do të punojë
 
@@ -20,8 +20,8 @@
 - [ ] **Skripti:** njoftimi kthehet vetë në JSON
 - [ ] **Automatizimi:** arkivi mbushet çdo ditë (në provë)
 - [ ] **Faqja:** kërkim sipas lagjes
-- [ ] **Shifrat:** statistika, hartë dhe shkarkim (jemi këtu)
-- [ ] **Komuniteti:** udhëzues për kontribues dhe versioni 1.0
+- [ ] **Shifrat:** statistika, hartë dhe shkarkim
+- [ ] **Komuniteti:** udhëzues për kontribues dhe versioni 1.0 (jemi këtu)
 
 ## Çka ka në këtë repo
 
@@ -31,6 +31,7 @@
 | [`script`](script) | Programi që i merr dhe i pastron njoftimet |
 | [`site`](site) | Faqja publike |
 | [`RREGULLAT.md`](RREGULLAT.md) | Çka marrim, çka heqim dhe kur bëhet publik arkivi |
+| [`CONTRIBUTING.md`](CONTRIBUTING.md) | Si të ndihmosh, me kod dhe pa kod |
 
 ## Çka duhet ta dish për të dhënat
 
@@ -41,7 +42,9 @@
 
 ## Kontribuo
 
-Nuk duhet të dish kod. Hap një issue me pyetje, ide ose gabim që ke parë. Edhe [përkthimi serbisht](site/README.md#gjuhët) pret dikë që e ka gjuhë të nënës. Mos shkruaj aty shifra konsumatori, emra ose adresa, sepse issue-t i sheh kushdo.
+Nuk duhet të dish kod. Mund t'i lidhësh shkrimet e fshatrave të komunës sate, ta shtosh lagjen që mungon, ose ta lexosh përkthimin serbisht, nëse e ke gjuhë të nënës. Hapat i ka [udhëzuesi për kontribues](CONTRIBUTING.md), kurse detyrat e vogla për fillim janë [te issue-t](https://github.com/pejpeja58-del/pa-rryme/issues?q=is%3Aissue%20is%3Aopen%20label%3A%22good%20first%20issue%22).
+
+Mos shkruaj askund emra njerëzish, telefona, shifra konsumatori ose adresa, sepse issue-t i sheh kushdo. Vlejnë edhe [rregullat e sjelljes](CODE_OF_CONDUCT.md).
 
 ## Licenca
 
@@ -53,10 +56,12 @@ Projekti është i pavarur dhe nuk ka lidhje me KEDS-in, KESCO-n, KOSTT-in ose Z
 
 Pa Rrymë ("without power" in Albanian) is an open archive of planned power outages in Kosovo. It collects the notices published by KEDS, the distribution operator, removes any personal data, and will let anyone look up their neighbourhood and download the records.
 
-The project is at an early stage: the rules, the data model, one full example day, a dictionary of places with their municipalities, the commands that fetch the notices and turn them into JSON, and the site itself are here: the "today and tomorrow" list, the search, a page for each place showing how often, how long and why its power was cut, an explanation of how the numbers are counted, a page with the year in figures, including a map by municipality, and a download page with the records as Excel, CSV and JSON. The site is in Albanian, Serbian and English. The municipal boundaries are © OpenStreetMap contributors, ODbL. The archive and the live site are not public yet. Issues in Albanian, Serbian or English are welcome.
+The project is at an early stage: the rules, the data model, one full example day, a dictionary of places with their municipalities, the commands that fetch the notices and turn them into JSON, and the site itself are here: the "today and tomorrow" list, the search, a page for each place showing how often, how long and why its power was cut, an explanation of how the numbers are counted, a page with the year in figures, including a map by municipality, and a download page with the records as Excel, CSV and JSON. The site is in Albanian, Serbian and English. The municipal boundaries are © OpenStreetMap contributors, ODbL. The archive and the live site are not public yet.
+
+You can help in Albanian, Serbian or English, with or without code: see [how to contribute](CONTRIBUTING.md#in-english).
 
 ## Na srpskom
 
 Pa Rrymë („bez struje“ na albanskom) je otvorena arhiva planiranih isključenja struje na Kosovu. Prikuplja obaveštenja KEDS-a, uklanja lične podatke i pokazuje za svako mesto koliko puta, koliko sati i zašto je ostalo bez struje. Stranica je na albanskom, srpskom i engleskom.
 
-Projekat je u izradi, a arhiva i stranica još nisu javne. Srpski prevod još nije pregledao niko kome je to maternji jezik. Ako nađete grešku, otvorite issue na srpskom.
+Projekat je u izradi, a arhiva i stranica još nisu javne. Srpski prevod još nije pregledao niko kome je to maternji jezik. Kako da pomognete, i bez programiranja, piše u [uputstvu](CONTRIBUTING.md#na-srpskom).

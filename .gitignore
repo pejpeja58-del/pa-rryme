@@ -3,6 +3,9 @@ keds-*.json
 origjinale/
 raw/
 
+# Faqja e ndërtuar me `npm run prova`
+/prova/
+
 # Sekrete
 .env
 .env.*

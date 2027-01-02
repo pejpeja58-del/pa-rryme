@@ -1,0 +1,35 @@
+name: Gabim te faqja, te numrat ose te kodi / Greška / Bug
+description: Diçka nuk punon, ose një numër nuk del. / Nešto ne radi ili broj nije tačan. / Something does not work, or a number is wrong.
+title: "Gabim: "
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Çka shkruan këtu e sheh kushdo. Mos shkruaj emra njerëzish, telefona, shifra konsumatori ose numra shtëpish.
+        *Ovo vidi svako. Ne pišite lične podatke. / Everyone can read this. Do not post personal data.*
+  - type: textarea
+    id: ndodhi
+    attributes:
+      label: Çka ndodhi? / Šta se desilo? / What happened?
+      description: Edhe hapat, që ta shohim edhe ne. Te një numër shkruaj edhe ditën dhe vendin.
+    validations:
+      required: true
+  - type: textarea
+    id: pritej
+    attributes:
+      label: Çka prisje? / Šta ste očekivali? / What did you expect?
+    validations:
+      required: true
+  - type: input
+    id: ku
+    attributes:
+      label: Ku? / Gde? / Where?
+      description: Linku i faqes ose komanda, dhe shfletuesi ose versioni i Node-it. / Stranica ili komanda, i pregledač. / The page or command, and the browser or Node version.
+  - type: checkboxes
+    id: privatesia
+    attributes:
+      label: Para se ta dërgosh / Pre slanja / Before you send
+      options:
+        - label: Këtu nuk ka të dhëna personale. / Nema ličnih podataka. / There is no personal data here.
+          required: true

@@ -6,6 +6,7 @@ import { cp, mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
+import { siKomande } from '../script/nisja.js';
 import { skedaret } from '../script/shkarkimi.js';
 import { komunatPaNderprerje, statistikat } from '../script/statistikat.js';
 import { RAJONET, esc, grupet, kurU, mesazhet, neKosove, rreshti, shtoDite } from './faqja.js';
@@ -265,4 +266,4 @@ async function main() {
   console.log(`Faqja u ndërtua për ${sot}: ${T.ditet.length} ditë me ${T.ditet.reduce((n, d) => n + d.nderprerjet.length, 0)} ndërprerje, dhe ${neHistori.length} te historia.`);
 }
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) await main();
+if (siKomande(import.meta.url)) await main();

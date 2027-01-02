@@ -1,4 +1,10 @@
 {
+  "Deçan": {
+  },
+  "Dragash": {
+  },
+  "Drenas": {
+  },
   "Ferizaj": {
     "Dardania": [],
     "Halit Ibishi": [],
@@ -9,6 +15,8 @@
   },
   "Fushë Kosovë": {
     "Dardania": []
+  },
+  "Graçanicë": {
   },
   "Gjakovë": {
     "Blloku i Ri": [],
@@ -30,6 +38,10 @@
   "Hani i Elezit": {
     "Lagjja e Re": []
   },
+  "Istog": {
+  },
+  "Junik": {
+  },
   "Kaçanik": {
     "Lagjja e Re": []
   },
@@ -41,6 +53,10 @@
   "Klinë": {
     "Arbëria": []
   },
+  "Kllokot": {
+  },
+  "Leposaviq": {
+  },
   "Lipjan": {
     "Jeta e Re": [],
     "Lagjja e Burimit": []
@@ -49,9 +65,11 @@
     "Dardania": [],
     "Fshati i Ri": []
   },
+  "Mamushë": {
+  },
   "Mitrovicë": {
     "Bair": [],
-    "Fidanishtja": ["Fidanishte"],
+    "Fidanishtja": [],
     "Ilirida": [],
     "Qendra": ["Qendra e qytetit"],
     "Tavnik": [],
@@ -61,11 +79,17 @@
     "Kroi i Vitakut": [],
     "Lagjja e Boshnjakëve": []
   },
+  "Novobërdë": {
+  },
+  "Obiliq": {
+  },
+  "Partesh": {
+  },
   "Pejë": {
     "7 Shtatori": [],
     "Asllan Çeshma": [],
     "Dardania": [],
-    "Fidanishtja": ["Fidanishte"],
+    "Fidanishtja": [],
     "Haxhi Zeka": [],
     "Jarina": [],
     "Kapeshnicë": [],
@@ -116,8 +140,9 @@
     "Tusus": ["Tusuz"],
     "Zona Industriale": []
   },
-  "Shtime": {
-    "Lagjja e Pajtimit": []
+  "Rahovec": {
+  },
+  "Ranillug": {
   },
   "Skenderaj": {
     "Dardania": [],
@@ -126,11 +151,20 @@
   "Suharekë": {
     "Zona Industriale": []
   },
+  "Shtërpcë": {
+  },
+  "Shtime": {
+    "Lagjja e Pajtimit": []
+  },
   "Viti": {
     "Fshati i Ri": []
   },
   "Vushtrri": {
     "Dardania": [],
     "Kalaja": []
+  },
+  "Zubin Potok": {
+  },
+  "Zveçan": {
   }
 }

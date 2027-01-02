@@ -4,11 +4,11 @@
 
 import { readFile, readdir } from 'node:fs/promises';
 import { join } from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { RAJONET, neKosove, shtoDite } from '../site/faqja.js';
 import { meFjale, muaji, numri } from '../site/gjuha.js';
 import { bashko, kohezgjatja } from '../site/lagjja.js';
+import { siKomande } from './nisja.js';
 
 export const LLOJET = ['siguria', 'investimi', 'pala_e_trete', 'kostt', null];
 const KOMUNAT = Object.keys(JSON.parse(await readFile(new URL('../data/komunat.json', import.meta.url), 'utf8')));
@@ -191,4 +191,4 @@ async function main() {
   console.log(o.json ? JSON.stringify(s, null, 2) : teksti(s));
 }
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) await main();
+if (siKomande(import.meta.url)) await main();

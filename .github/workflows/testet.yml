@@ -8,14 +8,31 @@ permissions:
   contents: read
 
 jobs:
-  testet:
+  # Gabimi i një liste del pranë rreshtit të vet, te "Files changed". Kur ka të tillë, testet nuk nisen fare.
+  listat:
+    name: Listat
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: npm run listat
+
+  testet:
+    needs: listat
     strategy:
       fail-fast: false
       matrix:
         node: [22, 24]
-    name: Node ${{ matrix.node }}
+        sistemi: [ubuntu-latest]
+        include:
+          - node: 24
+            sistemi: windows-latest
+    name: Node ${{ matrix.node }}${{ matrix.sistemi == 'windows-latest' && ', Windows' || '' }}
+    runs-on: ${{ matrix.sistemi }}
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7

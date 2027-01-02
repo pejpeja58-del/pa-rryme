@@ -11,7 +11,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { promisify } from 'node:util';
 import { RAJONET } from './faqja.js';
 import { lexoVitin, statistikat } from '../script/statistikat.js';
-import { historiaEVitit, mbush, paVend, perFaqen, perktheModulin, rrugetNga } from './ndertoj.js';
+import { historiaEVitit, lexoGjuhet, mbush, paVend, perFaqen, perktheModulin, rrugetNga } from './ndertoj.js';
 import { vitiMeNumra } from './numrat.js';
 import { vitetHtml } from './shkarko.js';
 
@@ -217,8 +217,17 @@ test('faqja del edhe serbisht dhe anglisht, me të njëjtët numra dhe të njëj
     assert.ok(fjalori.komunat.Pejë.tjera.includes('Peć') && fjalori.komunat.Pejë.tjera.includes('Peja'));
   }
   assert.ok(!(await readdir(join(f.dalja, 'sr'))).some((s) => /\.css$|^historia$|^shkarko$|^shkronjat$|^sw\.js$/.test(s)));
-  assert.match(await f.lexo('sr/index.html'), /nestaje<\/span> <b>09:00.*<b>Čaglavica, Rr\. Filan Fisteku<\/b>.*Opština: Gračanica.*Razlog: sigurnost sistema\. .*<span lang="sq">Punime/);
-  assert.match(await f.lexo('en/index.html'), /<b>Çagllavicë, Rr\. Filan Fisteku<\/b>.*Municipality: Graçanica/);
+  // Fjalët merren nga vetë përkthimet, që ky test të mos rrëzohet kur dikush i ndreq ato.
+  const [, srGjuha, enGjuha] = await lexoGjuhet();
+  const teksti = ({ tekstet }, k, vlerat = {}) => tekstet[k].replace(/\{(\w+)\}/g, (_, emri) => vlerat[emri]);
+  const radhazi = (html, ...pjeset) =>
+    pjeset.reduce((i, x) => {
+      assert.ok(html.includes(x, i), x);
+      return html.indexOf(x, i) + x.length;
+    }, 0);
+  const arsyeja = teksti(srGjuha, 'Arsyeja: {lloji}.', { lloji: teksti(srGjuha, 'siguria e sistemit') });
+  radhazi(await f.lexo('sr/index.html'), `${teksti(srGjuha, 'ndalet')}</span> <b>09:00`, '<b>Čaglavica, Rr. Filan Fisteku</b>', teksti(srGjuha, 'Komuna: {komunat}', { komunat: 'Gračanica' }), arsyeja, '<span lang="sq">Punime');
+  radhazi(await f.lexo('en/index.html'), '<b>Çagllavicë, Rr. Filan Fisteku</b>', teksti(enGjuha, 'Komuna: {komunat}', { komunat: 'Graçanica' }));
   const teDhenat = async (dosja) => JSON.parse(await f.lexo(`${dosja}te-dhenat.json`));
   const [sq, sr, en] = await Promise.all(['', 'sr/', 'en/'].map(teDhenat));
   assert.deepEqual(sr, { ...sq, fjalori: en.fjalori, rrenja: '../', emrat: { Graçanicë: { Çagllavicë: 'Čaglavica' } } });

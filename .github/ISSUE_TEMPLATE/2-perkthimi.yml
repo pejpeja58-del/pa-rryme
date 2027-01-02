@@ -1,0 +1,45 @@
+name: Gabim te përkthimi / Greška u prevodu / Translation mistake
+description: Një fjali serbisht, anglisht ose shqip që nuk tingëllon mirë. / Rečenica koja ne zvuči dobro. / A sentence that reads badly.
+title: "Përkthimi: "
+labels: [përkthimi]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Çka shkruan këtu e sheh kushdo. Mos shkruaj emra njerëzish, telefona, shifra konsumatori ose numra shtëpish.
+        *Ovo vidi svako. Ne pišite lične podatke. / Everyone can read this. Do not post personal data.*
+  - type: dropdown
+    id: gjuha
+    attributes:
+      label: Gjuha / Jezik / Language
+      options:
+        - Srpski
+        - English
+        - Shqip
+    validations:
+      required: true
+  - type: textarea
+    id: tani
+    attributes:
+      label: Çka shkruan tani / Šta sada piše / What it says now
+    validations:
+      required: true
+  - type: textarea
+    id: duhet
+    attributes:
+      label: Si duhet / Kako treba / What it should say
+      description: Kur nuk je i sigurt, shkruaj vetëm çka nuk tingëllon mirë. / Ako niste sigurni, napišite samo šta ne zvuči dobro. / If you are not sure, just say what sounds wrong.
+    validations:
+      required: true
+  - type: input
+    id: ku
+    attributes:
+      label: Ku e pe? / Gde ste videli? / Where did you see it?
+      description: Linku i faqes ose emri i skedarit. / Link stranice ili ime datoteke. / The page link or the file name.
+  - type: checkboxes
+    id: privatesia
+    attributes:
+      label: Para se ta dërgosh / Pre slanja / Before you send
+      options:
+        - label: Këtu nuk ka të dhëna personale. / Nema ličnih podataka. / There is no personal data here.
+          required: true

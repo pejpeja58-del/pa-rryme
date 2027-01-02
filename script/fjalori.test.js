@@ -3,8 +3,7 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
-import { celesiIVendit } from '../site/kerkimi.js';
-import { FJALORI, eshteVend, lidhVendet, ndertoFjalorin, paPerseritje } from './fjalori.js';
+import { eshteVend, lidhVendet, paPerseritje } from './fjalori.js';
 
 const lexo = async (emri) => JSON.parse(await readFile(new URL(`../data/${emri}.json`, import.meta.url), 'utf8'));
 const DALJA = [{ emri: 'Lugu', kodi: '11112222', tensioni: '10 kV' }];
@@ -154,20 +153,12 @@ test('rezultati nuk ndryshon kur kalon dy herë', () => {
   }
 });
 
-test('skedarët e fjalorit janë në rregull', async () => {
-  const [vendet, rruget, stacionet, skema] = await Promise.all(['vendet', 'rruget', 'stacionet', 'skema'].map(lexo));
+test('çdo vend i fjalorit e mban emrin e vet, dhe stacionet i kanë komunat e vërteta', async () => {
+  const [vendet, stacionet, skema] = await Promise.all(['vendet', 'stacionet', 'skema'].map(lexo));
   const komunat = Object.keys(vendet);
   assert.equal(komunat.length, 38);
   assert.deepEqual(skema.$defs.komuna.enum, komunat);
-  for (const [komuna, lista] of Object.entries(vendet)) {
-    // Një shkrim i takon vetëm një vendi, dhe shkrimi që rregulla e njeh vetë nuk ka pse të shkruhet.
-    const celesat = Object.entries(lista).flatMap(([emri, tjera]) => [emri, ...tjera].map(celesiIVendit));
-    assert.deepEqual(celesat.filter((k, i) => celesat.indexOf(k) !== i), [], komuna);
-    for (const emri of Object.keys(lista)) {
-      assert.match(emri, /^\p{Lu}[\p{L}\s\d-]+$/u);
-      assert.equal(lidhVendet({ stacioni: null, daljet: DALJA, vendet: [emri] }).vendet[0], emri);
-    }
-  }
+  const ndryshojne = Object.values(vendet).flatMap(Object.keys).filter((emri) => lidhVendet({ stacioni: null, daljet: DALJA, vendet: [emri] }).vendet[0] !== emri);
+  assert.deepEqual(ndryshojne, []);
   for (const [emri, { qyteti, tjera = [] }] of Object.entries(stacionet)) for (const komuna of [qyteti, ...tjera].filter(Boolean)) assert.ok(komunat.includes(komuna), `${emri}: ${komuna}`);
-  for (const k of ndertoFjalorin({}, rruget).rruget.keys()) assert.ok(!FJALORI.vendet.has(k), k);
 });

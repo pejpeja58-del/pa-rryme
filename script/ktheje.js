@@ -4,7 +4,6 @@
 import { readFileSync } from 'node:fs';
 import { mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { lexoDiten } from './arkivi.js';
 import { bashkoDyfishat, ndiqNdryshimet } from './bashkimi.js';
@@ -13,6 +12,7 @@ import { nxirr } from './fushat.js';
 import { FAQJA, RAJONET, dataLokale, shtoDite } from './keds.js';
 import { kontrollo } from './kontrolli.js';
 import { ndaj, rreshtat } from './ndarja.js';
+import { siKomande } from './nisja.js';
 import { celesi, celesiIFjalorit } from './vendet.js';
 
 /** Kalimet janë 12 orë larg njëri-tjetrit. Kush mbetet kaq prapa nuk u përgjigj në kalimin e fundit. */
@@ -151,4 +151,4 @@ async function main() {
   for (const arsyeja of numri.arsyet.keys()) console.log(`Kontroll: ${arsyeja}`);
 }
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) await main();
+if (siKomande(import.meta.url)) await main();

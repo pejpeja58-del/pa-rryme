@@ -1,0 +1,23 @@
+name: Ide ose pyetje / Ideja ili pitanje / Idea or question
+description: Çka do ta bënte projektin më të dobishëm, ose çka nuk është e qartë.
+labels: [question]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Çka shkruan këtu e sheh kushdo. Mos shkruaj emra njerëzish, telefona, shifra konsumatori ose numra shtëpish.
+        *Ovo vidi svako. Ne pišite lične podatke. / Everyone can read this. Do not post personal data.*
+  - type: textarea
+    id: teksti
+    attributes:
+      label: Shkruaj lirisht / Pišite slobodno / Write freely
+      description: Për një ide thuaje edhe kujt i duhet dhe kur. / Za ideju napišite i kome treba i kada. / For an idea, say who needs it and when.
+    validations:
+      required: true
+  - type: checkboxes
+    id: privatesia
+    attributes:
+      label: Para se ta dërgosh / Pre slanja / Before you send
+      options:
+        - label: Këtu nuk ka të dhëna personale. / Nema ličnih podataka. / There is no personal data here.
+          required: true

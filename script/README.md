@@ -127,6 +127,16 @@ Komanda i llogarit numrat e një viti nga ditët e pastruara: sa ndërprerje dhe
 
 Numrat e vitit 2026 u llogaritën edhe me një program tjetër, të shkruar veç, dhe dolën njësoj. Një muaj i një rajoni u numërua edhe me dorë nga njoftimet.
 
+## Listat
+
+```sh
+npm run listat
+```
+
+Komanda i kontrollon [listat e vendeve](../data/README.md#vendet-dhe-komunat) dhe [përkthimet](../site/README.md#gjuhët), dhe për secilin gabim e jep skedarin, rreshtin dhe shpjegimin. Ato i ndreqin edhe njerëz që nuk dinë kod, prandaj mesazhi nuk flet me fjalë programuesish. Te përkthimet del edhe në gjuhën e skedarit. Te një pull request GitHub-i e vë mesazhin pranë vetë rreshtit.
+
+JSON-in komanda e lexon me lexuesin e vet, sepse `JSON.parse` nuk e jep gjithmonë rreshtin dhe nuk e vëren emrin që del dy herë. Testi e krahason me `JSON.parse` te mbi një mijë tekste të prishura.
+
 ## Shkarkimi
 
 [`shkarkimi.js`](shkarkimi.js) i bën tre skedarët e një viti: Excel, CSV dhe JSON. Nuk është komandë më vete; e thërret [ndërtuesi i faqes](../site/README.md#merri-të-dhënat).
@@ -153,10 +163,13 @@ Numrat e vitit 2026 u llogaritën edhe me një program tjetër, të shkruar veç
 | [`ktheje.js`](ktheje.js) | Komanda që e kthen arkivin në JSON |
 | [`skema.js`](skema.js) | Kontrolli sipas `data/skema.json` |
 | [`statistikat.js`](statistikat.js) | Numrat e një viti |
+| [`listat.js`](listat.js) | Gabimet e listave dhe të përkthimeve, me rreshtin |
 | [`shkarkimi.js`](shkarkimi.js) | Tabela me shpjegimin e kolonave, CSV-ja dhe JSON-i për shkarkim |
 | [`xlsx.js`](xlsx.js) | E shkruan skedarin Excel |
+| [`nisja.js`](nisja.js) | E dallon skedarin e nisur si komandë nga ai i marrë me `import` |
+| [`versioni.js`](versioni.js) | E thotë me fjalë kur Node-i është më i vjetër se ai që duhet |
 | [`kufijte.js`](kufijte.js) | E përgatit [`data/kufijte.json`](../data/README.md#kufijtë-e-komunave) për hartën. Niset vetëm kur ndryshojnë kufijtë |
-| [`merr.test.js`](merr.test.js), [`ndarja.test.js`](ndarja.test.js), [`fushat.test.js`](fushat.test.js), [`vendet.test.js`](vendet.test.js), [`fjalori.test.js`](fjalori.test.js), [`bashkimi.test.js`](bashkimi.test.js), [`kontrolli.test.js`](kontrolli.test.js), [`statistikat.test.js`](statistikat.test.js), [`shkarkimi.test.js`](shkarkimi.test.js), [`kufijte.test.js`](kufijte.test.js) | Testet, me njoftime të shpikura |
+| [`merr.test.js`](merr.test.js), [`ndarja.test.js`](ndarja.test.js), [`fushat.test.js`](fushat.test.js), [`vendet.test.js`](vendet.test.js), [`fjalori.test.js`](fjalori.test.js), [`bashkimi.test.js`](bashkimi.test.js), [`kontrolli.test.js`](kontrolli.test.js), [`statistikat.test.js`](statistikat.test.js), [`listat.test.js`](listat.test.js), [`shkarkimi.test.js`](shkarkimi.test.js), [`kufijte.test.js`](kufijte.test.js) | Testet, me njoftime të shpikura |
 
 [`shembuj.test.js`](shembuj.test.js) e shkruan [shembullin me dorë](../data/shembuj/2026-12-18.json) si njoftim dhe kërkon që skripti t'i nxjerrë prapë po ato 23 ndërprerje.
 

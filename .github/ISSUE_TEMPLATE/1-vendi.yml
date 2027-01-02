@@ -1,0 +1,94 @@
+name: Një vend mungon ose është gabim / Mesto / Place
+description: Fshat, lagje ose rrugë që nuk gjendet, që shkruhet edhe ndryshe, ose që është te komuna e gabuar.
+title: "Vendi: "
+labels: [vendet]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Çka shkruan këtu e sheh kushdo. Mos shkruaj emra njerëzish, telefona, shifra konsumatori ose numra shtëpish.
+        *Ovo vidi svako. Ne pišite lične podatke. / Everyone can read this. Do not post personal data.*
+  - type: dropdown
+    id: komuna
+    attributes:
+      label: Komuna / Opština / Municipality
+      options:
+        - Prishtinë / Priština
+        - Prizren
+        - Ferizaj / Uroševac
+        - Gjilan / Gnjilane
+        - Pejë / Peć
+        - Gjakovë / Đakovica
+        - Podujevë / Podujevo
+        - Mitrovicë / Južna Mitrovica
+        - Fushë Kosovë / Kosovo Polje
+        - Vushtrri / Vučitrn
+        - Lipjan / Lipljan
+        - Drenas / Glogovac
+        - Suharekë / Suva Reka
+        - Malishevë / Mališevo
+        - Rahovec / Orahovac
+        - Skenderaj / Srbica
+        - Viti / Vitina
+        - Istog / Istok
+        - Klinë / Klina
+        - Dragash / Dragaš
+        - Deçan / Dečani
+        - Kaçanik / Kačanik
+        - Shtime / Štimlje
+        - Kamenicë / Kamenica
+        - Obiliq / Obilić
+        - Graçanicë / Gračanica
+        - Mitrovicë e Veriut / Severna Mitrovica
+        - Leposaviq / Leposavić
+        - Hani i Elezit / Đeneral Janković
+        - Zveçan / Zvečan
+        - Shtërpcë / Štrpce
+        - Zubin Potok
+        - Novobërdë / Novo Brdo
+        - Mamushë / Mamuša
+        - Junik
+        - Ranillug / Ranilug
+        - Kllokot / Klokot
+        - Partesh / Parteš
+    validations:
+      required: true
+  - type: input
+    id: vendi
+    attributes:
+      label: Vendi, si i thonë banorët / Mesto, kako ga zovu meštani / The place, as locals call it
+    validations:
+      required: true
+  - type: dropdown
+    id: lloji
+    attributes:
+      label: Çka është puna? / O čemu se radi? / What is it about?
+      options:
+        - Mungon krejt / Nedostaje / It is missing
+        - Shkruhet edhe ndryshe / Piše se i drugačije / It is also spelled differently
+        - Është te komuna e gabuar / U pogrešnoj je opštini / It is in the wrong municipality
+        - Emri serbisht është gabim / Srpski naziv je pogrešan / The Serbian name is wrong
+        - Diçka tjetër / Nešto drugo / Something else
+    validations:
+      required: true
+  - type: textarea
+    id: shpjegimi
+    attributes:
+      label: Si duhet të jetë? / Kako treba? / What should it be?
+      placeholder: "Për shembull: njoftimet ndonjëherë e shkruajnë Dranoc, por fshati quhet Drenoc."
+    validations:
+      required: true
+  - type: input
+    id: burimi
+    attributes:
+      label: Prej nga e di? / Odakle znate? / How do you know?
+      description: Mjafton „jam prej atij fshati“, ose linku i një dokumenti të komunës. Jo Google Maps dhe OpenStreetMap.
+    validations:
+      required: true
+  - type: checkboxes
+    id: privatesia
+    attributes:
+      label: Para se ta dërgosh / Pre slanja / Before you send
+      options:
+        - label: Këtu nuk ka të dhëna personale. / Nema ličnih podataka. / There is no personal data here.
+          required: true

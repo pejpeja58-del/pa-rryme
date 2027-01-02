@@ -7,7 +7,9 @@
   "type": "module",
   "engines": { "node": ">=22.2" },
   "scripts": {
+    "listat": "node script/listat.js",
     "merr": "node script/merr.js",
-    "test": "node --test"
+    "prova": "node script/versioni.js && node site/prova.js",
+    "test": "node script/versioni.js && node --test"
   }
 }
