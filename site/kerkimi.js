@@ -78,7 +78,8 @@ function format(emri, tjera, komunat, krejt) {
 /**
  * Lista ku kërkohet. `fjalori`: { komunat, vendet, lagjet } nga data/, dhe { rruget: { komuna: [emrat] } } nga historia.
  * `ditet`: ditët e faqes, prej nga vijnë vendet që fjalori nuk i ka. Një hyrje: { emri, komunat, tjera, krejt?, lagje?,
- * vetem? }. `krejt` është komuna vetë, kurse `vetem` është fshati që emrin e ka vetëm një komunë.
+ * vetem?, paNjoftim }. `krejt` është komuna vetë, `vetem` është fshati që emrin e ka vetëm një komunë, dhe `paNjoftim` e
+ * ka vendi i një komune që njoftimet nuk e përmendin kurrë.
  */
 export function ndertoIndeksin(fjalori, ditet = []) {
   const { komunat = {}, vendet = {}, lagjet = {}, rruget = {} } = fjalori ?? {};
@@ -99,6 +100,7 @@ export function ndertoIndeksin(fjalori, ditet = []) {
       fjalet: ` ${[emri, ...tjera].map(celesiIVendit).join(' ')} `,
       fjaletEKomunes: ` ${teKomunat.map(celesiIVendit).join(' ')} `,
       rajoni: komunat[teKomunat[0]]?.rajoni,
+      paNjoftim: teKomunat.length > 0 && teKomunat.every((k) => komunat[k]?.pa_njoftim),
       radha: (radhaEKomunes.indexOf(teKomunat[0]) + 1 || 99) + (teKomunat.length - 1) / 10,
       ...ndryshe,
     });

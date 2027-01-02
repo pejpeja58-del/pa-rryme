@@ -23,11 +23,13 @@ npx serve ../faqja
 | --- | --- |
 | `index.html` | Shablloni i faqes |
 | `si-numerohet.html` | Si bëhet një njoftim numër, me një ditë të vërtetë si shembull. Testet e krahasojnë me [shembullin e 18 dhjetorit](../data/shembuj/2026-12-18.json) |
+| `viti.html` | Shablloni i faqes „Viti me numra“ |
 | `stili.css` | Pamja, për telefon dhe kompjuter, e çelët dhe e errët |
 | `kerkimi.js` | Cilat shkrime janë i njëjti vend, cili vend del i pari dhe cilat ndërprerje i takojnë. Rregullën e shkrimeve e përdor edhe fjalori i skriptit |
 | `faqja.js` | Renditja dhe tekstet e listës "Sot dhe nesër" |
 | `lagjja.js` | Faqja e një vendi: gjendja tani, ditët dhe orët, muajt dhe arsyet |
 | `butonat.js` | Butonat, fusha e kërkimit dhe linket. Vetëm ky prek shfletuesin |
+| `numrat.js` | Titujt, vizatimet dhe tabelat e faqes „Viti me numra“. Përdoret vetëm kur ndërtohet faqja |
 | `ndertoj.js` | Komanda që e ndërton faqen dhe skedarët e historisë nga ditët e pastruara |
 | `pa-js.css` | I fsheh butonat kur shfletuesi nuk ka JavaScript |
 | `shkronjat` | Sofia Sans, me licencën [OFL](shkronjat/OFL.txt) |
@@ -36,6 +38,7 @@ npx serve ../faqja
 
 - **Nuk thotë kurrë që rryma ka.** Kur orari mbaron, shkruan "Orari mbaroi", sepse puna mund të zgjasë.
 - **E thotë kur nuk di.** Rajoni që nuk u lexua, njoftimi bosh, ndërprerja që pret kontrollin dhe lista e paplotë tregohen me fjalë.
+- **E thotë kur njoftimet nuk e përmendin një komunë.** Për Leposaviqin, për shembull, shkruan se nuk dihet kur ndalet rryma, jo se nuk ka ndërprerje. Kjo del nga arkivi vetë, pasi të ketë së paku një vit të plotë.
 - **E thotë kur është e vjetër.** Pas 30 orësh pa lexim të ri del një paralajmërim në krye.
 - **Punon edhe pa JavaScript.** Lista e të dy ditëve është në vetë HTML-në.
 
@@ -68,3 +71,13 @@ Para numrave faqja e thotë gjithmonë se defektet nuk janë këtu, dhe sa ishin
 - **E thotë çka nuk di.** Te lagjet e qyteteve shkruan se KEDS-i shpesh i përmend vetëm rrugët, dhe për çdo vit tregon sa njoftime të rajonit nuk u lexuan ose dolën bosh.
 
 Rregullat u provuan duke i numëruar me dorë katër vende nga njoftimet e vitit 2026: një në Prishtinë, një në Prizren, një në Pejë dhe një në Drenas. Prova gjeti disa gabime të fjalorit, dhe pasi u ndreqën, çdo ditë dhe çdo orë doli njësoj.
+
+## Viti me numra
+
+Kosova për një vit, te `viti-2026.html`: ndërprerjet sipas muajit, sa zgjasin sipas llojit të punimeve, dhe sa orë u ndal një dalje sipas rajonit. Në fund janë tabelat me krejt numrat. Linku është në fund të kryefaqes.
+
+- **Numrat i jep [komanda e statistikave](../script/README.md#statistikat),** me rregullat e saj. Faqja vetëm i shkruan, prandaj nuk mund të thotë diçka tjetër.
+- **Titujt shkruhen vetë.** Kur ndryshon muaji ose lloji që prin, ndryshon edhe titulli. Me të verdhë është ajo për të cilën flet ai.
+- **Viti e merr faqen** kur arkivi e ka që nga 1 janari dhe ka ndërprerje në së paku dy muaj. Derisa të mbarojë viti, faqja e thotë deri kur janë numrat.
+- **Mesatarja** e një lloji punimesh del vetëm kur ka së paku dhjetë ndërprerje.
+- **E thotë çka mungon:** njoftimet që nuk u lexuan ose dolën bosh, dhe komunat që nuk i përmend asnjë njoftim.

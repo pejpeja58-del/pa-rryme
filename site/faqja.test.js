@@ -120,6 +120,10 @@ test('për vendin e zgjedhur thuhet kur del, ose ku shikohet më tej', () => {
   assert.doesNotMatch(m(), /<button/);
   assert.match(m({ vendi: { emri: 'Istog', komunat: ['Istog'], krejt: true } }), /<b>Komuna Istog nuk del/);
   assert.equal(m({ gjetur: 1 }), '');
+  // Komuna që njoftimet nuk e përmendin kurrë: as "defekt", as numri i KEDS-it.
+  const veri = { emri: 'Leposaviq', komunat: ['Leposaviq'], krejt: true, paNjoftim: true };
+  assert.equal(m({ vendi: veri }), '<p><b>Komuna Leposaviq: nuk dimë kur ndalet rryma.</b> Njoftimet e KEDS-it nuk e përmendin këtë komunë.</p>');
+  assert.match(m({ vendi: veri, pastaj: 'nesër nga 09:00 deri në 12:00' }), /Por del nesër/);
   // Kur njoftimi i rajonit të vet nuk u lexua, nuk guxon të thuhet që është defekt.
   const paLexuar = (rajoni) => mesazhet(krejtLexuar({ Pejë: 'gabim' }), { vendi: { ...vendi, rajoni }, eshteSot: true, gjetur: 0 }).join('\n');
   assert.match(paLexuar('Pejë'), /„Alfa, Istog“ nuk del te ndërprerjet e njoftuara për sot, por lista nuk është e plotë/);

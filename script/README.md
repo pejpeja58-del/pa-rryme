@@ -98,6 +98,32 @@ Kur gabimi është te vetë njoftimi, vendimi shkruhet te `vendimet.json`, nën 
 
 Me `prano` rekordi hyn te lista pa orar. Pa të mbetet jashtë, por nuk pret më kontroll.
 
+## Statistikat
+
+```sh
+node script/statistikat.js --dosja ../pa-rryme-arkiv --viti 2026
+```
+
+Komanda i llogarit numrat e një viti nga ditët e pastruara: sa ndërprerje dhe sa orë, sipas muajit, rajonit dhe llojit të punimeve. Prej saj i merr numrat edhe faqja [„Viti me numra“](../site/README.md#viti-me-numra), prandaj çdo numër i faqes mund të rillogaritet.
+
+| Opsioni | Çka bën |
+| --- | --- |
+| `--dosja` | Ku është arkivi. Është i detyrueshëm |
+| `--viti` | Pa të merret viti i ditës së djeshme |
+| `--deri` | Dita e fundit që numërohet. Dita e sotme dhe ato në vijim nuk numërohen kurrë, sepse mund të ndryshojnë |
+| `--json` | Të njëjtët numra si JSON, bashkë me pjesët më të vogla nga të cilat mblidhen |
+
+- **Ndërprerje** është një rekord. Ajo që KEDS-i e hoqi para se të kalonte dita nuk numërohet.
+- **Orët janë të daljeve.** Kur dy dalje ndalen nga 3 orë, janë 6 orë.
+- **E njëjta orë e një daljeje numërohet një herë.** Kur dy ndërprerje bien njëra mbi tjetrën, ora i takon të parës. Kështu pjesët e japin gjithmonë shumën.
+- **Kur bie krejt stacioni, numërohet si një dalje,** sepse njoftimi nuk thotë gjithmonë cilat linja bien.
+- **Numri i daljeve** i ka ato që u ndalën së paku një herë. Dalja që del te dy rajone i takon atij ku u njoftua më shpesh. Kodi i shkruar gabim te njoftimi numërohet si dalje më vete.
+- **Orë për një dalje** janë orët e rajonit të ndara me daljet e tij. Vetëm kështu krahasohen rajonet, sepse nuk janë njësoj të mëdha.
+- **Mesatarja** tregon sa zgjat një ndërprerje. Ato pa orar të qartë nuk hyjnë te ajo.
+- **Çka mungon** del bashkë me numrat: njoftimet që nuk u lexuan ose dolën bosh, dhe komunat që nuk i përmend asnjë ndërprerje. Te viti 2026 këto janë Leposaviqi, Zubin Potoku dhe Mitrovica e Veriut.
+
+Numrat e vitit 2026 u llogaritën edhe me një program tjetër, të shkruar veç, dhe dolën njësoj. Një muaj i një rajoni u numërua edhe me dorë nga njoftimet.
+
 ## Skedarët
 
 | Skedari | Për çka është |
@@ -114,7 +140,8 @@ Me `prano` rekordi hyn te lista pa orar. Pa të mbetet jashtë, por nuk pret më
 | [`kontrolli.js`](kontrolli.js) | Çka ndalet para ruajtjes |
 | [`ktheje.js`](ktheje.js) | Komanda që e kthen arkivin në JSON |
 | [`skema.js`](skema.js) | Kontrolli sipas `data/skema.json` |
-| [`merr.test.js`](merr.test.js), [`ndarja.test.js`](ndarja.test.js), [`fushat.test.js`](fushat.test.js), [`vendet.test.js`](vendet.test.js), [`fjalori.test.js`](fjalori.test.js), [`bashkimi.test.js`](bashkimi.test.js), [`kontrolli.test.js`](kontrolli.test.js) | Testet, me njoftime të shpikura |
+| [`statistikat.js`](statistikat.js) | Numrat e një viti |
+| [`merr.test.js`](merr.test.js), [`ndarja.test.js`](ndarja.test.js), [`fushat.test.js`](fushat.test.js), [`vendet.test.js`](vendet.test.js), [`fjalori.test.js`](fjalori.test.js), [`bashkimi.test.js`](bashkimi.test.js), [`kontrolli.test.js`](kontrolli.test.js), [`statistikat.test.js`](statistikat.test.js) | Testet, me njoftime të shpikura |
 
 [`shembuj.test.js`](shembuj.test.js) e shkruan [shembullin me dorë](../data/shembuj/2026-12-18.json) si njoftim dhe kërkon që skripti t'i nxjerrë prapë po ato 23 ndërprerje.
 

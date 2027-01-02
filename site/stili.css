@@ -443,8 +443,9 @@ figcaption {
 .muajt svg {
   display: block;
 }
+/* Numrat rrinë mbi shtyllat e veta edhe te ekrani i ngushtë, dhe kur shkronjat e telefonit janë të mëdha */
 .muajt b {
-  font-size: 0.9375rem;
+  font-size: min(0.9375rem, 3.7vw);
   line-height: 1.3;
 }
 .muajt svg {
@@ -457,7 +458,7 @@ figcaption {
   padding-top: 0.25rem;
   border-top: 2px solid var(--boja);
   color: var(--hiri);
-  font-size: 0.875rem;
+  font-size: min(0.875rem, 3.6vw);
   font-style: normal;
 }
 .viti ul {
@@ -505,7 +506,7 @@ figcaption {
 .sqarimi figure {
   margin: 1.25rem 0;
 }
-.sqarimi svg {
+.sqarimi svg[viewBox] {
   display: block;
   width: 100%;
   height: 1.5rem;
@@ -559,6 +560,63 @@ dd {
 }
 .sqarimi li + li {
   border-top: 1px solid var(--zbehte);
+}
+
+/* "Viti me numra": shtyllat, vijat dhe tabelat. E verdha është ajo për të cilën flet titulli. */
+.sqarimi .para {
+  margin-top: 1.25rem;
+}
+.vijat dt {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 0.75rem;
+  margin-top: 1rem;
+}
+.vijat dd {
+  color: var(--hiri);
+}
+.vijat svg {
+  display: block;
+  height: 1.25rem;
+  margin-bottom: 0.25rem;
+  background: var(--boja);
+}
+.muajt .verdhe,
+.vijat .verdhe {
+  border: 2px solid var(--boja);
+  background: var(--verdhe);
+}
+.gjere {
+  margin: 1.25rem 0 1.75rem;
+  overflow-x: auto;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+th,
+td {
+  padding: 0.45rem 0 0.45rem 0.75rem;
+  border-top: 1px solid var(--zbehte);
+  font-weight: 400;
+  text-align: right;
+}
+th:first-child {
+  padding-left: 0;
+  text-align: left;
+}
+thead th {
+  border: 0;
+  color: var(--hiri);
+}
+tbody tr:first-child > *,
+tbody tr:last-child > * {
+  border-top: 2px solid var(--vija);
+}
+tbody tr:last-child > * {
+  font-weight: 700;
 }
 
 .mbaroi summary,
@@ -618,7 +676,8 @@ footer p {
   #vjeter[hidden] + #mesazhet,
   #mesazhet:empty ~ #lista > :first-child h2,
   #mesazhet:empty ~ #lista:empty ~ #historia .para,
-  .sqarimi section:first-child h2 {
+  .sqarimi section:first-child h2,
+  .sqarimi .para {
     margin-top: 0;
   }
   #tjeter {

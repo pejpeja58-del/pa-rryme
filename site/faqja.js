@@ -130,7 +130,8 @@ export function mesazhet(dita, { rajoni = null, kerkimi = '', vendi = null, esht
   const rajonet = rajoni && !kerkuar ? [rajoni] : RAJONET;
   const pse = eshteSot ? `Nëse nuk ke rrymë, mund të jetë defekt. Thirr KEDS-in në ${KEDS}.` : 'Njoftimi mund të dalë edhe më vonë.';
   if (!gjetur) {
-    if (kerkuar) {
+    if (vendi?.paNjoftim && !pastaj) m.push(`<p><b>${esc(etiketa(vendi))}: nuk dimë kur ndalet rryma.</b> Njoftimet e KEDS-it nuk e përmendin këtë komunë.</p>`);
+    else if (kerkuar) {
       const kush = vendi?.krejt ? etiketa(vendi) : `„${vendi ? etiketa(vendi) : kerkimi.trim()}“`;
       const paLexuar = vendi?.rajoni && !eLexuar(dita, vendi.rajoni);
       const tjeter = pastaj ? `Por del ${esc(pastaj)}.` : !vendi ? 'Provo me lagjen, me fshatin ose me komunën.' : paLexuar ? '' : pse;

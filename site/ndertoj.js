@@ -6,12 +6,13 @@ import { cp, mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
+import { komunatPaNderprerje, statistikat } from '../script/statistikat.js';
 import { RAJONET, esc, grupet, kurU, meFjale, mesazhet, neKosove, rreshti, shtoDite } from './faqja.js';
 import { celesiIVendit, paPjese, perLink } from './kerkimi.js';
+import { kaNumra, linketEViteve, vitiMeNumra } from './numrat.js';
 
 const BURIMI = fileURLToPath(new URL('.', import.meta.url));
 const MODULET = ['kerkimi.js', 'faqja.js', 'lagjja.js', 'butonat.js']; // secili i merr vetëm ata para tij
-const FAQET = ['si-numerohet.html'];
 const KOPJOHEN = ['stili.css', 'pa-js.css', 'ikona.svg', 'shkronjat', ...MODULET];
 const DITE = 5; // aq sa i jep KEDS-i përpara; kështu faqja vlen edhe kur një lexim dështon
 
@@ -86,18 +87,21 @@ function listaPaJs(T, tani) {
     .join('');
 }
 
-/** `T`: { lexuar, ditet, prova? }. Kthen HTML-në e plotë. */
-export function faqja(shablloni, T, tani) {
+/** I mbush vendet si `<!-- emri -->`. Ato që nuk janë te `vlerat` mbeten siç janë. */
+const mbush = (shablloni, vlerat) => shablloni.replace(/<!-- ([\w-]+) -->/g, (e, emri) => vlerat[emri] ?? e);
+
+/** `T`: { lexuar, ditet, prova? }. `numrat` janë vitet që e kanë faqen me numra. Kthen HTML-në e plotë. */
+export function faqja(shablloni, T, tani, numrat = []) {
   const { data: sot } = neKosove(tani);
-  const vendos = {
+  return mbush(shablloni, {
     prova: T.prova ? `<p class="prova">Provë me një ditë të kaluar: ${meFjale(sot)} ${sot.slice(0, 4)}, ora ${neKosove(tani).ora}.</p>` : '',
     ditet: [0, 1].map((i) => `<button type="button" aria-pressed="${!i}">${i ? 'Nesër' : 'Sot'}, ${meFjale(shtoDite(sot, i))}</button>`).join(''),
     rajonet: [null, ...RAJONET].map((q) => `<button type="button" aria-pressed="${!q}"${q ? ` data-rajoni="${esc(q)}"` : ''}><b>${esc(q ?? 'Krejt')}</b><span>–</span></button>`).join(''),
     lista: listaPaJs(T, tani),
     lexuar: kurU(T.lexuar, tani),
+    numrat: linketEViteve(numrat),
     'te-dhenat': JSON.stringify(T).replaceAll('<', '\\u003c'),
-  };
-  return shablloni.replace(/<!-- ([\w-]+) -->/g, (e, emri) => vendos[emri] ?? e);
+  });
 }
 
 const versioni = (teksti) => createHash('sha256').update(teksti).digest('hex').slice(0, 8);
@@ -143,6 +147,7 @@ async function main() {
 
   // Historia ndahet sipas viteve dhe komunave, që kush e kërkon lagjen e vet të marrë vetëm pak KB.
   const vitet = {};
+  const meNumra = {}; // vitet që kanë mjaft ditë për faqen „Viti me numra“
   const neHistori = [];
   for (const viti of (await readdir(join(o.dosja, 'pastruar'))).filter((v) => /^\d{4}$/.test(v) && v <= sot.slice(0, 4)).sort()) {
     const emrat = (await readdir(join(o.dosja, 'pastruar', viti))).filter((s) => s.endsWith('.json')).sort();
@@ -150,11 +155,17 @@ async function main() {
     if (sot <= `${viti}-01-01`) continue;
     const historia = historiaEVitit(viti, ditetEVitit, fjalori.komunat, sot);
     vitet[viti] = versioni(JSON.stringify(historia));
-    neHistori.push(...ditetEVitit.filter((d) => d.data < sot).flatMap((d) => d.nderprerjet));
+    const teKaluarat = ditetEVitit.filter((d) => d.data < sot);
+    neHistori.push(...teKaluarat.flatMap((d) => d.nderprerjet));
+    const s = teKaluarat.length && statistikat(teKaluarat);
+    if (s && kaNumra(s)) meNumra[viti] = s;
     await mkdir(join(o.dalja, 'historia', viti), { recursive: true });
     for (const [k, x] of Object.entries(historia)) await writeFile(join(o.dalja, 'historia', viti, `${perLink(k)}.json`), JSON.stringify(x) + '\n');
   }
 
+  // Kjo thuhet vetëm kur arkivi ka së paku një vit të plotë. Te pak ditë mungojnë edhe komuna që njoftohen rregullisht.
+  const paNjoftim = Object.values(meNumra).some((s) => s.deri.endsWith('-12-31')) ? komunatPaNderprerje(neHistori) : [];
+  for (const k of paNjoftim) fjalori.komunat[k].pa_njoftim = true;
   await writeFile(join(o.dalja, 'kerkimi.json'), JSON.stringify({ ...fjalori, rruget: rrugetNga(neHistori) }) + '\n');
 
   const T = { lexuar: await leximiIFundit(o.dosja, ditet), ...(o.prova && { prova: tani.toISOString() }), vitet, ditet: ditet.map(perFaqen) };
@@ -167,8 +178,13 @@ async function main() {
   };
   for (const [i, emri] of MODULET.entries()) await writeFile(join(o.dalja, emri), await meVersione(await readFile(join(BURIMI, emri), 'utf8'), MODULET.slice(0, i)));
   const shablloni = await meVersione(await readFile(join(BURIMI, 'index.html'), 'utf8'), ['stili.css', ...MODULET]);
-  await writeFile(join(o.dalja, 'index.html'), faqja(shablloni, T, tani));
-  for (const emri of FAQET) await writeFile(join(o.dalja, emri), (await meVersione(await readFile(join(BURIMI, emri), 'utf8'), ['stili.css'])).replace('<!-- pa-vend -->', paVend(neHistori)));
+  await writeFile(join(o.dalja, 'index.html'), faqja(shablloni, T, tani, Object.keys(meNumra)));
+  const shkruaj = async (burimi, emri, vlerat) => writeFile(join(o.dalja, emri), mbush(await meVersione(await readFile(join(BURIMI, burimi), 'utf8'), ['stili.css']), vlerat));
+  await shkruaj('si-numerohet.html', 'si-numerohet.html', {
+    'pa-vend': paVend(neHistori),
+    'pa-komuna': paNjoftim.length ? `<li>Njoftimet nuk i përmendin kurrë këto komuna: ${paNjoftim.join(', ')}. Për to nuk dimë gjë.</li>` : '',
+  });
+  for (const [viti, s] of Object.entries(meNumra)) await shkruaj('viti.html', `viti-${viti}.html`, vitiMeNumra(s, Object.keys(meNumra)));
   await writeFile(join(o.dalja, 'te-dhenat.json'), JSON.stringify(T) + '\n');
   console.log(`Faqja u ndërtua për ${sot}: ${T.ditet.length} ditë me ${T.ditet.reduce((n, d) => n + d.nderprerjet.length, 0)} ndërprerje, dhe ${neHistori.length} te historia.`);
 }

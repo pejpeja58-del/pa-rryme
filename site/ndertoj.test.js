@@ -9,7 +9,9 @@ import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 import { RAJONET } from './faqja.js';
+import { lexoVitin, statistikat } from '../script/statistikat.js';
 import { historiaEVitit, paVend, perFaqen, rrugetNga } from './ndertoj.js';
+import { vitiMeNumra } from './numrat.js';
 
 const KOMANDA = fileURLToPath(new URL('./ndertoj.js', import.meta.url));
 const nderprerja = (id, vendet) => ({
@@ -100,6 +102,7 @@ test('faqja ndërtohet me të gjitha pjesët dhe me listën e gatshme', async (t
   assert.match(f.stdout, /2027-03-12: 2 ditë me 1 ndërprerje, dhe 2 te historia/);
   const html = await f.lexo('index.html');
   assert.doesNotMatch(html, /<!-- /); // çdo vend i shabllonit u mbush
+  assert.doesNotMatch(html, /me numra/); // arkivi i këtij testi nuk nis me 1 janar
   assert.match(html, /Sot, 12 mars<\/h2><ul><li>.*ndalet<\/span> <b>09:00.*Alfa, Beta/);
   assert.match(html, /Nesër, 13 mars<\/h2><p><b>KEDS-i nuk ka njoftuar asnjë ndërprerje për nesër/);
   assert.match(html, /<p class="prova">[^<]*12 mars 2027, ora 10:00/);
@@ -132,6 +135,7 @@ test('faqja ndërtohet me të gjitha pjesët dhe me listën e gatshme', async (t
   assert.equal(html.match(/href="si-numerohet\.html"/g).length, 2);
   assert.doesNotMatch(sqarimi, /<!-- |<script/);
   assert.match(sqarimi, /<li>Disa ndërprerje nuk hyjnë te asnjë vend/);
+  assert.doesNotMatch(sqarimi, /nuk i përmendin kurrë/); // me kaq pak ditë nuk dihet
   assert.ok(sqarimi.includes(html.match(/stili\.css\?v=[0-9a-f]{8}/)[0]));
 
   // Historia: një skedar për çdo komunë dhe vit, pa ditën e sotme.
@@ -140,6 +144,41 @@ test('faqja ndërtohet me të gjitha pjesët dhe me listën e gatshme', async (t
   assert.deepEqual((await historia(2026)).nderprerjet.map((r) => r.id), ['v']);
   assert.deepEqual((await historia(2027)).nderprerjet.map((r) => r.id), ['d']);
   assert.deepEqual(JSON.parse(await f.lexo('historia/2027/mitrovice-e-veriut.json')).nderprerjet, []);
+});
+
+test('viti që ka mjaft ditë e merr faqen me numra, të tjerët jo', async (t) => {
+  const f = await nderto(t, {
+    'pastruar/2026/2026-01-01.json': dita('2026-01-01'),
+    'pastruar/2026/2026-06-10.json': dita('2026-06-10', [nderprerja('a', ['Alfa']), { ...nderprerja('b', ['Beta']), gjendja: 'hequr' }]),
+    'pastruar/2026/2026-07-02.json': dita('2026-07-02', [...'cdefghijk'].map((id) => nderprerja(id, ['Alfa']))),
+    'pastruar/2027/2027-01-01.json': dita('2027-01-01', [nderprerja('l', ['Alfa'])]),
+    'pastruar/2027/2027-03-12.json': dita('2027-03-12', [nderprerja('m', ['Alfa'])]), // sot, prandaj ende nuk numërohet
+  });
+  const html = await f.lexo('index.html');
+  assert.match(html, /<p>Kosova me numra: <a href="viti-2026\.html">viti 2026<\/a>\.<\/p>/);
+  await assert.rejects(f.lexo('viti-2027.html'));
+
+  // Çdo numër i faqes është ai i komandës.
+  const viti = await f.lexo('viti-2026.html');
+  assert.ok(viti.includes(vitiMeNumra(statistikat(await lexoVitin(join(f.dalja, '../arkivi'), '2026', '2027-03-11')), ['2026']).permbajtja));
+  assert.match(viti, /<title>Pa Rrymë: viti 2026 me numra<\/title>/);
+  assert.match(viti, /<h1>Viti 2026 me numra<\/h1>\n<p>Deri më 2 korrik KEDS-i njoftoi 10 ndërprerje të planifikuara, në 2 ditë\.<\/p>/);
+  assert.doesNotMatch(viti, /<!-- |<script| style=/);
+  assert.ok(viti.includes(html.match(/stili\.css\?v=[0-9a-f]{8}/)[0]));
+});
+
+test('komuna që nuk u përmend një vit të plotë thuhet hapur', async (t) => {
+  const f = await nderto(t, {
+    'pastruar/2026/2026-01-01.json': dita('2026-01-01'),
+    'pastruar/2026/2026-07-02.json': dita('2026-07-02', [...'abcdefghij'].map((id) => nderprerja(id, ['Alfa']))),
+    'pastruar/2026/2026-08-02.json': dita('2026-08-02', [nderprerja('k', ['Alfa'])]),
+    'pastruar/2026/2026-12-31.json': dita('2026-12-31'),
+    'pastruar/2027/2027-03-12.json': dita('2027-03-12'),
+  });
+  const { komunat } = JSON.parse(await f.lexo('kerkimi.json'));
+  assert.equal(komunat.Istog.pa_njoftim, undefined);
+  assert.equal(komunat.Leposaviq.pa_njoftim, true);
+  assert.match(await f.lexo('si-numerohet.html'), /<li>Njoftimet nuk i përmendin kurrë këto komuna: (?!.*Istog).*Leposaviq/);
 });
 
 test('pa ditën e sotme faqja nuk ndërtohet', async (t) => {

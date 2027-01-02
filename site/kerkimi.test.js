@@ -157,6 +157,14 @@ test('krejt komuna i merr edhe ndërprerjet pa komunë të stacionit dhe rajonit
   assert.ok(!po('istog', { komunat: [] }));
 });
 
+test('vendi e di kur komuna e tij nuk përmendet kurrë te njoftimet', () => {
+  const indeksi = ndertoIndeksin({ komunat: { ...komunat, Leposaviq: { ...komunat.Leposaviq, pa_njoftim: true } }, vendet, lagjet });
+  const pa = (q) => kerko(indeksi, q).filter((h) => h.paNjoftim).map(emri);
+  assert.equal(pa('leposaviq')[0], 'Leposaviq, krejt');
+  assert.deepEqual(pa('bistrice e shales'), ['Bistricë e Shalës, Leposaviq']);
+  assert.deepEqual(pa('vrelle istog'), []);
+});
+
 test('linku i vendit kthehet te i njëjti vend', () => {
   const adresat = FJALORI.hyrjet.map(adresa);
   assert.equal(new Set(adresat).size, adresat.length);

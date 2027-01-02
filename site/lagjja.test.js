@@ -103,6 +103,10 @@ test('tabela e thotë gjendjen e sotme dhe kurrë që rryma ka', () => {
   assert.equal(thote([], '12:00', { rajonet: { ...dita().rajonet, Pejë: 'gabim' } }), 'Për sot nuk del asnjë ndërprerje, por lista nuk është e plotë.');
   assert.equal(thote([sot('10:00-15:00', { komunat: [] })], '12:00'), 'Një njoftim për sot e ka këtë emër, por nuk dihet a është ky vend.');
   assert.equal(gjendjaSot(undefined, alfa, '12:00').fjalia, 'Për sot nuk kemi të dhëna.');
+  const paNjoftim = { ...alfa, paNjoftim: true };
+  assert.deepEqual(gjendjaSot(dita(), paNjoftim, '12:00'), { fjalia: 'Nuk dimë kur ndalet rryma këtu.', shtesa: 'Njoftimet e KEDS-it nuk e përmendin këtë komunë.' });
+  assert.match(gjendjaSot(dita([sot('10:00-15:00')]), paNjoftim, '12:00').fjalia, /^Tani nuk ka rrymë/);
+  assert.doesNotMatch(tabelaHtml([dita()], paNjoftim, '2027-03-12', '12:00'), /nuk ka ndërprerje|defekt|0800/);
   for (const ora of ['08:00', '12:00', '15:00']) assert.match(gjendjaSot(dita([sot('10:00-15:00')]), alfa, ora).shtesa ?? 'KEDS', /KEDS/);
 });
 
@@ -142,7 +146,9 @@ test('viti thuhet me ditë e orë, dhe me sa u takon një shtëpie', () => {
   assert.doesNotMatch(viti([nderprerja('2026-01-17', '09:00-13:00')]), /shtëpi|qytete/);
   assert.match(viti([nderprerja('2026-01-17', '09:00-13:00')], {}, { ...alfa, lagje: true }), /KEDS-i në qytete shpesh i shkruan vetëm rrugët/);
   assert.match(viti([nderprerja('2026-01-17', '')]), /^1 ditë me ndërprerje të planifikuara në vitin 2026 Te 1 ditë KEDS-i nuk e ka shkruar qartë orarin.*orar i paqartë/);
-  assert.match(viti([], { mungojne: 2 }), /^Në vitin 2026 nuk del asnjë ndërprerje e njoftuar Kjo nuk do të thotë që rryma nuk u ndal\..*Për 2 ditë të këtij viti njoftimi i rajonit nuk u lexua ose doli bosh\.$/);
+  assert.match(viti([nderprerja('2026-01-17', '09:00-13:00', { vendet: ['Gama'] })]), /^Në vitin 2026 nuk del asnjë ndërprerje e njoftuar Kjo nuk do të thotë që rryma nuk u ndal\. KEDS-i në qytete shpesh i shkruan vetëm rrugët\./);
+  // Komuna që nuk e përmend asnjë njoftim: as rruga nuk do të gjendej.
+  assert.match(viti([], { mungojne: 2 }), /^Në vitin 2026 nuk del asnjë ndërprerje e njoftuar Kjo nuk do të thotë që rryma nuk u ndal\. Atë vit njoftimet nuk përmendën asgjë nga krejt komuna\. Për 2 ditë të këtij viti njoftimi i rajonit nuk u lexua ose doli bosh\.$/);
   assert.equal(paHtml(vitiHtml(alfa, { viti: '2027', mungojne: 0, nderprerjet: [] }, true)), 'Në vitin 2027 deri tani nuk del asnjë ndërprerje e njoftuar.');
 });
 

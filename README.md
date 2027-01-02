@@ -6,7 +6,7 @@
 
 [Faqja e KEDS-it](https://www.keds-energy.com/shq/punime-ne-rrjet/njoftime-per-punime-ne-rrjet/) i shfaq njoftimet vetëm për pesë ditë. Pa Rrymë i ruan, që secili të mund ta shohë lagjen e vet ndër muaj dhe vite.
 
-> **Gjendja:** në ndërtim, faza 21 nga 30. Këtu janë rregullat, modeli i të dhënave, një ditë e plotë si shembull, fjalori i vendeve me komunat e tyre, komandat që i marrin njoftimet dhe i kthejnë në JSON, dhe faqja: lista "Sot dhe nesër", kërkimi, faqja e secilit vend me sa herë, sa orë e pse ka mbetur pa rrymë, dhe shpjegimi si numërohet. Arkivi e ka krejt vitin 2026, me 3.520 ndërprerje. Nisja automatike dy herë në ditë është në provë. Arkivi dhe faqja ende nuk janë publikë.
+> **Gjendja:** në ndërtim, faza 22 nga 30. Këtu janë rregullat, modeli i të dhënave, një ditë e plotë si shembull, fjalori i vendeve me komunat e tyre, komandat që i marrin njoftimet dhe i kthejnë në JSON, dhe faqja: lista "Sot dhe nesër", kërkimi, faqja e secilit vend me sa herë, sa orë e pse ka mbetur pa rrymë, shpjegimi si numërohet, dhe viti me numra. Arkivi e ka krejt vitin 2026, me 3.520 ndërprerje. Nisja automatike dy herë në ditë është në provë. Arkivi dhe faqja ende nuk janë publikë.
 
 ## Si do të punojë
 
@@ -19,8 +19,8 @@
 - [x] **Themeli:** rregullat, modeli i të dhënave dhe shembujt e parë
 - [ ] **Skripti:** njoftimi kthehet vetë në JSON
 - [ ] **Automatizimi:** arkivi mbushet çdo ditë (në provë)
-- [ ] **Faqja:** kërkim sipas lagjes (jemi këtu)
-- [ ] **Shifrat:** statistika, hartë dhe shkarkim
+- [ ] **Faqja:** kërkim sipas lagjes
+- [ ] **Shifrat:** statistika, hartë dhe shkarkim (jemi këtu)
 - [ ] **Komuniteti:** udhëzues për kontribues dhe versioni 1.0
 
 ## Çka ka në këtë repo
@@ -37,6 +37,7 @@
 - **Arkivi ende nuk është publik.** Del kur KEDS-i jep pëlqimin, ose kur një jurist konfirmon se pëlqimi nuk duhet.
 - **Mbulon vetëm ndërprerjet e planifikuara.** Ndërprerjet e paplanifikuara ishin rreth 60% e orëve pa rrymë për konsumator në vitin 2025, sipas [raportit vjetor të ZRRE-së](https://www.ero-ks.org/zrre/sites/default/files/Publikimet/Raportet%20Vjetor/Raporti%20vjetor%202025.pdf) (f. 131), dhe ato nuk janë këtu.
 - **Orët janë sipas njoftimit,** jo të matura në terren.
+- **Veriu mungon.** Te njoftimet e vitit 2026 nuk ka asnjë ndërprerje për Leposaviqin, Zubin Potokun dhe Mitrovicën e Veriut, kurse nga Zveçani dalin vetëm disa fshatra. Kjo nuk do të thotë që atje rryma nuk u ndal.
 
 ## Kontribuo
 
@@ -52,4 +53,4 @@ Projekti është i pavarur dhe nuk ka lidhje me KEDS-in, KESCO-n, KOSTT-in ose Z
 
 Pa Rrymë ("without power" in Albanian) is an open archive of planned power outages in Kosovo. It collects the notices published by KEDS, the distribution operator, removes any personal data, and will let anyone look up their neighbourhood and download the records.
 
-The project is at an early stage: the rules, the data model, one full example day, a dictionary of places with their municipalities, the commands that fetch the notices and turn them into JSON, and the site itself are here: the "today and tomorrow" list, the search, a page for each place showing how often, how long and why its power was cut, and an explanation of how the numbers are counted. The archive and the live site are not public yet. Issues in Albanian, Serbian or English are welcome.
+The project is at an early stage: the rules, the data model, one full example day, a dictionary of places with their municipalities, the commands that fetch the notices and turn them into JSON, and the site itself are here: the "today and tomorrow" list, the search, a page for each place showing how often, how long and why its power was cut, an explanation of how the numbers are counted, and a page with the year in figures. The archive and the live site are not public yet. Issues in Albanian, Serbian or English are welcome.

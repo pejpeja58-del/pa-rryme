@@ -122,6 +122,7 @@ export function gjendjaSot(dita, h, ora) {
   if (g.mbaroi) return { fjalia: `Orari i sotëm mbaroi në orën ${g.mbaroi[0].koha}.`, shtesa: `Nëse rryma nuk është kthyer, thirr KEDS-in në ${KEDS}.` };
   if (g.hequr) return { fjalia: 'KEDS-i e hoqi ndërprerjen e sotme nga njoftimi.' };
   if (dita.nderprerjet.some((r) => iTakon(r, h))) return { fjalia: 'Një njoftim për sot e ka këtë emër, por nuk dihet a është ky vend.', shtesa: 'Shikoje më poshtë.' };
+  if (h.paNjoftim) return { fjalia: 'Nuk dimë kur ndalet rryma këtu.', shtesa: 'Njoftimet e KEDS-it nuk e përmendin këtë komunë.' };
   if (h.rajoni && !eLexuar(dita, h.rajoni)) return { fjalia: 'Për sot nuk del asnjë ndërprerje, por lista nuk është e plotë.' };
   return { fjalia: 'Për sot nuk ka ndërprerje të njoftuar.', shtesa: `Nëse nuk ke rrymë, mund të jetë defekt. Thirr KEDS-in në ${KEDS}.` };
 }
@@ -141,7 +142,7 @@ export function tabelaHtml(ditet, h, sot, ora, neKomune = 0) {
     arsyeja && `<p>Arsyeja: ${esc(arsyeja)}</p>`,
     shtesa && `<p>${shtesa}</p>`,
     !sotKa && neKomune > 0 && `<p>KEDS-i ndonjëherë i shkruan vetëm rrugët. ${linku(`Shiko krejt komunën (${neKomune} sot)`)}</p>`,
-    `<p>${radha ? `E radhës: ${esc(radha.teksti)}.` : 'Për ditët në vijim deri tani nuk ka ndërprerje të njoftuar.'}</p>`,
+    (radha || !h.paNjoftim) && `<p>${radha ? `E radhës: ${esc(radha.teksti)}.` : 'Për ditët në vijim deri tani nuk ka ndërprerje të njoftuar.'}</p>`,
   ]
     .filter(Boolean)
     .join('');
@@ -191,7 +192,8 @@ export function vitiHtml(h, { viti, mungojne, nderprerjet }, sivjet) {
   const mungesa = mungojne ? `<p>Për ${mungojne} ditë të këtij viti njoftimi i rajonit nuk u lexua ose doli bosh.</p>` : '';
   if (!ditet.length && sivjet) return `<section class="viti"><p>Në vitin ${viti} deri tani nuk del asnjë ndërprerje e njoftuar.</p>${mungesa}</section>`;
   if (!ditet.length) {
-    return `<section class="viti"><h2>Në vitin ${viti} nuk del asnjë ndërprerje e njoftuar</h2><p>Kjo nuk do të thotë që rryma nuk u ndal. KEDS-i në qytete shpesh i shkruan vetëm rrugët. Kërkoje edhe rrugën tënde.</p>${mungesa}</section>`;
+    const pse = nderprerjet.length ? 'KEDS-i në qytete shpesh i shkruan vetëm rrugët. Kërkoje edhe rrugën tënde.' : 'Atë vit njoftimet nuk përmendën asgjë nga krejt komuna.';
+    return `<section class="viti"><h2>Në vitin ${viti} nuk del asnjë ndërprerje e njoftuar</h2><p>Kjo nuk do të thotë që rryma nuk u ndal. ${pse}</p>${mungesa}</section>`;
   }
   const shpjegimi = [
     dalja && dalja.minuta < minuta && `Gjatë këtyre orëve rryma ishte ndalur diku këtu, jo te çdo shtëpi. Më gjatë u ndal dalja ${esc(dalja.emri ?? `me kodin ${dalja.kodi}`)}: ${dalja.ditet} ditë, gjithsej ${kohezgjatja(dalja.minuta)}.`,
