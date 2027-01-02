@@ -12,6 +12,7 @@ Tani këtu janë:
 - [`lagjet.json`](lagjet.json), lagje të tjera të qyteteve
 - [`rruget.json`](rruget.json), rrugët dhe lagjet që i kanë shumë qytete
 - [`stacionet.json`](stacionet.json), komunat që i furnizon secili stacion
+- [`kufijte.json`](kufijte.json), vija e secilës komunë për hartën e faqes, me [licencë tjetër](#kufijtë-e-komunave)
 
 ## Skedari i ditës
 
@@ -66,6 +67,19 @@ Komuna dihet për 94% të ndërprerjeve të vitit 2026. Gjysma e të tjerave nuk
 **Lagjet e qyteteve.** `Dardania` është në dhjetë komuna, prandaj emri i saj vetë nuk e tregon komunën e një ndërprerjeje; atë e thotë stacioni. Për lagjet e tilla është `lagjet.json`: me të gjendet lagjja te kërkimi, edhe kur KEDS-i nuk e përmend, dhe me të skripti e di se `Kurila 2` nga një stacion i Prizrenit është në Prizren. Emrat janë nga njoftimet dhe nga dokumentet e komunave: [Prishtina](https://prishtinaonline.com/uploads/draft_rregullorja_per_bashkesi_lokale.pdf), [Gjakova](https://gjakova.rks-gov.net/wp-content/uploads/2025/01/Investimet-Kapitale-2026.pdf), [Ferizaji](https://ferizaj.rks-gov.net/wp-content/uploads/2024/08/Procesverbali-i-pergjithshem-per-mbajtjen-e-9-degjimeve-buxhetore-per-buxhetin-e-vitit-2025.docx), [Mitrovica](https://mitroviceejugut.rks-gov.net/wp-content/uploads/2024/11/NJOFTIM-PER-VOTUESIT-E-LAGJES-BAIR.pdf), [Vushtrria](https://vushtrri.rks-gov.net/wp-content/uploads/2022/03/Draft-RREGULLORE-PER-ORGANIZIMIN-FUNKSIONIMIN-DHE-BASHKEPUNIMIN-E-KOMUNES-ME-FSHATRAT-VENDBANIMET-DHE-LAGJET-URBANE.pdf). Për [Prizrenin](https://ecmandryshe.org/repository/docs/170209170458_08_12_2016_RBASHA_Analiza_5_Planifikimi_Urban_per_Qytetare_Final.pdf) dhe [Pejën](https://www.ecmandryshe.org/repository/docs/a4_hapesirat_publike_gjelberuese_ne_peje.pdf) edhe nga analizat e EC Ma Ndryshe. Lista nuk është e plotë: kush nuk e gjen lagjen e vet, le ta shtojë.
 
 **Stacionet.** `qyteti` është qyteti ku gjendet stacioni, `tjera` janë komunat e tjera që furnizon. `kodi` janë shifrat e para të daljeve të tij, kur njoftimet ndonjëherë ia shkruajnë emrin gabim. Tabela vjen nga njoftimet e vitit 2026 dhe mund të jetë e mangët. Kur tri vende të një ndërprerjeje janë vetëm në një komunë tjetër, vlejnë vendet.
+
+## Kufijtë e komunave
+
+Vijat te `kufijte.json` janë nga [geoBoundaries](https://github.com/wmgeolab/geoBoundaries/tree/main/releaseData/gbOpen/XKX/ADM2), që i merr nga [OpenStreetMap](https://www.openstreetmap.org/copyright). Janë thjeshtuar për një hartë të vogël, prandaj nuk vlejnë si kufi zyrtar. Secila komunë ka vijën e vet për SVG dhe pikën ku shkruhet emri.
+
+**Licenca** e këtij skedari është [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Kush e përdor shkruan „© kontribuesit e OpenStreetMap“, dhe kur e ndryshon e ndan me të njëjtën licencë.
+
+Skedari u përgatit kështu:
+
+```sh
+npx mapshaper geoBoundaries-XKX-ADM2.geojson -proj '+proj=tmerc +lat_0=42.55 +lon_0=20.9 +ellps=WGS84' -simplify interval=400 keep-shapes -clean -o precision=1 kufijte.geojson
+node script/kufijte.js kufijte.geojson
+```
 
 ## Kur është një ndërprerje e kur janë dy
 

@@ -506,7 +506,7 @@ figcaption {
 .sqarimi figure {
   margin: 1.25rem 0;
 }
-.sqarimi svg[viewBox] {
+.sqarimi svg[preserveAspectRatio] {
   display: block;
   width: 100%;
   height: 1.5rem;
@@ -587,6 +587,113 @@ dd {
   border: 2px solid var(--boja);
   background: var(--verdhe);
 }
+
+/* Harta: sa më shumë orë, aq më larg ngjyrës së letrës. Prandaj natën shkallët shkojnë prej së errëtës te e ndritshmja. */
+:root {
+  --h1: #fff4bf;
+  --h2: #ffd400;
+  --h3: #d99100;
+  --h4: #8f5200;
+  --h5: #3d2300;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --h1: #3a3217;
+    --h2: #6b560d;
+    --h3: #a17f00;
+    --h4: #dcb100;
+    --h5: #fff0a3;
+  }
+}
+.h1 {
+  --shkalla: var(--h1);
+}
+.h2 {
+  --shkalla: var(--h2);
+}
+.h3 {
+  --shkalla: var(--h3);
+}
+.h4 {
+  --shkalla: var(--h4);
+}
+.h5 {
+  --shkalla: var(--h5);
+}
+path[class^='h'],
+rect[class^='h'] {
+  fill: var(--shkalla);
+}
+.harta output {
+  display: block;
+  min-height: 2.7em; /* dy rreshta, që harta të mos lëvizë kur ndryshon teksti */
+}
+.harta > svg {
+  display: block;
+  width: 100%;
+  max-width: 30rem;
+  height: auto;
+  margin: 0.5rem auto 0;
+}
+.harta path {
+  stroke: var(--hiri);
+  stroke-width: 1px;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.harta .zgjedhur {
+  fill: none;
+  stroke: var(--boja);
+  stroke-width: 4px;
+  pointer-events: none;
+}
+.harta pattern path {
+  stroke-width: 1.5px;
+}
+.harta text {
+  fill: var(--boja);
+  stroke: var(--shkalla, var(--letra)); /* emri që del jashtë komunës lexohet edhe mbi fqinjën */
+  stroke-width: 9px;
+  stroke-linejoin: round;
+  paint-order: stroke;
+  font-size: 38px; /* njësi të hartës, jo të ekranit */
+  font-weight: 700;
+  text-anchor: middle;
+  pointer-events: none;
+}
+.harta text.h4,
+.harta text.h5 {
+  fill: var(--letra);
+}
+@media (prefers-color-scheme: dark) {
+  .harta text.h3 {
+    fill: var(--letra);
+  }
+}
+.shkalla {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  margin: 0.75rem 0 0.5rem;
+  padding: 0;
+  list-style: none;
+}
+.sqarimi .shkalla li {
+  padding: 0;
+  border: 0;
+}
+.shkalla svg {
+  margin-right: 0.4rem;
+  border: 1px solid var(--hiri);
+  vertical-align: -0.25em;
+}
+.burimi {
+  color: var(--hiri);
+  font-size: 0.9375rem;
+}
+
 .gjere {
   margin: 1.25rem 0 1.75rem;
   overflow-x: auto;
@@ -598,7 +705,7 @@ table {
 }
 th,
 td {
-  padding: 0.45rem 0 0.45rem 0.75rem;
+  padding: 0.45rem 0 0.45rem 0.6rem;
   border-top: 1px solid var(--zbehte);
   font-weight: 400;
   text-align: right;
@@ -610,12 +717,13 @@ th:first-child {
 thead th {
   border: 0;
   color: var(--hiri);
+  vertical-align: bottom;
 }
 tbody tr:first-child > *,
-tbody tr:last-child > * {
+tfoot tr > * {
   border-top: 2px solid var(--vija);
 }
-tbody tr:last-child > * {
+tfoot tr > * {
   font-weight: 700;
 }
 

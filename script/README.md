@@ -104,7 +104,7 @@ Me `prano` rekordi hyn te lista pa orar. Pa të mbetet jashtë, por nuk pret më
 node script/statistikat.js --dosja ../pa-rryme-arkiv --viti 2026
 ```
 
-Komanda i llogarit numrat e një viti nga ditët e pastruara: sa ndërprerje dhe sa orë, sipas muajit, rajonit dhe llojit të punimeve. Prej saj i merr numrat edhe faqja [„Viti me numra“](../site/README.md#viti-me-numra), prandaj çdo numër i faqes mund të rillogaritet.
+Komanda i llogarit numrat e një viti nga ditët e pastruara: sa ndërprerje dhe sa orë, sipas muajit, rajonit, komunës dhe llojit të punimeve. Prej saj i merr numrat edhe faqja [„Viti me numra“](../site/README.md#viti-me-numra), prandaj çdo numër i faqes mund të rillogaritet.
 
 | Opsioni | Çka bën |
 | --- | --- |
@@ -118,7 +118,8 @@ Komanda i llogarit numrat e një viti nga ditët e pastruara: sa ndërprerje dhe
 - **E njëjta orë e një daljeje numërohet një herë.** Kur dy ndërprerje bien njëra mbi tjetrën, ora i takon të parës. Kështu pjesët e japin gjithmonë shumën.
 - **Kur bie krejt stacioni, numërohet si një dalje,** sepse njoftimi nuk thotë gjithmonë cilat linja bien.
 - **Numri i daljeve** i ka ato që u ndalën së paku një herë. Dalja që del te dy rajone i takon atij ku u njoftua më shpesh. Kodi i shkruar gabim te njoftimi numërohet si dalje më vete.
-- **Orë për një dalje** janë orët e rajonit të ndara me daljet e tij. Vetëm kështu krahasohen rajonet, sepse nuk janë njësoj të mëdha.
+- **Orë për një dalje** janë orët e rajonit ose të komunës, të ndara me daljet e saj. Vetëm kështu krahasohen, sepse nuk janë njësoj të mëdha.
+- **Komuna numërohet sikur të kishte vetëm ndërprerjet e saj.** Dalja që i furnizon dy komuna hyn te të dyja, prandaj komunat nuk mblidhen. Kur ndalet krejt stacioni, njoftimi i rendit të gjitha daljet dhe komunat bashkë; atëherë dalja numërohet vetëm te komunat ku del edhe vetëm, dhe kur nuk del kurrë vetëm, te komuna me më shumë vende.
 - **Mesatarja** tregon sa zgjat një ndërprerje. Ato pa orar të qartë nuk hyjnë te ajo.
 - **Çka mungon** del bashkë me numrat: njoftimet që nuk u lexuan ose dolën bosh, dhe komunat që nuk i përmend asnjë ndërprerje. Te viti 2026 këto janë Leposaviqi, Zubin Potoku dhe Mitrovica e Veriut.
 
@@ -141,7 +142,8 @@ Numrat e vitit 2026 u llogaritën edhe me një program tjetër, të shkruar veç
 | [`ktheje.js`](ktheje.js) | Komanda që e kthen arkivin në JSON |
 | [`skema.js`](skema.js) | Kontrolli sipas `data/skema.json` |
 | [`statistikat.js`](statistikat.js) | Numrat e një viti |
-| [`merr.test.js`](merr.test.js), [`ndarja.test.js`](ndarja.test.js), [`fushat.test.js`](fushat.test.js), [`vendet.test.js`](vendet.test.js), [`fjalori.test.js`](fjalori.test.js), [`bashkimi.test.js`](bashkimi.test.js), [`kontrolli.test.js`](kontrolli.test.js), [`statistikat.test.js`](statistikat.test.js) | Testet, me njoftime të shpikura |
+| [`kufijte.js`](kufijte.js) | E përgatit [`data/kufijte.json`](../data/README.md#kufijtë-e-komunave) për hartën. Niset vetëm kur ndryshojnë kufijtë |
+| [`merr.test.js`](merr.test.js), [`ndarja.test.js`](ndarja.test.js), [`fushat.test.js`](fushat.test.js), [`vendet.test.js`](vendet.test.js), [`fjalori.test.js`](fjalori.test.js), [`bashkimi.test.js`](bashkimi.test.js), [`kontrolli.test.js`](kontrolli.test.js), [`statistikat.test.js`](statistikat.test.js), [`kufijte.test.js`](kufijte.test.js) | Testet, me njoftime të shpikura |
 
 [`shembuj.test.js`](shembuj.test.js) e shkruan [shembullin me dorë](../data/shembuj/2026-12-18.json) si njoftim dhe kërkon që skripti t'i nxjerrë prapë po ato 23 ndërprerje.
 

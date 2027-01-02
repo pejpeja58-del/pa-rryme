@@ -13,6 +13,8 @@ const LLOJET = {
 
 const PAK = 10; // nga më pak ndërprerje mesatarja nuk thotë asgjë
 const SHUME = 12; // lista më e gjatë thuhet vetëm me numër
+const NGJYRA = 5; // sa shkallë ka harta
+const QYTETET = ['Prishtinë', 'Pejë', 'Prizren', 'Ferizaj', 'Mitrovicë', 'Gjakovë', 'Gjilan']; // emrat që shkruhen te harta
 
 /** 3520 bëhet "3.520". */
 export const numri = (n) => String(n).replace(/\B(?=(\d{3})+$)/g, '.');
@@ -23,13 +25,8 @@ const radhit = (lista, f) => [...lista].sort((a, b) => f(b) - f(a));
 const muaji = (x) => MUAJT[Number(x.emri) - 1];
 const mbaroi = (s) => s.deri.endsWith('-12-31');
 const kaMesatare = (x) => Boolean(x.emri && x.nderprerje >= PAK && x.mesatarja);
-
-/** Një vijë për secilin rresht, nga më e gjata. E verdhë del ajo për të cilën flet titulli. */
-function vijat(titulli, rreshtat) {
-  const krejt = rreshtat[0].vlera;
-  const vija = ({ vlera, eVerdhe }) => `<svg${eVerdhe ? ' class="verdhe"' : ''} width="${Math.round((1000 * vlera) / krejt) / 10}%" aria-hidden="true"></svg>`;
-  return `<figure><figcaption>${titulli}</figcaption><dl class="vijat">${rreshtat.map((x) => `<dt><span>${x.emri}</span> <b>${x.teksti}</b></dt><dd>${vija(x)}${x.nen}</dd>`).join('')}</dl></figure>`;
-}
+/** Orët e plota për një dalje, ose null kur komuna ka aq pak ndërprerje sa mesatarja nuk thotë asgjë. */
+const oretEKomunes = (x) => (x.nderprerje >= PAK && x.dalje ? Math.round(x.minuta_per_dalje / 60) : null);
 
 function muajtHtml(s) {
   const [shumti] = radhit(s.muajt, (x) => x.nderprerje);
@@ -46,46 +43,83 @@ function muajtHtml(s) {
 function llojetHtml({ gjithsej: g, llojet }) {
   const lista = radhit(llojet.filter(kaMesatare), (x) => x.mesatarja);
   const [gjate] = lista;
+  const vija = (x) => `<svg${x === gjate ? ' class="verdhe"' : ''} width="${Math.round((1000 * x.mesatarja) / gjate.mesatarja) / 10}%" aria-hidden="true"></svg>`;
   return [
     `<section><h2>${LLOJET[gjate.emri].punimet} zgjatën më&nbsp;së&nbsp;gjati</h2>`,
     `<p>Ato ishin ${perqind(gjate.nderprerje, g.nderprerje)} e ndërprerjeve dhe ${perqind(gjate.minuta, g.minuta)} e orëve. Gjysma e të gjitha ndërprerjeve zgjatën deri në ${kohezgjatja(g.mesorja)}, kurse ${perqind(g.gjate, g.nderprerje)} zgjatën 8 orë ose më shumë.</p>`,
-    vijat('Sa zgjati mesatarisht një ndërprerje, sipas njoftimit', lista.map((x) => ({ emri: LLOJET[x.emri].emri, eVerdhe: x === gjate, vlera: x.mesatarja, teksti: kohezgjatja(x.mesatarja), nen: `${numri(x.nderprerje)} ndërprerje${LLOJET[x.emri].sqarimi}` }))),
-    '</section>',
+    '<figure><figcaption>Sa zgjati mesatarisht një ndërprerje, sipas njoftimit</figcaption><dl class="vijat">',
+    ...lista.map((x) => `<dt><span>${LLOJET[x.emri].emri}</span> <b>${kohezgjatja(x.mesatarja)}</b></dt><dd>${vija(x)}${numri(x.nderprerje)} ndërprerje${LLOJET[x.emri].sqarimi}</dd>`),
+    '</dl></figure></section>',
   ].join('');
 }
 
-function rajonetHtml({ gjithsej: g, rajonet }) {
-  const mesatarja = { ...g, emri: 'Mesatarja' };
-  const lista = radhit([...rajonet.filter((x) => x.dalje), mesatarja], (x) => x.minuta_per_dalje);
+/** Komunat me ngjyrë sipas orëve për një dalje. Numrat janë të njëjtë me ata të tabelës „Sipas komunës“. */
+function hartaHtml(komunat, kufijte) {
+  const oret = new Map(komunat.map((x) => [x.emri, oretEKomunes(x)]));
+  const teDitur = [...oret.values()].filter((n) => n !== null);
+  const krejt = Math.max(0, ...teDitur);
+  const hapi = [1, 2, 5, 10, 20, 50, 100, 200].find((h) => krejt / h < NGJYRA);
+  const shkalla = (n) => Math.floor(n / hapi) + 1;
+  const ngjyra = (emri) => (oret.get(emri) === null ? 'fill="url(#pa)"' : `class="h${shkalla(oret.get(emri))}"`);
+  const teksti = (x) => {
+    if (!x.nderprerje) return `${x.emri}: njoftimet nuk përmendën asnjë ndërprerje.`;
+    if (oret.get(x.emri) === null) return `${x.emri}: ${x.nderprerje} ndërprerje. Me kaq pak mesatarja nuk thotë asgjë.`;
+    return `${x.emri}: ${oret.get(x.emri)} orë për një dalje. ${numri(x.nderprerje)} ndërprerje te ${numri(x.dalje)} dalje.`;
+  };
+  // Te shpjegimi i ngjyrave hyjnë vetëm shkallët që janë te harta, prej më të voglës deri te më e madhja.
+  const kutia = (mbushja, fjala) => `<li><svg width="20" height="20" aria-hidden="true"><rect ${mbushja} width="20" height="20"/></svg>${fjala}</li>`;
+  const shkallet = Array.from({ length: teDitur.length && shkalla(krejt) }, (_, i) => i + 1).filter((i) => i >= shkalla(Math.min(...teDitur)));
+  const prejDeri = (i) => (hapi === 1 ? i - 1 : `${(i - 1) * hapi}–${i * hapi - 1}`);
   return [
-    `<section><h2>Një linjë u ndal mesatarisht ${ore(g.minuta_per_dalje)} orë</h2>`,
-    `<p>Linja që e çon rrymën nga stacioni te disa fshatra ose lagje quhet dalje. Jo të gjitha u ndalën njësoj: gjysma e tyre ${ore(g.mesorja_e_daljes)} orë ose më pak, disa shumë më gjatë.</p>`,
-    vijat('Orë për një dalje, mesatarisht', lista.map((x) => ({ emri: x.emri, eVerdhe: x === mesatarja, vlera: x.minuta_per_dalje, teksti: `${ore(x.minuta_per_dalje)} orë`, nen: `${numri(x.nderprerje)} ndërprerje te ${numri(x.dalje)} dalje` }))),
+    '<figure class="harta"><figcaption>Orë për një dalje, mesatarisht, sipas komunës</figcaption>',
+    '<output>Numrat e secilës komunë janë te tabela në fund.</output>',
+    `<svg viewBox="-4 -4 ${kufijte.gjeresia + 8} ${kufijte.lartesia + 8}" role="img" aria-label="Harta e komunave me ngjyrë. Të njëjtat numra janë te tabela „Sipas komunës“.">`,
+    '<defs><pattern id="pa" width="16" height="16" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0v16"/></pattern></defs>',
+    ...komunat.map((x) => `<path ${ngjyra(x.emri)} d="${kufijte.komunat[x.emri].vija}"><title>${teksti(x)}</title></path>`),
+    '<path class="zgjedhur" d=""/>',
+    ...QYTETET.map((emri) => `<text${oret.get(emri) === null ? '' : ` class="h${shkalla(oret.get(emri))}"`} x="${kufijte.komunat[emri].qendra[0]}" y="${kufijte.komunat[emri].qendra[1] + 12}">${emri}</text>`),
+    '</svg><ul class="shkalla">',
+    ...shkallet.map((i) => kutia(`class="h${i}"`, `${prejDeri(i)}${i === shkalla(krejt) ? ' orë' : ''}`)),
+    teDitur.length < komunat.length ? kutia('fill="url(#pa)"', 'pak ose aspak njoftime') : '',
+    '</ul><p class="burimi">Kufijtë: <a href="https://www.openstreetmap.org/copyright">© kontribuesit e OpenStreetMap</a></p></figure>',
+  ].join('');
+}
+
+function kuHtml(s, kufijte) {
+  const g = s.gjithsej;
+  const [gjate] = radhit(s.komunat, (x) => oretEKomunes(x) ?? -1);
+  return [
+    `<section><h2>${mbaroi(s) ? 'Një' : 'Deri tani një'} linjë u ndal mesatarisht ${ore(g.minuta_per_dalje)} orë</h2>`,
+    `<p>Linja që e çon rrymën nga stacioni te disa fshatra ose lagje quhet dalje. Gjysma e tyre u ndalën ${ore(g.mesorja_e_daljes)} orë ose më pak, disa shumë më gjatë.${oretEKomunes(gjate) === null ? '' : ` Më së gjati u ndalën në komunën ${gjate.emri}, mesatarisht ${oretEKomunes(gjate)} orë.`}</p>`,
+    hartaHtml(s.komunat, kufijte),
     '</section>',
   ].join('');
 }
 
 /** Te ekrani i ngushtë tabela rrëshqet anash brenda kutisë së vet, prandaj kutia merr edhe fokusin. */
-function tabela(emri, kokat, rreshtat) {
+function tabela(emri, kokat, rreshtat, shuma) {
   const rreshti = ([koka, ...qelizat]) => `<tr><th scope="row">${koka}</th>${qelizat.map((x) => `<td>${x}</td>`).join('')}</tr>`;
   return [
     `<div class="gjere" role="region" aria-label="${emri}" tabindex="0"><table>`,
     `<thead><tr>${kokat.map((x) => `<th scope="col">${x}</th>`).join('')}</tr></thead>`,
-    `<tbody>${rreshtat.map(rreshti).join('')}</tbody></table></div>`,
+    `<tbody>${rreshtat.map(rreshti).join('')}</tbody>${shuma ? `<tfoot>${rreshti(shuma)}</tfoot>` : ''}</table></div>`,
   ].join('');
 }
 
 function tabelatHtml(s) {
   const baza = (x) => [numri(x.nderprerje), ore(x.minuta)];
-  const gjithsej = { ...s.gjithsej, emri: 'Gjithsej' };
+  const meDalje = (x) => [...baza(x), numri(x.dalje), x.dalje ? ore(x.minuta_per_dalje) : '–'];
+  const gjithsej = ['Gjithsej', ...meDalje(s.gjithsej)];
   const mungojne = s.pa_lexuar.map((x) => `${meFjale(x.data)} ${x.rajoni}`);
-  const pa = s.komunat_pa_nderprerje;
+  const pa = s.komunat.filter((x) => !x.nderprerje).map((x) => x.emri);
   return [
     '<section><h2>Krejt numrat</h2>',
-    tabela('Sipas muajit', ['Muaji', 'Ndërprerje', 'Orë'], [...s.muajt.map((x) => [muaji(x), ...baza(x)]), ['Gjithsej', ...baza(gjithsej)]]),
-    tabela('Sipas llojit të punimeve', ['Lloji', 'Ndërprerje', 'Orë'], [...s.llojet.map((x) => [LLOJET[x.emri].emri, ...baza(x)]), ['Gjithsej', ...baza(gjithsej)]]),
-    tabela('Sipas rajonit', ['Rajoni', 'Ndërprerje', 'Orë', 'Dalje'], [...s.rajonet, gjithsej].map((x) => [x.emri, ...baza(x), numri(x.dalje)])),
+    tabela('Sipas muajit', ['Muaji', 'Ndërprerje', 'Orë'], s.muajt.map((x) => [muaji(x), ...baza(x)]), gjithsej.slice(0, 3)),
+    tabela('Sipas llojit të punimeve', ['Lloji', 'Ndërprerje', 'Orë'], s.llojet.map((x) => [LLOJET[x.emri].emri, ...baza(x)]), gjithsej.slice(0, 3)),
+    tabela('Sipas rajonit të KEDS-it', ['Rajoni', 'Ndërprerje', 'Orë', 'Dalje', 'Orë për dalje'], s.rajonet.map((x) => [x.emri, ...meDalje(x)]), gjithsej),
+    tabela('Sipas komunës', ['Komuna', 'Ndërprerje', 'Dalje', 'Orë për dalje'], radhit(s.komunat, (x) => oretEKomunes(x) ?? x.nderprerje / 1000 - 1).map((x) => [x.emri, numri(x.nderprerje), numri(x.dalje), oretEKomunes(x) ?? '–'])),
     '<p>Orët janë sipas njoftimeve, për të gjitha daljet bashkë: dy dalje të ndalura nga 3 orë japin 6 orë. E njëjta orë e një daljeje numërohet vetëm një herë. Kur bie krejt stacioni, ai numërohet si një dalje, sepse njoftimi nuk thotë gjithmonë cilat linja bien. Te numri i daljeve janë vetëm ato që u ndalën së paku një herë.</p>',
+    `<p>Dalja që i furnizon dy komuna numërohet te të dyja. ${s.gjithsej.pa_komune ? `Te ${numri(s.gjithsej.pa_komune)} ndërprerje njoftimi nuk e tregon komunën, prandaj ato nuk janë te harta. ` : ''}Kur komuna ka më pak se ${PAK} ndërprerje, mesatarja nuk shkruhet.</p>`,
     mungojne.length > 0 && `<p>Këtu mungojnë ${mungojne.length > SHUME ? `${numri(mungojne.length)} njoftime` : 'njoftimet'} që nuk u lexuan ose dolën bosh${mungojne.length > SHUME ? '' : `: ${mungojne.join(', ')}`}.</p>`,
     pa.length > 0 && `<p>Njoftimet nuk përmendën asnjë ndërprerje në ${pa.length > SHUME ? `${pa.length} komuna` : `këto komuna: ${pa.join(', ')}`}. Kjo nuk do të thotë që atje rryma nuk u ndal.</p>`,
     '<p>Të gjithë këta numra i llogarit një komandë e vetme nga arkivi. <a href="https://github.com/pejpeja58-del/pa-rryme/blob/main/script/statistikat.js">Kodi i saj është i hapur.</a></p>',
@@ -101,14 +135,14 @@ export const kaNumra = (s) => s.nga.endsWith('-01-01') && s.muajt.length > 1 && 
 /** `vitet` janë vitet që e kanë faqen e vet. */
 export const linketEViteve = (vitet) => (vitet.length ? `<p>Kosova me numra: ${vitet.map((v) => `<a href="viti-${v}.html">viti ${v}</a>`).join(', ')}.</p>` : '');
 
-/** Çka hyn te vendet e shabllonit `viti.html`. */
-export function vitiMeNumra(s, vitet) {
+/** Çka hyn te vendet e shabllonit `viti.html`. `kufijte` është data/kufijte.json. */
+export function vitiMeNumra(s, vitet, kufijte) {
   const viti = s.nga.slice(0, 4);
   return {
     viti,
     titulli: `viti ${viti} me numra`,
     permbledhja: `${mbaroi(s) ? '' : `Deri më ${meFjale(s.deri)} `}KEDS-i njoftoi ${numri(s.gjithsej.nderprerje)} ndërprerje të planifikuara, në ${s.dite_me_nderprerje} ditë${mbaroi(s) ? ' të vitit' : ''}.`,
-    permbajtja: [muajtHtml(s), llojetHtml(s), rajonetHtml(s), tabelatHtml(s)].join('\n'),
+    permbajtja: [kuHtml(s, kufijte), muajtHtml(s), llojetHtml(s), tabelatHtml(s)].join('\n'),
     vitet: linketEViteve(vitet.filter((v) => v !== viti)),
   };
 }

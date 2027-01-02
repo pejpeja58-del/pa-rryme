@@ -13,7 +13,7 @@ import { kaNumra, linketEViteve, vitiMeNumra } from './numrat.js';
 
 const BURIMI = fileURLToPath(new URL('.', import.meta.url));
 const MODULET = ['kerkimi.js', 'faqja.js', 'lagjja.js', 'butonat.js']; // secili i merr vetëm ata para tij
-const KOPJOHEN = ['stili.css', 'pa-js.css', 'ikona.svg', 'shkronjat', ...MODULET];
+const KOPJOHEN = ['stili.css', 'pa-js.css', 'ikona.svg', 'shkronjat', 'harta.js', ...MODULET];
 const DITE = 5; // aq sa i jep KEDS-i përpara; kështu faqja vlen edhe kur një lexim dështon
 
 /** Vetëm fushat që i duhen faqes, që ajo të hapet shpejt edhe me internet të dobët. */
@@ -179,12 +179,13 @@ async function main() {
   for (const [i, emri] of MODULET.entries()) await writeFile(join(o.dalja, emri), await meVersione(await readFile(join(BURIMI, emri), 'utf8'), MODULET.slice(0, i)));
   const shablloni = await meVersione(await readFile(join(BURIMI, 'index.html'), 'utf8'), ['stili.css', ...MODULET]);
   await writeFile(join(o.dalja, 'index.html'), faqja(shablloni, T, tani, Object.keys(meNumra)));
-  const shkruaj = async (burimi, emri, vlerat) => writeFile(join(o.dalja, emri), mbush(await meVersione(await readFile(join(BURIMI, burimi), 'utf8'), ['stili.css']), vlerat));
+  const shkruaj = async (burimi, emri, vlerat) => writeFile(join(o.dalja, emri), mbush(await meVersione(await readFile(join(BURIMI, burimi), 'utf8'), ['stili.css', 'harta.js']), vlerat));
   await shkruaj('si-numerohet.html', 'si-numerohet.html', {
     'pa-vend': paVend(neHistori),
     'pa-komuna': paNjoftim.length ? `<li>Njoftimet nuk i përmendin kurrë këto komuna: ${paNjoftim.join(', ')}. Për to nuk dimë gjë.</li>` : '',
   });
-  for (const [viti, s] of Object.entries(meNumra)) await shkruaj('viti.html', `viti-${viti}.html`, vitiMeNumra(s, Object.keys(meNumra)));
+  const [, kufijte] = await lexoFjalorin('kufijte');
+  for (const [viti, s] of Object.entries(meNumra)) await shkruaj('viti.html', `viti-${viti}.html`, vitiMeNumra(s, Object.keys(meNumra), kufijte));
   await writeFile(join(o.dalja, 'te-dhenat.json'), JSON.stringify(T) + '\n');
   console.log(`Faqja u ndërtua për ${sot}: ${T.ditet.length} ditë me ${T.ditet.reduce((n, d) => n + d.nderprerjet.length, 0)} ndërprerje, dhe ${neHistori.length} te historia.`);
 }

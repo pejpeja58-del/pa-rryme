@@ -29,7 +29,8 @@ npx serve ../faqja
 | `faqja.js` | Renditja dhe tekstet e listës "Sot dhe nesër" |
 | `lagjja.js` | Faqja e një vendi: gjendja tani, ditët dhe orët, muajt dhe arsyet |
 | `butonat.js` | Butonat, fusha e kërkimit dhe linket. Vetëm ky prek shfletuesin |
-| `numrat.js` | Titujt, vizatimet dhe tabelat e faqes „Viti me numra“. Përdoret vetëm kur ndërtohet faqja |
+| `numrat.js` | Titujt, harta, vizatimet dhe tabelat e faqes „Viti me numra“. Përdoret vetëm kur ndërtohet faqja |
+| `harta.js` | Kur prek një komunë te harta, numrat e saj dalin mbi të |
 | `ndertoj.js` | Komanda që e ndërton faqen dhe skedarët e historisë nga ditët e pastruara |
 | `pa-js.css` | I fsheh butonat kur shfletuesi nuk ka JavaScript |
 | `shkronjat` | Sofia Sans, me licencën [OFL](shkronjat/OFL.txt) |
@@ -74,10 +75,12 @@ Rregullat u provuan duke i numëruar me dorë katër vende nga njoftimet e vitit
 
 ## Viti me numra
 
-Kosova për një vit, te `viti-2026.html`: ndërprerjet sipas muajit, sa zgjasin sipas llojit të punimeve, dhe sa orë u ndal një dalje sipas rajonit. Në fund janë tabelat me krejt numrat. Linku është në fund të kryefaqes.
+Kosova për një vit, te `viti-2026.html`: sa orë u ndal një dalje në secilën komunë, ndërprerjet sipas muajit, dhe sa zgjasin sipas llojit të punimeve. Në fund janë tabelat me krejt numrat. Linku është në fund të kryefaqes.
 
 - **Numrat i jep [komanda e statistikave](../script/README.md#statistikat),** me rregullat e saj. Faqja vetëm i shkruan, prandaj nuk mund të thotë diçka tjetër.
 - **Titujt shkruhen vetë.** Kur ndryshon muaji ose lloji që prin, ndryshon edhe titulli. Me të verdhë është ajo për të cilën flet ai.
 - **Viti e merr faqen** kur arkivi e ka që nga 1 janari dhe ka ndërprerje në së paku dy muaj. Derisa të mbarojë viti, faqja e thotë deri kur janë numrat.
-- **Mesatarja** e një lloji punimesh del vetëm kur ka së paku dhjetë ndërprerje.
+- **Harta dhe tabela kanë të njëjtat shifra.** Ngjyra vjen nga orët e plota për një dalje, ato që shkruhen te tabela. Hapi i shkallëve zgjidhet vetë, që të jenë më së shumti pesë.
+- **Mesatarja** e një komune ose e një lloji punimesh del vetëm kur ka së paku dhjetë ndërprerje. Komuna që ka më pak mbetet me vija.
+- **Pa JavaScript** harta i ka ngjyrat, kurse numrat i jep tabela. Edhe lexuesi i ekranit i merr prej saj.
 - **E thotë çka mungon:** njoftimet që nuk u lexuan ose dolën bosh, dhe komunat që nuk i përmend asnjë njoftim.

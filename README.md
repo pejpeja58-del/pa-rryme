@@ -6,7 +6,7 @@
 
 [Faqja e KEDS-it](https://www.keds-energy.com/shq/punime-ne-rrjet/njoftime-per-punime-ne-rrjet/) i shfaq njoftimet vetëm për pesë ditë. Pa Rrymë i ruan, që secili të mund ta shohë lagjen e vet ndër muaj dhe vite.
 
-> **Gjendja:** në ndërtim, faza 22 nga 30. Këtu janë rregullat, modeli i të dhënave, një ditë e plotë si shembull, fjalori i vendeve me komunat e tyre, komandat që i marrin njoftimet dhe i kthejnë në JSON, dhe faqja: lista "Sot dhe nesër", kërkimi, faqja e secilit vend me sa herë, sa orë e pse ka mbetur pa rrymë, shpjegimi si numërohet, dhe viti me numra. Arkivi e ka krejt vitin 2026, me 3.520 ndërprerje. Nisja automatike dy herë në ditë është në provë. Arkivi dhe faqja ende nuk janë publikë.
+> **Gjendja:** në ndërtim, faza 23 nga 30. Këtu janë rregullat, modeli i të dhënave, një ditë e plotë si shembull, fjalori i vendeve me komunat e tyre, komandat që i marrin njoftimet dhe i kthejnë në JSON, dhe faqja: lista "Sot dhe nesër", kërkimi, faqja e secilit vend me sa herë, sa orë e pse ka mbetur pa rrymë, shpjegimi si numërohet, dhe viti me numra e me hartën e komunave. Arkivi e ka krejt vitin 2026, me 3.520 ndërprerje. Nisja automatike dy herë në ditë është në provë. Arkivi dhe faqja ende nuk janë publikë.
 
 ## Si do të punojë
 
@@ -45,7 +45,7 @@ Nuk duhet të dish kod. Hap një issue me pyetje, ide ose gabim që ke parë. Mo
 
 ## Licenca
 
-Kodi ka licencën [MIT](LICENSE). Rekordet në `data` do të dalin me [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), kur arkivi të bëhet publik.
+Kodi ka licencën [MIT](LICENSE). Rekordet në `data` do të dalin me [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), kur arkivi të bëhet publik. Kufijtë e komunave te [`data/kufijte.json`](data/README.md#kufijtë-e-komunave) janë © kontribuesit e OpenStreetMap, me licencën [ODbL](https://opendatacommons.org/licenses/odbl/1-0/).
 
 Projekti është i pavarur dhe nuk ka lidhje me KEDS-in, KESCO-n, KOSTT-in ose ZRRE-në.
 
@@ -53,4 +53,4 @@ Projekti është i pavarur dhe nuk ka lidhje me KEDS-in, KESCO-n, KOSTT-in ose Z
 
 Pa Rrymë ("without power" in Albanian) is an open archive of planned power outages in Kosovo. It collects the notices published by KEDS, the distribution operator, removes any personal data, and will let anyone look up their neighbourhood and download the records.
 
-The project is at an early stage: the rules, the data model, one full example day, a dictionary of places with their municipalities, the commands that fetch the notices and turn them into JSON, and the site itself are here: the "today and tomorrow" list, the search, a page for each place showing how often, how long and why its power was cut, an explanation of how the numbers are counted, and a page with the year in figures. The archive and the live site are not public yet. Issues in Albanian, Serbian or English are welcome.
+The project is at an early stage: the rules, the data model, one full example day, a dictionary of places with their municipalities, the commands that fetch the notices and turn them into JSON, and the site itself are here: the "today and tomorrow" list, the search, a page for each place showing how often, how long and why its power was cut, an explanation of how the numbers are counted, and a page with the year in figures, including a map by municipality. The municipal boundaries are © OpenStreetMap contributors, ODbL. The archive and the live site are not public yet. Issues in Albanian, Serbian or English are welcome.

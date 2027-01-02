@@ -1,5 +1,5 @@
 // Komanda: node script/statistikat.js --dosja ../pa-rryme-arkiv [--viti 2026] [--deri 2026-12-31] [--json]
-// I llogarit numrat e një viti nga ditët e pastruara: sa ndërprerje dhe sa orë, sipas muajit, rajonit dhe llojit.
+// I llogarit numrat e një viti nga ditët e pastruara: sa ndërprerje dhe sa orë, sipas muajit, rajonit, komunës dhe llojit.
 // Faqja „Viti me numra“ i merr numrat nga këtu. Rregullat janë te README.md.
 
 import { readFile, readdir } from 'node:fs/promises';
@@ -18,6 +18,7 @@ const mblidh = (lista, f) => lista.reduce((n, x) => n + f(x), 0);
 /** Gjysma e vlerave janë aq ose më pak. */
 const mesorja = (vlerat) => [...vlerat].sort((a, b) => a - b)[Math.ceil(vlerat.length / 2) - 1] ?? null;
 const zgjatja = (oraret) => mblidh(bashko(oraret), ([nga, deri]) => deri - nga);
+const celesi = (stacioni, d) => d.kodi ?? `${stacioni}, ${d.emri}`;
 
 /**
  * Orët numërohen për dalje. Kur dy ndërprerje e ndalin të njëjtën dalje në të njëjtën kohë, ora numërohet një herë dhe i
@@ -28,14 +29,14 @@ function numero({ data, nderprerjet }) {
   const numeruar = new Map();
   return nderprerjet
     .filter((r) => r.gjendja !== 'hequr')
-    .map(({ rajoni, lloji, stacioni, daljet, oraret }) => {
-      const celesat = daljet.length ? daljet.map((d) => d.kodi ?? `${stacioni}, ${d.emri}`) : [stacioni];
+    .map(({ rajoni, komunat, lloji, stacioni, daljet, oraret }) => {
+      const celesat = daljet.length ? daljet.map((d) => celesi(stacioni, d)) : [stacioni];
       const ndalur = celesat.map((k, i) => {
         const para = numeruar.get(k) ?? [];
         numeruar.set(k, [...para, ...oraret]);
         return { kodi: daljet[i]?.kodi ?? null, minuta: zgjatja([...para, ...oraret]) - zgjatja(para) };
       });
-      return { data, muaji: data.slice(5, 7), rajoni, lloji, meOrar: oraret.length > 0, zgjatja: zgjatja(oraret), ndalur, minuta: mblidh(ndalur, (d) => d.minuta) };
+      return { data, muaji: data.slice(5, 7), rajoni, komunat, lloji, meOrar: oraret.length > 0, zgjatja: zgjatja(oraret), ndalur, minuta: mblidh(ndalur, (d) => d.minuta) };
     });
 }
 
@@ -64,6 +65,25 @@ function daljet(rekordet) {
   return [...d.values()].map(({ minuta, rajonet }) => ({ minuta, rajoni: RAJONET.reduce((a, b) => ((rajonet[b] ?? 0) > (rajonet[a] ?? 0) ? b : a)) }));
 }
 
+/**
+ * Cilat dalje të një ndërprerjeje i takojnë komunës. Kur ndalet krejt stacioni, njoftimi i rendit të gjitha daljet dhe të
+ * gjitha komunat bashkë. Cila e furnizon cilën tregojnë ndërprerjet ku dalja del vetëm. Ajo që nuk del kurrë vetëm i takon
+ * komunës së parë, sepse aty janë më shumë vende.
+ */
+function ndarjaSipasKomunes(nderprerjet) {
+  const furnizon = new Map();
+  for (const r of nderprerjet) {
+    if (r.daljet.length !== 1) continue;
+    const k = celesi(r.stacioni, r.daljet[0]);
+    furnizon.set(k, new Set([...(furnizon.get(k) ?? []), ...r.komunat]));
+  }
+  const komunatE = (r, d) => {
+    const teNjohura = r.komunat.filter((k) => furnizon.get(celesi(r.stacioni, d))?.has(k));
+    return teNjohura.length ? teNjohura : r.komunat.slice(0, 1);
+  };
+  return (r, komuna) => (r.daljet.length > 1 && r.komunat.length > 1 ? r.daljet.filter((d) => komunatE(r, d).includes(komuna)) : r.daljet);
+}
+
 /** Njoftimet që mungojnë: nuk u lexuan, dolën bosh, ose dita nuk është fare te arkivi. */
 function paLexuar(ditet) {
   const lexuar = new Map(ditet.map((d) => [d.data, d.rajonet]));
@@ -86,6 +106,12 @@ export function statistikat(ditet) {
   const krejtDaljet = daljet(rekordet);
   const zgjatjet = rekordet.filter((r) => r.meOrar).map((r) => r.zgjatja);
   const meDalje = (x, lista) => ({ ...x, dalje: lista.length, minuta_per_dalje: lista.length ? Math.round(x.minuta / lista.length) : null });
+  // Komuna numërohet sikur të kishte vetëm ndërprerjet e saj. Dalja që i furnizon dy komuna hyn te të dyja, prandaj komunat nuk mblidhen.
+  const daljetE = ndarjaSipasKomunes(ditet.flatMap((d) => d.nderprerjet));
+  const komuna = (emri) => {
+    const teSajat = ditet.flatMap((d) => numero({ ...d, nderprerjet: d.nderprerjet.filter((r) => r.komunat.includes(emri)).map((r) => ({ ...r, daljet: daljetE(r, emri) })) }));
+    return { emri, ...meDalje(shuma(teSajat), daljet(teSajat)) };
+  };
   const ndaj = (celesat, f) => celesat.map((k) => [k, rekordet.filter((r) => f(r) === k)]).filter(([, lista]) => lista.length).map(([emri, lista]) => ({ emri, ...shuma(lista) }));
   return {
     nga: ditet[0].data,
@@ -93,16 +119,17 @@ export function statistikat(ditet) {
     dite: ditet.length,
     dite_me_nderprerje: new Set(rekordet.map((r) => r.data)).size,
     pa_lexuar: paLexuar(ditet),
-    komunat_pa_nderprerje: komunatPaNderprerje(ditet.flatMap((d) => d.nderprerjet)),
     gjithsej: {
       ...meDalje(shuma(rekordet), krejtDaljet),
       pa_orar: rekordet.length - zgjatjet.length,
+      pa_komune: rekordet.filter((r) => !r.komunat.length).length,
       mesorja: mesorja(zgjatjet),
       gjate: zgjatjet.filter((m) => m >= GJATE).length,
       mesorja_e_daljes: mesorja(krejtDaljet.map((d) => d.minuta)),
     },
     muajt: ndaj(MUAJT.map((_, i) => String(i + 1).padStart(2, '0')), (r) => r.muaji),
     rajonet: ndaj(RAJONET, (r) => r.rajoni).map((x) => meDalje(x, krejtDaljet.filter((d) => d.rajoni === x.emri))),
+    komunat: KOMUNAT.map(komuna),
     llojet: ndaj(LLOJET, (r) => r.lloji ?? null),
     // Pjesët më të vogla, nga të cilat mblidhen të gjitha shumat.
     pjeset: MUAJT.flatMap((_, i) => RAJONET.flatMap((rajoni) => LLOJET.map((lloji) => ({ muaji: String(i + 1).padStart(2, '0'), rajoni, lloji }))))
@@ -125,18 +152,22 @@ function tabela(kokat, rreshtat) {
 
 /** Numrat si tekst, për terminal. */
 export function teksti(s) {
-  const ore = (m) => (m === null ? 'pa orar' : numri(Math.round(m / 60)));
+  const ore = (m) => (m === null ? '–' : numri(Math.round(m / 60)));
   const baza = (x) => [numri(x.nderprerje), ore(x.minuta), x.mesatarja === null ? 'pa orar' : kohezgjatja(x.mesatarja)];
   const KOKAT = ['Ndërprerje', 'Orë të daljeve', 'Zgjati mesatarisht'];
   const g = s.gjithsej;
+  const meDalje = (x) => [x.emri, ...baza(x), numri(x.dalje), ore(x.minuta_per_dalje)];
+  const komunat = s.komunat.filter((x) => x.nderprerje).sort((a, b) => b.minuta_per_dalje - a.minuta_per_dalje);
+  const pa = s.komunat.filter((x) => !x.nderprerje).map((x) => x.emri);
   return [
     `Viti ${s.nga.slice(0, 4)}, ${meFjale(s.nga)} deri ${meFjale(s.deri)}: ${numri(g.nderprerje)} ndërprerje në ${s.dite_me_nderprerje} nga ${s.dite} ditë.`,
     `${tabela(['Muaji', ...KOKAT], [...s.muajt.map((x) => [MUAJT[Number(x.emri) - 1], ...baza(x)]), ['Gjithsej', ...baza(g)]])}`,
-    `${tabela(['Rajoni', ...KOKAT, 'Dalje', 'Orë për një dalje'], [...s.rajonet, { emri: 'Gjithsej', ...g }].map((x) => [x.emri, ...baza(x), numri(x.dalje), ore(x.minuta_per_dalje)]))}`,
+    `${tabela(['Rajoni', ...KOKAT, 'Dalje', 'Orë për një dalje'], [...s.rajonet, { ...g, emri: 'Gjithsej' }].map(meDalje))}`,
+    `${tabela(['Komuna', ...KOKAT, 'Dalje', 'Orë për një dalje'], komunat.map(meDalje))}\nTe ${numri(g.pa_komune)} ndërprerje njoftimi nuk e tregon komunën.`,
     `${tabela(['Lloji', ...KOKAT], s.llojet.map((x) => [x.emri ?? 'pa lloj', ...baza(x)]))}`,
     `Gjysma e ndërprerjeve zgjatën deri në ${kohezgjatja(g.mesorja ?? 0)}. ${numri(g.gjate)} zgjatën 8 orë ose më shumë. ${g.pa_orar} nuk kanë orar të qartë.\nGjysma e daljeve u ndalën ${ore(g.mesorja_e_daljes ?? 0)} orë ose më pak.`,
     s.pa_lexuar.length ? `Pa njoftim të lexuar: ${s.pa_lexuar.map((x) => `${meFjale(x.data)} ${x.rajoni}`).join(', ')}.` : 'Të gjitha njoftimet u lexuan.',
-    ...(s.komunat_pa_nderprerje.length ? [`Komuna pa asnjë ndërprerje te njoftimet: ${s.komunat_pa_nderprerje.join(', ')}.`] : []),
+    ...(pa.length ? [`Komuna pa asnjë ndërprerje te njoftimet: ${pa.join(', ')}.`] : []),
   ].join('\n\n');
 }
 

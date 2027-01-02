@@ -160,11 +160,13 @@ test('viti që ka mjaft ditë e merr faqen me numra, të tjerët jo', async (t) 
 
   // Çdo numër i faqes është ai i komandës.
   const viti = await f.lexo('viti-2026.html');
-  assert.ok(viti.includes(vitiMeNumra(statistikat(await lexoVitin(join(f.dalja, '../arkivi'), '2026', '2027-03-11')), ['2026']).permbajtja));
+  assert.ok(viti.includes(vitiMeNumra(statistikat(await lexoVitin(join(f.dalja, '../arkivi'), '2026', '2027-03-11')), ['2026'], JSON.parse(await readFile(new URL('../data/kufijte.json', import.meta.url), 'utf8'))).permbajtja));
   assert.match(viti, /<title>Pa Rrymë: viti 2026 me numra<\/title>/);
   assert.match(viti, /<h1>Viti 2026 me numra<\/h1>\n<p>Deri më 2 korrik KEDS-i njoftoi 10 ndërprerje të planifikuara, në 2 ditë\.<\/p>/);
-  assert.doesNotMatch(viti, /<!-- |<script| style=/);
+  assert.doesNotMatch(viti, /<!-- | style=/);
   assert.ok(viti.includes(html.match(/stili\.css\?v=[0-9a-f]{8}/)[0]));
+  assert.match(viti, /<script type="module" src="harta\.js\?v=[0-9a-f]{8}"><\/script>/);
+  assert.match(await f.lexo('harta.js'), /addEventListener/);
 });
 
 test('komuna që nuk u përmend një vit të plotë thuhet hapur', async (t) => {

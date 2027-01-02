@@ -188,7 +188,7 @@ test('koha e leximit thuhet si e thonë njerëzit', () => {
 });
 
 test('skripti hapet edhe në telefona të vjetër', async () => {
-  for (const emri of ['kerkimi.js', 'faqja.js', 'lagjja.js', 'butonat.js']) {
+  for (const emri of ['kerkimi.js', 'faqja.js', 'lagjja.js', 'butonat.js', 'harta.js']) {
     const kodi = (await readFile(new URL(emri, import.meta.url), 'utf8')).replace(/^\s*\/\/.*$/gm, '');
     assert.doesNotMatch(kodi, /\(\?<[=!]|\.at\(|findLast|toSorted|structuredClone|Object\.groupBy/, emri);
   }
