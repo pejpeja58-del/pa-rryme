@@ -2,7 +2,7 @@
 
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
-import { access, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { access, mkdir, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { test } from 'node:test';
@@ -12,6 +12,7 @@ import { RAJONET } from './faqja.js';
 import { lexoVitin, statistikat } from '../script/statistikat.js';
 import { historiaEVitit, paVend, perFaqen, rrugetNga } from './ndertoj.js';
 import { vitiMeNumra } from './numrat.js';
+import { vitetHtml } from './shkarko.js';
 
 const KOMANDA = fileURLToPath(new URL('./ndertoj.js', import.meta.url));
 const nderprerja = (id, vendet) => ({
@@ -169,6 +170,36 @@ test('viti që ka mjaft ditë e merr faqen me numra, të tjerët jo', async (t) 
   assert.match(await f.lexo('harta.js'), /addEventListener/);
 });
 
+test('të dhënat shkarkohen për secilin vit, pa ditën e sotme', async (t) => {
+  const f = await nderto(t, {
+    'pastruar/2026/2026-12-30.json': dita('2026-12-30', [nderprerja('a', ['Alfa']), { ...nderprerja('b', ['Beta']), gjendja: 'hequr' }]),
+    'pastruar/2026/2026-12-31.json': dita('2026-12-31', [nderprerja('c', ['Alfa'])]),
+    'pastruar/2027/2027-03-11.json': dita('2027-03-11', [nderprerja('d', ['Alfa'])]),
+    'pastruar/2027/2027-03-12.json': dita('2027-03-12', [nderprerja('e', ['Alfa'])]),
+  });
+  assert.match(await f.lexo('index.html'), /<p><a href="shkarko\.html">Merri të dhënat<\/a> për Excel, si CSV ose JSON\.<\/p>/);
+  assert.deepEqual((await readdir(join(f.dalja, 'shkarko'))).sort(), ['2026', '2027'].flatMap((v) => ['csv', 'json', 'xlsx'].map((x) => `pa-rryme-${v}.${x}`)));
+  const tabela = async (viti) => (await f.lexo(`shkarko/pa-rryme-${viti}.csv`)).trimEnd().split('\r\n').slice(1).map((r) => r.slice(r.lastIndexOf(',') + 1));
+  assert.deepEqual([await tabela(2026), await tabela(2027)], [['a', 'b', 'c'], ['d']]);
+  assert.equal(JSON.parse(await f.lexo('shkarko/pa-rryme-2027.json')).deri, '2027-03-11');
+
+  const faqja = await f.lexo('shkarko.html');
+  assert.doesNotMatch(faqja, /<!-- |<script| style=|undefined|NaN/);
+  assert.match(faqja, /<h2>Viti 2027<\/h2><p>Deri më 11 mars: 1 ndërprerje\.<\/p>.*\n.*<h2>Viti 2026<\/h2><p>2 ndërprerje, dhe një tjetër që KEDS-i e hoqi para kohe\.<\/p>/);
+  for (const [, skedari] of faqja.matchAll(/ href="(?!https:)([^"]+)"/g)) await access(join(f.dalja, skedari.replace(/\?.*/, '')));
+});
+
+test('te shkarkimi shihet madhësia e secilit skedar dhe çka mungon', () => {
+  const viti = { viti: '2026', deri: '2026-12-31', nderprerje: 3520, hequr: 1200, pa_lexuar: [{ data: '2026-12-07', rajoni: 'Ferizaj' }], madhesite: { xlsx: 372_789, csv: 999_499, json: 999_500 } };
+  const html = vitetHtml([viti]);
+  assert.match(html, /<p>3\.520 ndërprerje, dhe 1\.200 të tjera që KEDS-i i hoqi para kohe\.<\/p><p>Këtu mungojnë njoftimet [^<]*: 7 dhjetor Ferizaj\.<\/p>/);
+  assert.deepEqual([...html.matchAll(/href="([^"]+)" download[^>]*>([^<]+)<.*?(\d[\d,]*&nbsp;.B)\./g)].map(([, ...x]) => x), [
+    ['shkarko/pa-rryme-2026.xlsx', 'Excel', '373&nbsp;KB'],
+    ['shkarko/pa-rryme-2026.csv', 'CSV', '999&nbsp;KB'],
+    ['shkarko/pa-rryme-2026.json', 'JSON', '1,0&nbsp;MB'],
+  ]);
+});
+
 test('komuna që nuk u përmend një vit të plotë thuhet hapur', async (t) => {
   const f = await nderto(t, {
     'pastruar/2026/2026-01-01.json': dita('2026-01-01'),
@@ -192,5 +223,8 @@ test('pa ditën e sotme faqja nuk ndërtohet', async (t) => {
 
 test('pa ditar të kalimeve merret data e vetë ditës', async (t) => {
   const f = await nderto(t, { 'pastruar/2027/2027-03-12.json': dita('2027-03-12') });
-  assert.match(await f.lexo('index.html'), /të lexuara <span id="lexuar">dje</);
+  const html = await f.lexo('index.html');
+  assert.match(html, /të lexuara <span id="lexuar">dje</);
+  assert.doesNotMatch(html, /shkarko/); // pa asnjë ndërprerje nuk ka çka shkarkohet
+  await assert.rejects(f.lexo('shkarko.html'));
 });

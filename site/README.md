@@ -24,14 +24,16 @@ npx serve ../faqja
 | `index.html` | Shablloni i faqes |
 | `si-numerohet.html` | Si bëhet një njoftim numër, me një ditë të vërtetë si shembull. Testet e krahasojnë me [shembullin e 18 dhjetorit](../data/shembuj/2026-12-18.json) |
 | `viti.html` | Shablloni i faqes „Viti me numra“ |
+| `shkarko.html` | Shablloni i faqes „Merri të dhënat“ |
 | `stili.css` | Pamja, për telefon dhe kompjuter, e çelët dhe e errët |
 | `kerkimi.js` | Cilat shkrime janë i njëjti vend, cili vend del i pari dhe cilat ndërprerje i takojnë. Rregullën e shkrimeve e përdor edhe fjalori i skriptit |
 | `faqja.js` | Renditja dhe tekstet e listës "Sot dhe nesër" |
 | `lagjja.js` | Faqja e një vendi: gjendja tani, ditët dhe orët, muajt dhe arsyet |
 | `butonat.js` | Butonat, fusha e kërkimit dhe linket. Vetëm ky prek shfletuesin |
 | `numrat.js` | Titujt, harta, vizatimet dhe tabelat e faqes „Viti me numra“. Përdoret vetëm kur ndërtohet faqja |
+| `shkarko.js` | Linket e skedarëve për shkarkim dhe shpjegimi i kolonave. Përdoret vetëm kur ndërtohet faqja |
 | `harta.js` | Kur prek një komunë te harta, numrat e saj dalin mbi të |
-| `ndertoj.js` | Komanda që e ndërton faqen dhe skedarët e historisë nga ditët e pastruara |
+| `ndertoj.js` | Komanda që e ndërton faqen, skedarët e historisë dhe ata për shkarkim nga ditët e pastruara |
 | `pa-js.css` | I fsheh butonat kur shfletuesi nuk ka JavaScript |
 | `shkronjat` | Sofia Sans, me licencën [OFL](shkronjat/OFL.txt) |
 
@@ -84,3 +86,13 @@ Kosova për një vit, te `viti-2026.html`: sa orë u ndal një dalje në secilë
 - **Mesatarja** e një komune ose e një lloji punimesh del vetëm kur ka së paku dhjetë ndërprerje. Komuna që ka më pak mbetet me vija.
 - **Pa JavaScript** harta i ka ngjyrat, kurse numrat i jep tabela. Edhe lexuesi i ekranit i merr prej saj.
 - **E thotë çka mungon:** njoftimet që nuk u lexuan ose dolën bosh, dhe komunat që nuk i përmend asnjë njoftim.
+
+## Merri të dhënat
+
+Te `shkarko.html` merren krejt ndërprerjet e arkivit, një vit për skedar: `.xlsx` për Excel, `.csv` për programe të tjera dhe `.json` me të gjitha fushat. Skedarët i bën [`shkarkimi.js`](../script/README.md#shkarkimi), sa herë që ndërtohet faqja. Linku është në fund të kryefaqes dhe në fund të vitit me numra.
+
+- **Një rresht është një ndërprerje.** Prandaj numri i rreshtave del i njëjtë me numrin te viti me numra, përveç ndërprerjeve që KEDS-i i hoqi. Ato janë te skedari, me gjendjen `hequr`, dhe faqja e thotë sa janë.
+- **Dita hyn pasi të kalojë,** si te numrat e tjerë të faqes.
+- **Minutat janë të ndërprerjes, jo të daljeve.** Shuma e tyre nuk i jep orët e vitit me numra, dhe faqja e thotë këtë para se dikush t'i mbledhë.
+- **Secila kolonë ka shpjegim,** te faqja dhe te fleta e dytë e Excel-it.
+- **E thotë çka mungon:** njoftimet që nuk u lexuan ose dolën bosh, dhe rreshtat ku lista e vendeve mund të mos jetë e plotë.

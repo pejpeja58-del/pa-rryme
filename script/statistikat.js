@@ -17,7 +17,7 @@ const GJATE = 8 * 60;
 const mblidh = (lista, f) => lista.reduce((n, x) => n + f(x), 0);
 /** Gjysma e vlerave janë aq ose më pak. */
 const mesorja = (vlerat) => [...vlerat].sort((a, b) => a - b)[Math.ceil(vlerat.length / 2) - 1] ?? null;
-const zgjatja = (oraret) => mblidh(bashko(oraret), ([nga, deri]) => deri - nga);
+export const zgjatja = (oraret) => mblidh(bashko(oraret), ([nga, deri]) => deri - nga);
 const celesi = (stacioni, d) => d.kodi ?? `${stacioni}, ${d.emri}`;
 
 /**

@@ -6,10 +6,12 @@ import { cp, mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
+import { skedaret } from '../script/shkarkimi.js';
 import { komunatPaNderprerje, statistikat } from '../script/statistikat.js';
 import { RAJONET, esc, grupet, kurU, meFjale, mesazhet, neKosove, rreshti, shtoDite } from './faqja.js';
 import { celesiIVendit, paPjese, perLink } from './kerkimi.js';
 import { kaNumra, linketEViteve, vitiMeNumra } from './numrat.js';
+import { kolonatHtml, skedari, vitetHtml } from './shkarko.js';
 
 const BURIMI = fileURLToPath(new URL('.', import.meta.url));
 const MODULET = ['kerkimi.js', 'faqja.js', 'lagjja.js', 'butonat.js']; // secili i merr vetëm ata para tij
@@ -90,8 +92,8 @@ function listaPaJs(T, tani) {
 /** I mbush vendet si `<!-- emri -->`. Ato që nuk janë te `vlerat` mbeten siç janë. */
 const mbush = (shablloni, vlerat) => shablloni.replace(/<!-- ([\w-]+) -->/g, (e, emri) => vlerat[emri] ?? e);
 
-/** `T`: { lexuar, ditet, prova? }. `numrat` janë vitet që e kanë faqen me numra. Kthen HTML-në e plotë. */
-export function faqja(shablloni, T, tani, numrat = []) {
+/** `T`: { lexuar, ditet, prova? }. `linket` janë linket e faqeve të tjera, në fund. Kthen HTML-në e plotë. */
+export function faqja(shablloni, T, tani, linket = '') {
   const { data: sot } = neKosove(tani);
   return mbush(shablloni, {
     prova: T.prova ? `<p class="prova">Provë me një ditë të kaluar: ${meFjale(sot)} ${sot.slice(0, 4)}, ora ${neKosove(tani).ora}.</p>` : '',
@@ -99,7 +101,7 @@ export function faqja(shablloni, T, tani, numrat = []) {
     rajonet: [null, ...RAJONET].map((q) => `<button type="button" aria-pressed="${!q}"${q ? ` data-rajoni="${esc(q)}"` : ''}><b>${esc(q ?? 'Krejt')}</b><span>–</span></button>`).join(''),
     lista: listaPaJs(T, tani),
     lexuar: kurU(T.lexuar, tani),
-    numrat: linketEViteve(numrat),
+    linket,
     'te-dhenat': JSON.stringify(T).replaceAll('<', '\\u003c'),
   });
 }
@@ -148,6 +150,7 @@ async function main() {
   // Historia ndahet sipas viteve dhe komunave, që kush e kërkon lagjen e vet të marrë vetëm pak KB.
   const vitet = {};
   const meNumra = {}; // vitet që kanë mjaft ditë për faqen „Viti me numra“
+  const shkarkimet = [];
   const neHistori = [];
   for (const viti of (await readdir(join(o.dosja, 'pastruar'))).filter((v) => /^\d{4}$/.test(v) && v <= sot.slice(0, 4)).sort()) {
     const emrat = (await readdir(join(o.dosja, 'pastruar', viti))).filter((s) => s.endsWith('.json')).sort();
@@ -156,9 +159,20 @@ async function main() {
     const historia = historiaEVitit(viti, ditetEVitit, fjalori.komunat, sot);
     vitet[viti] = versioni(JSON.stringify(historia));
     const teKaluarat = ditetEVitit.filter((d) => d.data < sot);
-    neHistori.push(...teKaluarat.flatMap((d) => d.nderprerjet));
+    const rreshtat = teKaluarat.flatMap((d) => d.nderprerjet);
+    neHistori.push(...rreshtat);
     const s = teKaluarat.length && statistikat(teKaluarat);
     if (s && kaNumra(s)) meNumra[viti] = s;
+    if (rreshtat.length) {
+      await mkdir(join(o.dalja, 'shkarko'), { recursive: true });
+      const madhesite = {};
+      for (const [lloji, permbajtja] of Object.entries(skedaret(teKaluarat))) {
+        await writeFile(join(o.dalja, skedari(viti, lloji)), permbajtja);
+        madhesite[lloji] = Buffer.byteLength(permbajtja);
+      }
+      const hequr = rreshtat.filter((r) => r.gjendja === 'hequr').length;
+      shkarkimet.push({ viti, deri: s.deri, nderprerje: rreshtat.length - hequr, hequr, pa_lexuar: s.pa_lexuar, madhesite });
+    }
     await mkdir(join(o.dalja, 'historia', viti), { recursive: true });
     for (const [k, x] of Object.entries(historia)) await writeFile(join(o.dalja, 'historia', viti, `${perLink(k)}.json`), JSON.stringify(x) + '\n');
   }
@@ -178,12 +192,14 @@ async function main() {
   };
   for (const [i, emri] of MODULET.entries()) await writeFile(join(o.dalja, emri), await meVersione(await readFile(join(BURIMI, emri), 'utf8'), MODULET.slice(0, i)));
   const shablloni = await meVersione(await readFile(join(BURIMI, 'index.html'), 'utf8'), ['stili.css', ...MODULET]);
-  await writeFile(join(o.dalja, 'index.html'), faqja(shablloni, T, tani, Object.keys(meNumra)));
+  const linket = linketEViteve(Object.keys(meNumra)) + (shkarkimet.length ? '<p><a href="shkarko.html">Merri të dhënat</a> për Excel, si CSV ose JSON.</p>' : '');
+  await writeFile(join(o.dalja, 'index.html'), faqja(shablloni, T, tani, linket));
   const shkruaj = async (burimi, emri, vlerat) => writeFile(join(o.dalja, emri), mbush(await meVersione(await readFile(join(BURIMI, burimi), 'utf8'), ['stili.css', 'harta.js']), vlerat));
   await shkruaj('si-numerohet.html', 'si-numerohet.html', {
     'pa-vend': paVend(neHistori),
     'pa-komuna': paNjoftim.length ? `<li>Njoftimet nuk i përmendin kurrë këto komuna: ${paNjoftim.join(', ')}. Për to nuk dimë gjë.</li>` : '',
   });
+  if (shkarkimet.length) await shkruaj('shkarko.html', 'shkarko.html', { vitet: vitetHtml(shkarkimet), kolonat: kolonatHtml() });
   const [, kufijte] = await lexoFjalorin('kufijte');
   for (const [viti, s] of Object.entries(meNumra)) await shkruaj('viti.html', `viti-${viti}.html`, vitiMeNumra(s, Object.keys(meNumra), kufijte));
   await writeFile(join(o.dalja, 'te-dhenat.json'), JSON.stringify(T) + '\n');

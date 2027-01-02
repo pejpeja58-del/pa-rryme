@@ -1,6 +1,6 @@
 # script
 
-Programi që e mbush arkivin. Është në JavaScript dhe kërkon vetëm [Node.js](https://nodejs.org) 22 ose më të ri, pa asnjë paketë tjetër.
+Programi që e mbush arkivin. Është në JavaScript dhe kërkon vetëm [Node.js](https://nodejs.org) 22.2 ose më të ri, pa asnjë paketë tjetër.
 
 ## Merr njoftimet
 
@@ -30,7 +30,9 @@ Te dosja dalin një skedar për çdo ditë, si `2027/2027-01-31.json`, dhe `kali
 
 ## Nisja automatike
 
-GitHub Actions e nis komandën dy herë në ditë, rreth orës 06:37 dhe 18:23 sipas orës së Kosovës. Nisja është te arkivi privat, sepse aty ruhen origjinalet. GitHub-i mund të vonohet, ndonjëherë me orë. Njoftimet nuk humbin nga kjo, sepse çdo kalim lexon pesë ditë përpara.
+GitHub Actions e nis komandën në orët 01:13, 06:37, 12:41 dhe 18:23 sipas orës së Kosovës. Janë katër orare, sepse nisja mund të vonohet me orë ose të mos vijë fare. Faqja e KEDS-it prapë lexohet më së shumti dy herë në ditë, me së paku nëntë orë mes leximeve, dhe nisjet e tepërta mbarojnë pa e prekur. Njoftimet nuk humbin nga vonesa, sepse çdo kalim lexon pesë ditë përpara.
+
+Nisja është te arkivi privat, sepse aty ruhen origjinalet.
 
 Ajo përdor një version të caktuar të kodit, jo atë më të riun. Kështu asnjë ndryshim i bërë këtu nuk i prek të dhënat private para se ta shikojë dikush.
 
@@ -125,6 +127,15 @@ Komanda i llogarit numrat e një viti nga ditët e pastruara: sa ndërprerje dhe
 
 Numrat e vitit 2026 u llogaritën edhe me një program tjetër, të shkruar veç, dhe dolën njësoj. Një muaj i një rajoni u numërua edhe me dorë nga njoftimet.
 
+## Shkarkimi
+
+[`shkarkimi.js`](shkarkimi.js) i bën tre skedarët e një viti: Excel, CSV dhe JSON. Nuk është komandë më vete; e thërret [ndërtuesi i faqes](../site/README.md#merri-të-dhënat).
+
+- **Kolonat** janë te `KOLONAT`, secila me shpjegimin e vet. Kush shton një kolonë e shkruan shpjegimin një herë, dhe ai del te faqja e te fleta e dytë e Excel-it.
+- **CSV-ja** ndahet me presje dhe nis me shenjën e UTF-8, që Excel-i t'i shfaqë mirë `ë` dhe `ç`. Excel-i i ndan kolonat sipas cilësimeve të kompjuterit: te kompjuteri që pret pikëpresje, krejt rreshti del në një kolonë. Prandaj për Excel është skedari `.xlsx`.
+- **Asnjë qelizë nuk është formulë.** Teksti që do të niste me `=`, `+`, `-` ose `@` e humb atë shenjë.
+- **Skedari Excel** shkruhet nga [`xlsx.js`](xlsx.js), pa asnjë paketë. Nga të njëjtat të dhëna del gjithmonë i njëjti skedar.
+
 ## Skedarët
 
 | Skedari | Për çka është |
@@ -142,8 +153,10 @@ Numrat e vitit 2026 u llogaritën edhe me një program tjetër, të shkruar veç
 | [`ktheje.js`](ktheje.js) | Komanda që e kthen arkivin në JSON |
 | [`skema.js`](skema.js) | Kontrolli sipas `data/skema.json` |
 | [`statistikat.js`](statistikat.js) | Numrat e një viti |
+| [`shkarkimi.js`](shkarkimi.js) | Tabela me shpjegimin e kolonave, CSV-ja dhe JSON-i për shkarkim |
+| [`xlsx.js`](xlsx.js) | E shkruan skedarin Excel |
 | [`kufijte.js`](kufijte.js) | E përgatit [`data/kufijte.json`](../data/README.md#kufijtë-e-komunave) për hartën. Niset vetëm kur ndryshojnë kufijtë |
-| [`merr.test.js`](merr.test.js), [`ndarja.test.js`](ndarja.test.js), [`fushat.test.js`](fushat.test.js), [`vendet.test.js`](vendet.test.js), [`fjalori.test.js`](fjalori.test.js), [`bashkimi.test.js`](bashkimi.test.js), [`kontrolli.test.js`](kontrolli.test.js), [`statistikat.test.js`](statistikat.test.js), [`kufijte.test.js`](kufijte.test.js) | Testet, me njoftime të shpikura |
+| [`merr.test.js`](merr.test.js), [`ndarja.test.js`](ndarja.test.js), [`fushat.test.js`](fushat.test.js), [`vendet.test.js`](vendet.test.js), [`fjalori.test.js`](fjalori.test.js), [`bashkimi.test.js`](bashkimi.test.js), [`kontrolli.test.js`](kontrolli.test.js), [`statistikat.test.js`](statistikat.test.js), [`shkarkimi.test.js`](shkarkimi.test.js), [`kufijte.test.js`](kufijte.test.js) | Testet, me njoftime të shpikura |
 
 [`shembuj.test.js`](shembuj.test.js) e shkruan [shembullin me dorë](../data/shembuj/2026-12-18.json) si njoftim dhe kërkon që skripti t'i nxjerrë prapë po ato 23 ndërprerje.
 

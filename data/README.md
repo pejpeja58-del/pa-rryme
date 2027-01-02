@@ -47,6 +47,8 @@ Tani këtu janë:
 
 Fusha që mungon në njoftim mbetet `null` ose listë bosh. Asgjë nuk plotësohet me hamendje.
 
+Faqja i jep të njëjtat ndërprerje edhe si [tabelë për Excel dhe CSV](../site/README.md#merri-të-dhënat), me një rresht për secilën.
+
 ## Vendet dhe komunat
 
 KEDS-i të njëjtin vend e shkruan në shumë mënyra: `Vragoli`, `Vragolli`, `Vragolia`, `Fsh. Vragoli`. Fjalori e zgjedh një emër për secilin. Te njoftimet e vitit 2026 kështu nga rreth 7.200 emra të ndryshëm mbetën rreth 4.900.

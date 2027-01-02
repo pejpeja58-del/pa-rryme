@@ -562,6 +562,38 @@ dd {
   border-top: 1px solid var(--zbehte);
 }
 
+/* "Merri të dhënat": nga një buton për secilin skedar. Kur s'ka vend anash, shpjegimi bie poshtë butonit. */
+.shkarko li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.shkarko a {
+  width: 5.5rem;
+  margin: 0.25rem 1rem 0.25rem 0;
+  padding: 0.6rem 0;
+  border: 2px solid var(--boja);
+  border-radius: 4px;
+  font-weight: 700;
+  text-align: center;
+  text-decoration: none;
+}
+.shkarko li:first-child a {
+  background: var(--verdhe);
+  color: var(--tabela);
+}
+.shkarko span {
+  flex: 1 1 10.5rem;
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+.kolonat {
+  margin-bottom: 1.25rem;
+}
+.kolonat dt {
+  font-weight: 700;
+}
+
 /* "Viti me numra": shtyllat, vijat dhe tabelat. E verdha është ajo për të cilën flet titulli. */
 .sqarimi .para {
   margin-top: 1.25rem;

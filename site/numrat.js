@@ -106,11 +106,17 @@ function tabela(emri, kokat, rreshtat, shuma) {
   ].join('');
 }
 
+/** `pa_lexuar`: [{ data, rajoni }]. Kur nuk mungon asgjë, nuk shkruhet asgjë. */
+export function mungojneHtml(pa_lexuar) {
+  if (!pa_lexuar.length) return '';
+  const shume = pa_lexuar.length > SHUME;
+  return `<p>Këtu mungojnë ${shume ? `${numri(pa_lexuar.length)} njoftime` : 'njoftimet'} që nuk u lexuan ose dolën bosh${shume ? '' : `: ${pa_lexuar.map((x) => `${meFjale(x.data)} ${x.rajoni}`).join(', ')}`}.</p>`;
+}
+
 function tabelatHtml(s) {
   const baza = (x) => [numri(x.nderprerje), ore(x.minuta)];
   const meDalje = (x) => [...baza(x), numri(x.dalje), x.dalje ? ore(x.minuta_per_dalje) : '–'];
   const gjithsej = ['Gjithsej', ...meDalje(s.gjithsej)];
-  const mungojne = s.pa_lexuar.map((x) => `${meFjale(x.data)} ${x.rajoni}`);
   const pa = s.komunat.filter((x) => !x.nderprerje).map((x) => x.emri);
   return [
     '<section><h2>Krejt numrat</h2>',
@@ -120,9 +126,9 @@ function tabelatHtml(s) {
     tabela('Sipas komunës', ['Komuna', 'Ndërprerje', 'Dalje', 'Orë për dalje'], radhit(s.komunat, (x) => oretEKomunes(x) ?? x.nderprerje / 1000 - 1).map((x) => [x.emri, numri(x.nderprerje), numri(x.dalje), oretEKomunes(x) ?? '–'])),
     '<p>Orët janë sipas njoftimeve, për të gjitha daljet bashkë: dy dalje të ndalura nga 3 orë japin 6 orë. E njëjta orë e një daljeje numërohet vetëm një herë. Kur bie krejt stacioni, ai numërohet si një dalje, sepse njoftimi nuk thotë gjithmonë cilat linja bien. Te numri i daljeve janë vetëm ato që u ndalën së paku një herë.</p>',
     `<p>Dalja që i furnizon dy komuna numërohet te të dyja. ${s.gjithsej.pa_komune ? `Te ${numri(s.gjithsej.pa_komune)} ndërprerje njoftimi nuk e tregon komunën, prandaj ato nuk janë te harta. ` : ''}Kur komuna ka më pak se ${PAK} ndërprerje, mesatarja nuk shkruhet.</p>`,
-    mungojne.length > 0 && `<p>Këtu mungojnë ${mungojne.length > SHUME ? `${numri(mungojne.length)} njoftime` : 'njoftimet'} që nuk u lexuan ose dolën bosh${mungojne.length > SHUME ? '' : `: ${mungojne.join(', ')}`}.</p>`,
+    mungojneHtml(s.pa_lexuar),
     pa.length > 0 && `<p>Njoftimet nuk përmendën asnjë ndërprerje në ${pa.length > SHUME ? `${pa.length} komuna` : `këto komuna: ${pa.join(', ')}`}. Kjo nuk do të thotë që atje rryma nuk u ndal.</p>`,
-    '<p>Të gjithë këta numra i llogarit një komandë e vetme nga arkivi. <a href="https://github.com/pejpeja58-del/pa-rryme/blob/main/script/statistikat.js">Kodi i saj është i hapur.</a></p>',
+    '<p>Të gjithë këta numra i llogarit një komandë e vetme nga arkivi. <a href="https://github.com/pejpeja58-del/pa-rryme/blob/main/script/statistikat.js">Kodi i saj është i hapur.</a> Ndërprerjet një nga një janë te <a href="shkarko.html">të dhënat për shkarkim</a>.</p>',
     '</section>',
   ]
     .filter(Boolean)

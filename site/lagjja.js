@@ -4,7 +4,7 @@
 import { adresa, celesiIVendit, ePjesshem, eVendit, iNumerohet, iTakon, stacioniI } from './kerkimi.js';
 import { KEDS, MUAJT, eLexuar, eRadhes, esc, grupet, hollesite, meFjale, rreshti, shtoDite } from './faqja.js';
 
-const ARSYET = { siguria: 'siguria e sistemit', investimi: 'investime', pala_e_trete: 'pala e tretë', kostt: 'KOSTT-i' };
+export const ARSYET = { siguria: 'siguria e sistemit', investimi: 'investime', pala_e_trete: 'pala e tretë', kostt: 'KOSTT-i' };
 
 const neMinuta = (ora) => Number(ora.slice(0, 2)) * 60 + Number(ora.slice(3));
 const neOre = (m) => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
